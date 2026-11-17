@@ -2,9 +2,12 @@
 
 ```
 docs/
-├── enunciado/      → enunciado oficial del trabajo final (PDF)
-├── diagramas/      → diagramas: fuente editable + imagen SVG
-└── memoria/        → memoria en LaTeX (memoria.tex) y figuras PNG que usa
+├── enunciado/        → enunciado oficial del trabajo final (PDF)
+├── datos-reales/     → script para recoger la cartelera real de Las Palmas como datos de prueba (los datos generados no se suben)
+├── diagramas/        → diagramas: fuente editable + imagen SVG
+├── memoria/          → memoria en LaTeX (memoria.tex) y figuras PNG que usa (mockups/ = prototipos de Figma)
+├── spec/             → contratos globales: API (openapi.yaml) y esquema de datos (database-schema.sql)
+└── constitution.md   → leyes inmutables del flujo SDD
 ```
 
 ## Memoria
@@ -12,6 +15,13 @@ docs/
 [memoria/memoria.tex](memoria/memoria.tex) compila con pdfLaTeX (Overleaf o MiKTeX/TeX Live). Las figuras se cargan desde `memoria/figuras/`.
 
 Para usarla en Overleaf, subid `memoria.tex` y la carpeta `figuras/` manteniendo la misma estructura.
+
+## Contratos (`spec/`)
+
+- [spec/openapi.yaml](spec/openapi.yaml): contrato único entre la app y el backend. Se amplía en cada `/sdd-plan`.
+- [spec/database-schema.sql](spec/database-schema.sql): esquema de datos del backend en PostgreSQL.
+
+Las especificaciones de cada funcionalidad no van aquí, sino en `specs/` en la raíz del repositorio.
 
 ## Diagramas
 
