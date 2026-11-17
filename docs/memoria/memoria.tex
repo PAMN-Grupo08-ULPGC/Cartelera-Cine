@@ -15,6 +15,7 @@
 \usepackage{enumitem}
 \usepackage{fancyhdr}
 \usepackage{titlesec}
+\usepackage[section]{placeins} % las figuras no saltan a la sección siguiente
 \usepackage[hidelinks]{hyperref}
 
 \graphicspath{{figuras/}}
@@ -106,7 +107,7 @@ Este apartado describe la aplicación \textit{Cartelera de Cine}, la experiencia
 \subsection{Descripción general y motivación}
 \textit{Cartelera de Cine} es una aplicación móvil nativa para Android, desarrollada en Kotlin, que digitaliza la consulta de la cartelera de un cine, la compra de entradas y el control de acceso a las salas. La aplicación distingue dos roles: el \textbf{cliente}, que consulta la cartelera, elige sus asientos y compra sus entradas, y el \textbf{trabajador} del cine, que valida las entradas a la entrada de la sala.
 
-Para utilizar el resto de funcionalidades, ambos roles deben registrarse e iniciar sesión; un usuario que no ha iniciado sesión solo puede ver la cartelera. Las entradas compradas se presentan como un código QR que el trabajador escanea con la cámara de su dispositivo; la aplicación le indica entonces la sala, la fila y el asiento de la entrada. Además, el cliente recibe una notificación una hora antes del inicio de la película para la que tiene entrada.
+Para utilizar el resto de funcionalidades hay que iniciar sesión; un usuario que no ha iniciado sesión solo puede ver la cartelera. Los clientes crean su cuenta desde la aplicación, mientras que las cuentas de los trabajadores las crea un administrador desde un panel de administración web. Las entradas compradas se presentan como un código QR que el trabajador escanea con la cámara de su dispositivo; la aplicación le indica entonces la sala, la fila y el asiento de la entrada. Además, el cliente recibe una notificación una hora antes del inicio de la película para la que tiene entrada.
 
 La motivación del proyecto es reunir en una única aplicación el recorrido completo de una visita al cine, evitando que el cliente tenga que imprimir sus entradas y facilitando al personal una validación rápida y fiable.
 
@@ -116,13 +117,14 @@ La aplicación se dirige a tres perfiles de usuario:
     \item \textbf{Visitantes:} personas que abren la aplicación sin cuenta o sin sesión iniciada y quieren consultar qué películas hay en cartelera.
     \item \textbf{Clientes:} espectadores con un dispositivo Android que desean comprar entradas desde el móvil, elegir sus asientos y llevar sus entradas siempre consigo.
     \item \textbf{Trabajadores del cine:} personal que, desde su propio dispositivo, valida las entradas de los clientes en el acceso a las salas.
+    \item \textbf{Administrador del cine:} responsable que da de alta y de baja las cuentas de los trabajadores desde el panel de administración web.
 \end{itemize}
 
 \subsection{Objetivos y alcance del proyecto}
 \begin{itemize}
     \item \textbf{Objetivo general:} Diseñar e implementar una aplicación nativa en Android con Kotlin que permita consultar la cartelera de un cine, comprar entradas con selección de asientos y validar el acceso a las salas mediante códigos QR, con dos roles diferenciados (cliente y trabajador).
     \item \textbf{Alcance funcional:} El recorrido principal cubre desde que el usuario abre la aplicación y consulta la cartelera hasta que el cliente dispone de su entrada con código QR y recibe el aviso una hora antes de la sesión, y el trabajador valida esa entrada y conoce la sala, la fila y el asiento correspondientes.
-    \item \textbf{Fuera de alcance:} El pago es simulado, es decir, no se integra una pasarela de pago real. La gestión de cines, películas, salas y sesiones se realiza directamente en el servicio remoto y no desde la aplicación.
+    \item \textbf{Fuera de alcance:} El pago es simulado, es decir, no se integra una pasarela de pago real. La gestión de cines, películas, salas y sesiones se realiza directamente en el servicio remoto y no desde la aplicación. El panel de administración web se limita a la gestión de las cuentas de los trabajadores.
 \end{itemize}
 
 \newpage
@@ -142,8 +144,9 @@ En este apartado se presentan los actores del sistema, los requisitos funcionale
 \midrule
 \textbf{ACT-01} & Usuario no registrado (Invitado) & Usuario que accede a la aplicación sin iniciar sesión. Solo puede visualizar la cartelera (y cambiar de cine) e iniciar el flujo de registro o autenticación; cualquier otra funcionalidad le redirige al inicio de sesión. \\
 \textbf{ACT-02} & Cliente & Actor principal. Usuario registrado con rol Cliente. Además de la cartelera, puede consultar el detalle de las películas y sus sesiones, elegir asientos, comprar entradas, consultar sus entradas con código QR, recibir el aviso previo a la sesión y gestionar su perfil. \\
-\textbf{ACT-03} & Trabajador & Usuario registrado con rol Trabajador del cine. Escanea el código QR de las entradas de los clientes para validarlas y conocer la sala, la fila y el asiento. \\
+\textbf{ACT-03} & Trabajador & Usuario con rol Trabajador del cine, cuya cuenta crea el administrador. Escanea el código QR de las entradas de los clientes para validarlas y conocer la sala, la fila y el asiento, y consulta el aforo de cada sesión. \\
 \textbf{ACT-04} & Servicio externo & Sistema remoto encargado de validar las credenciales, almacenar los datos y garantizar la consistencia de las reservas y las entradas. \\
+\textbf{ACT-05} & Administrador & Responsable del cine que crea, consulta, modifica y da de baja las cuentas de los trabajadores desde un panel de administración web sencillo. \\
 \bottomrule
 \end{tabularx}
 \caption{Actores identificados en el sistema.}
@@ -166,7 +169,7 @@ Cada requisito funcional cuenta con una prioridad asignada (Alta, Media, Baja) y
 \bottomrule
 \endlastfoot
 
-\textbf{RF-01} & Registro de usuario & El sistema debe permitir crear una cuenta con nombre, correo y contraseña. Si se introduce un código de trabajador válido, la cuenta se crea con rol Trabajador; en caso contrario se crea con rol Cliente. & Alta & Con datos válidos (correo con formato correcto, contraseña de al menos 8 caracteres) se crea la cuenta y se inicia sesión. Si el correo ya existe o el código de trabajador no es válido, se muestra un mensaje de error específico junto al campo afectado. \\
+\textbf{RF-01} & Registro de cliente & El sistema debe permitir crear una cuenta de cliente con nombre, correo y contraseña. Desde la aplicación solo se pueden crear cuentas de cliente; las de trabajador las crea el administrador (RF-16). & Alta & Con datos válidos (correo con formato correcto, contraseña de al menos 8 caracteres) se crea la cuenta y se inicia sesión. Si el correo ya existe, se muestra un mensaje de error específico junto al campo afectado. \\
 \midrule
 \textbf{RF-02} & Inicio de sesión & El usuario registrado debe poder iniciar sesión con correo y contraseña. & Alta & Con credenciales correctas se navega a la cartelera (rol Cliente) o a la pantalla de escaneo (rol Trabajador). Con credenciales incorrectas se muestra «Correo o contraseña incorrectos» sin revelar cuál de los dos falla. \\
 \midrule
@@ -182,15 +185,23 @@ Cada requisito funcional cuenta con una prioridad asignada (Alta, Media, Baja) y
 \midrule
 \textbf{RF-08} & Pago simulado & El cliente podrá confirmar el pago de una reserva vigente mediante un formulario de pago simulado. & Alta & Si la reserva no ha caducado, se generan las entradas y se muestra la confirmación. Si ha caducado, se informa y se vuelve a la selección de asientos. Un reintento por fallo de red no genera entradas duplicadas. \\
 \midrule
-\textbf{RF-09} & Mis entradas & El cliente podrá consultar sus entradas compradas con su código QR. & Alta & Las entradas y sus QR se muestran también sin conexión si se han consultado antes. Las entradas ya usadas aparecen marcadas como tales. \\
+\textbf{RF-09} & Mis entradas e historial & El cliente podrá consultar las entradas de sus próximas sesiones con su código QR y, en un historial, todas las compras que ha hecho en el pasado. & Alta & Las entradas y sus QR se muestran también sin conexión si se han consultado antes. Las entradas ya usadas aparecen marcadas como tales. El historial lista las compras anteriores, de la más reciente a la más antigua, con película, fecha, número de entradas e importe. \\
 \midrule
 \textbf{RF-10} & Validación de entradas & El trabajador podrá escanear el código QR de una entrada con la cámara para validarla y conocer la sala, la fila y el asiento. & Alta & Una entrada válida se marca como usada y se muestra en verde junto con su sala, fila y asiento. Una entrada ya usada, falsificada o de otra sesión se rechaza y se muestra en rojo con el motivo. Si se deniega el permiso de cámara, se explica cómo concederlo. \\
 \midrule
 \textbf{RF-11} & Liberación de reservas caducadas & El sistema liberará automáticamente los asientos de las reservas no pagadas en el plazo establecido. & Alta & Pasados 8 minutos sin pago, los asientos vuelven a estar disponibles para otros usuarios. \\
 \midrule
-\textbf{RF-12} & Aviso previo a la sesión & El cliente recibirá una notificación una hora antes del comienzo de una sesión para la que tiene entrada, informándole de que tiene una entrada para una película que empieza en una hora. & Alta & La notificación se muestra una hora antes del inicio de la sesión, con el título de la película, también con la aplicación cerrada. Si la compra se realiza con menos de una hora de margen, no se programa. Al cerrar sesión se cancelan los avisos programados. Si no se concede el permiso de notificaciones, la aplicación sigue funcionando y se informa de que no se recibirán avisos. \\
+\textbf{RF-12} & Aviso previo a la sesión & El cliente recibirá una notificación una hora antes del comienzo de una sesión para la que tiene entrada, informándole de que tiene una entrada para una película que empieza en una hora. El aviso está activado por defecto y el cliente puede activarlo o desactivarlo en cada entrada. & Alta & La notificación se muestra una hora antes del inicio de la sesión, con el título de la película, también con la aplicación cerrada. Si el cliente ha desactivado el aviso de esa entrada, no se muestra. Si la compra se realiza con menos de una hora de margen, no se programa. Al cerrar sesión se cancelan los avisos programados. Si no se concede el permiso de notificaciones, la aplicación sigue funcionando y se informa de que no se recibirán avisos. \\
 \midrule
 \textbf{RF-13} & Cine más cercano y cambio de cine & Al abrir la aplicación se solicita el permiso de ubicación y, si se concede, se muestra la cartelera del cine más cercano. El usuario puede cambiar de cine en cualquier momento mediante un filtro. Es accesible sin iniciar sesión. & Media & Con el permiso concedido se muestra la cartelera del cine más cercano a la ubicación del dispositivo. Si se deniega el permiso o no se puede obtener la ubicación, la aplicación sigue funcionando y se muestra un selector de cine. Al elegir otro cine, la cartelera se actualiza y esa elección prevalece sobre la ubicación. \\
+\midrule
+\textbf{RF-14} & Consulta de aforo & El trabajador podrá consultar, para cada sesión, cuántas entradas se han vendido y cuántas se han validado respecto a la capacidad de la sala. & Baja & Se muestran la capacidad de la sala, las entradas vendidas y las validadas de la sesión elegida; al validar una entrada, el número de validadas se actualiza. \\
+\midrule
+\textbf{RF-15} & Recuperación de contraseña & El usuario que haya olvidado su contraseña podrá solicitar un correo electrónico con un enlace para establecer una nueva. & Media & Tras indicar el correo se muestra siempre el mismo mensaje de confirmación, exista o no la cuenta, para no revelar qué correos están registrados. El enlace caduca a los 30 minutos y solo puede usarse una vez. La nueva contraseña cumple las mismas reglas que en el registro (al menos 8 caracteres) y, tras cambiarla, la anterior deja de funcionar. \\
+\midrule
+\textbf{RF-16} & Gestión de cuentas de trabajador & El administrador podrá crear, consultar, modificar y dar de baja las cuentas de los trabajadores desde un panel de administración web. & Media & Al crear una cuenta con nombre y correo, el trabajador recibe un correo para establecer su contraseña, con las mismas reglas que RF-15. Un correo ya registrado se rechaza. Los cambios tienen efecto inmediato: un trabajador recién creado puede iniciar sesión en cuanto establece su contraseña y una cuenta dada de baja no puede iniciar sesión desde ese momento. Solo el administrador puede acceder al panel. \\
+\midrule
+\textbf{RF-17} & Compartir entrada & El cliente podrá enviar a otra persona una imagen de su entrada, con el código QR, a través de otras aplicaciones como WhatsApp. & Baja & Al pulsar «Compartir» se abre el selector de aplicaciones del dispositivo con una imagen de la entrada (película, sala, fecha, hora, asiento y QR). Quien recibe la imagen puede usarla para entrar; la primera validación marca la entrada como usada (RF-10). \\
 \end{longtable}
 
 \subsection{Requisitos No Funcionales (RNF)}
@@ -216,7 +227,7 @@ Los requisitos no funcionales aseguran el cumplimiento de los criterios de calid
 \midrule
 \textbf{RNF-03} & Consistencia en compras concurrentes & Un mismo asiento de una sesión nunca puede venderse dos veces, aunque varios usuarios lo reserven a la vez. & Test de integración que lanza 50 reservas simultáneas del mismo asiento: exactamente una tiene éxito y el resto se rechaza indicando que el asiento no está disponible. \\
 \midrule
-\textbf{RNF-04} & Escalabilidad & El sistema debe atender a muchos usuarios simultáneos sin perder la consistencia de los datos. & Prueba de carga con usuarios concurrentes sin errores ni ventas duplicadas. \\
+\textbf{RNF-04} & Escalabilidad & El sistema debe atender a muchos usuarios simultáneos sin perder la consistencia de los datos. & Prueba de carga con 100 usuarios simultáneos consultando la cartelera y reservando asientos: ninguna petición falla por saturación, no hay ventas duplicadas y el 95\,\% de las respuestas llega en menos de 2 segundos. \\
 \midrule
 \textbf{RNF-05} & Seguridad & Las contraseñas no se almacenan en claro, las operaciones privadas requieren estar autenticado y los códigos QR no pueden falsificarse. & No hay contraseñas legibles en el almacenamiento; una operación privada sin autenticar se rechaza; un QR modificado se rechaza al validarlo. \\
 \midrule
@@ -245,7 +256,7 @@ Las historias de usuario sirven como base para el registro de \textit{issues} y 
 \endlastfoot
 \textbf{HU-01}\newline Registro de cliente\newline\small(RF-01) & \textbf{Como} cliente nuevo, \textbf{quiero} registrarme con mi correo \textbf{para} poder comprar entradas y conservarlas en mi cuenta. & 1. El correo debe tener un formato válido.\newline 2. La contraseña debe tener al menos 8 caracteres.\newline 3. Si el correo ya está registrado, se muestra un error junto al campo.\newline 4. Tras registrarse, accede directamente a la cartelera. \\
 \midrule
-\textbf{HU-02}\newline Registro de trabajador\newline\small(RF-01) & \textbf{Como} trabajador del cine, \textbf{quiero} registrarme con el código de trabajador que me facilita el cine \textbf{para} acceder a la validación de entradas. & 1. Con un código válido, la cuenta se crea con rol Trabajador.\newline 2. Con un código no válido, se muestra un error y no se crea la cuenta.\newline 3. Sin código, la cuenta se crea como Cliente. \\
+\textbf{HU-02}\newline Cuentas de trabajador\newline\small(RF-16) & \textbf{Como} administrador, \textbf{quiero} crear y dar de baja las cuentas de los trabajadores desde un panel web sencillo \textbf{para} controlar quién puede validar entradas. & 1. Al crear un trabajador indico su nombre y su correo, y el trabajador recibe un correo para establecer su contraseña.\newline 2. Un correo ya registrado se rechaza con un mensaje.\newline 3. Un trabajador dado de baja ya no puede iniciar sesión.\newline 4. Desde la aplicación nadie puede registrarse como trabajador. \\
 \midrule
 \textbf{HU-03}\newline Inicio y cierre de sesión\newline\small(RF-02, RF-03) & \textbf{Como} usuario registrado, \textbf{quiero} iniciar y cerrar sesión \textbf{para} usar la app con mi cuenta y proteger mis datos en dispositivos compartidos. & 1. Un cliente entra a la cartelera y un trabajador a la pantalla de escaneo.\newline 2. Con credenciales incorrectas se muestra «Correo o contraseña incorrectos».\newline 3. Al cerrar sesión no se puede volver atrás a pantallas privadas. \\
 \midrule
@@ -257,15 +268,21 @@ Las historias de usuario sirven como base para el registro de \textit{issues} y 
 \midrule
 \textbf{HU-07}\newline Pago de la reserva\newline\small(RF-08) & \textbf{Como} cliente, \textbf{quiero} pagar mi reserva \textbf{para} obtener mis entradas. & 1. Con la reserva vigente, el pago genera una entrada por asiento.\newline 2. \textbf{Dado} que la reserva ha caducado, \textbf{cuando} intento pagar, \textbf{entonces} se me informa y vuelvo al mapa de asientos.\newline 3. Si falla la red y reintento, no se duplican las entradas. \\
 \midrule
-\textbf{HU-08}\newline Consulta de mis entradas\newline\small(RF-09) & \textbf{Como} cliente, \textbf{quiero} consultar mis entradas con su código QR \textbf{para} enseñarlas en la entrada del cine aunque no tenga cobertura. & 1. Se listan las entradas con película, sala, fecha, hora y asiento.\newline 2. El QR se muestra también sin conexión.\newline 3. Las entradas ya usadas aparecen marcadas como tales. \\
+\textbf{HU-08}\newline Consulta de mis entradas\newline\small(RF-09) & \textbf{Como} cliente, \textbf{quiero} consultar mis entradas con su código QR \textbf{para} enseñarlas en la entrada del cine aunque no tenga cobertura. & 1. Se listan las entradas con película, sala, fecha, hora y asiento.\newline 2. El QR se muestra también sin conexión.\newline 3. Las entradas ya usadas aparecen marcadas como tales.\newline 4. En «Historial» veo todas las compras que he hecho en el pasado. \\
 \midrule
 \textbf{HU-09}\newline Validación de entradas por QR\newline\small(RF-10) & \textbf{Como} trabajador, \textbf{quiero} escanear el QR de una entrada \textbf{para} permitir el acceso solo a quien tenga una entrada válida y saber su sala, fila y asiento. & 1. Una entrada válida se muestra en verde con su sala, fila y asiento, y queda marcada como usada.\newline 2. Una entrada ya usada se muestra en rojo con la hora de su primer uso.\newline 3. Un QR falso o de otra sesión se rechaza y se indica el motivo.\newline 4. Si se niega el permiso de cámara, se explica cómo concederlo. \\
 \midrule
-\textbf{HU-10}\newline Aviso una hora antes de la película\newline\small(RF-12) & \textbf{Como} cliente, \textbf{quiero} recibir una notificación una hora antes de que empiece mi película \textbf{para} no olvidarme de ella y llegar a tiempo. & 1. La notificación indica que tengo una entrada para una película que empieza en una hora e incluye su título.\newline 2. Se muestra también con la aplicación cerrada.\newline 3. Si compro con menos de una hora de margen, no se programa ningún aviso.\newline 4. Si no he concedido el permiso de notificaciones, la aplicación sigue funcionando y se me informa de que no recibiré avisos. \\
+\textbf{HU-10}\newline Aviso una hora antes de la película\newline\small(RF-12) & \textbf{Como} cliente, \textbf{quiero} recibir una notificación una hora antes de que empiece mi película \textbf{para} no olvidarme de ella y llegar a tiempo. & 1. La notificación indica que tengo una entrada para una película que empieza en una hora e incluye su título.\newline 2. Se muestra también con la aplicación cerrada.\newline 3. Si compro con menos de una hora de margen, no se programa ningún aviso.\newline 4. Si no he concedido el permiso de notificaciones, la aplicación sigue funcionando y se me informa de que no recibiré avisos.\newline 5. Desde el detalle de cada entrada puedo activar o desactivar su aviso. \\
+\midrule
+\textbf{HU-11}\newline Consulta de aforo\newline\small(RF-14) & \textbf{Como} trabajador, \textbf{quiero} consultar el aforo de una sesión \textbf{para} saber cuántos espectadores han entrado y cuántos faltan por llegar. & 1. Se muestran la capacidad de la sala, las entradas vendidas y las validadas.\newline 2. Tras validar una entrada, el número de validadas se actualiza.\newline 3. Sin conexión se muestra un aviso con opción de reintentar. \\
+\midrule
+\textbf{HU-12}\newline Recuperación de contraseña\newline\small(RF-15) & \textbf{Como} usuario registrado, \textbf{quiero} recibir un correo para cambiar mi contraseña \textbf{para} recuperar el acceso a mi cuenta si la olvido. & 1. Desde el inicio de sesión puedo pedir el correo de recuperación indicando mi dirección.\newline 2. Se muestra el mismo mensaje tanto si el correo está registrado como si no.\newline 3. El enlace del correo caduca a los 30 minutos y solo sirve una vez.\newline 4. Tras cambiar la contraseña, puedo iniciar sesión con la nueva y la anterior deja de funcionar. \\
+\midrule
+\textbf{HU-13}\newline Compartir entrada\newline\small(RF-17) & \textbf{Como} cliente, \textbf{quiero} enviar mi entrada a otra persona por WhatsApp \textbf{para} que pueda entrar al cine aunque no vayamos juntos. & 1. Desde el detalle de la entrada, el botón «Compartir» abre el selector de aplicaciones con una imagen de la entrada.\newline 2. La imagen incluye la película, la sala, la fecha, la hora, el asiento y el QR.\newline 3. La entrada solo puede validarse una vez, la use quien la use. \\
 \end{longtable}
 
 \subsection{Diagrama de casos de uso}
-La figura~\ref{fig:casos-uso} resume los casos de uso de cada actor. El cliente y el trabajador heredan del invitado lo que puede hacer cualquier usuario sin sesión iniciada (consultar la cartelera, buscar películas, cambiar de cine, registrarse e iniciar sesión). Las relaciones \textit{«include»} indican pasos que siempre forman parte del caso base: seleccionar asientos siempre los bloquea temporalmente, pagar siempre genera el QR de la entrada y escanear un QR siempre implica validarlo en el servidor.
+La figura~\ref{fig:casos-uso} resume los casos de uso de cada actor. El cliente y el trabajador heredan del invitado lo que puede hacer cualquier usuario sin sesión iniciada (consultar la cartelera, buscar películas, cambiar de cine, registrarse como cliente, iniciar sesión y recuperar la contraseña). El administrador solo gestiona las cuentas de los trabajadores desde el panel web. Las relaciones \textit{«include»} indican pasos que siempre forman parte del caso base: seleccionar asientos siempre los bloquea temporalmente, pagar siempre genera el QR de la entrada y escanear un QR siempre implica validarlo en el servidor.
 
 \begin{figure}[htbp]
 \centering
@@ -302,7 +319,7 @@ A continuación se detallan los dos casos de uso críticos de la aplicación, un
 5. El sistema reserva los asientos a nombre del cliente durante 8 minutos y la aplicación muestra el tiempo restante.\newline
 6. El cliente rellena el formulario de pago simulado y lo confirma antes de que caduque la reserva.\newline
 7. El sistema genera una entrada con código QR por cada asiento.\newline
-8. La aplicación programa el aviso una hora antes de la sesión y muestra la confirmación de la compra con acceso a «Mis entradas». \\
+8. La aplicación programa el aviso una hora antes de la sesión (activado por defecto) y muestra la confirmación de la compra con acceso a «Mis entradas». \\
 \textbf{Flujos alternativos (Errores)} &
 \textbf{1a. Usuario sin sesión iniciada:} Al intentar abrir el detalle de una película, la aplicación lo dirige al inicio de sesión; una vez autenticado como cliente, el flujo continúa en el paso 2.\newline
 \textbf{4a. Asiento no disponible:} Si otro usuario ha reservado antes alguno de los asientos, se informa «Algún asiento ya no está disponible» y se actualiza el mapa.\newline
@@ -360,14 +377,17 @@ La aplicación se abre siempre en la cartelera, que es la única pantalla accesi
 \textbf{Pantalla} & \textbf{Acceso} & \textbf{Descripción} \\
 \midrule
 Cartelera & Todos, incluido el invitado & Listado de películas del cine seleccionado, con búsqueda por título y género y selector de cine (RF-04, RF-05, RF-13). \\
-Inicio de sesión y registro & Invitado & Autenticación y creación de cuenta; el código de trabajador es opcional (RF-01, RF-02). \\
+Inicio de sesión y registro & Invitado & Autenticación, creación de cuenta de cliente y recuperación de contraseña por correo (RF-01, RF-02, RF-15). \\
 Detalle de película & Cliente & Sinopsis, duración, género, clasificación por edad y sesiones (RF-06). \\
 Mapa de asientos & Cliente & Selección de hasta 8 asientos de la sala con cuenta atrás de la reserva (RF-07). \\
 Pago & Cliente & Formulario de pago simulado (RF-08). \\
-Mis entradas & Cliente & Entradas compradas con su código QR (RF-09). \\
+Mis entradas & Cliente & Pestañas \textit{Próximas} e \textit{Historial} con las compras pasadas (RF-09). \\
+Detalle de entrada & Cliente & Código QR, botón para compartir la entrada e interruptor del aviso previo (RF-09, RF-12, RF-17). \\
 Perfil & Cliente y trabajador & Datos de la cuenta y cierre de sesión (RF-03). \\
 Escaneo de entradas & Trabajador & Cámara para leer el código QR de la entrada (RF-10). \\
-Resultado de validación & Trabajador & Entrada válida o rechazada, con sala, fila y asiento cuando es válida (RF-10). \\
+Resultado de validación & Trabajador & Entrada válida o rechazada, con sala, fila y asiento cuando es válida, y acceso al aforo (RF-10). \\
+Aforo & Trabajador & Capacidad de la sala, entradas vendidas y validadas de cada sesión (RF-14). \\
+Panel de administración & Administrador (web) & Alta, consulta, modificación y baja de trabajadores (RF-16). \\
 \bottomrule
 \end{tabularx}
 \caption{Pantallas de la aplicación y rol con acceso.}
@@ -380,7 +400,62 @@ Las principales decisiones de interacción son las siguientes:
     \item Los asientos se eligen sobre un mapa de la sala, que permite ver de un vistazo cuáles están libres, ocupados o seleccionados, y se muestra el tiempo restante de la reserva.
     \item El trabajador llega directamente a la pantalla de escaneo y el resultado de cada validación se muestra a pantalla completa, para poder leerlo rápidamente en la entrada de la sala.
 \end{itemize}
-\pendiente{Incluir los prototipos o bocetos iniciales, las capturas de las pantallas finales y los cambios realizados respecto al diseño inicial con su justificación.}
+
+Los prototipos se han diseñado en Figma con un tema oscuro, pensado para usarse dentro del cine sin deslumbrar. Las figuras~\ref{fig:mockups-acceso} a~\ref{fig:mockups-trabajador} muestran sus pantallas; son prototipos, no capturas de la aplicación implementada. El panel de administración, al ser una página web sencilla para gestionar trabajadores, no se ha prototipado.
+
+% Muestra una pantalla del prototipo; si la imagen aún no existe, deja un recuadro "pendiente".
+\newcommand{\mockup}[2]{%
+  \begin{minipage}[t]{0.31\textwidth}\centering
+    \IfFileExists{figuras/mockups/#1.png}%
+      {\includegraphics[width=\linewidth]{mockups/#1.png}}%
+      {\fbox{\parbox[b][2.1\linewidth][c]{0.92\linewidth}{\centering\small Captura pendiente}}}%
+    \par\smallskip{\small #2}
+  \end{minipage}}
+
+\begin{figure}[htbp]
+\centering
+\mockup{03-iniciar-sesion}{(a) Inicio de sesión}\hfill
+\mockup{04-registro}{(b) Registro}\hfill
+\mockup{01-cartelera-sin-registrar}{(c) Cartelera sin sesión}
+\caption{Prototipos del acceso a la aplicación.}
+\label{fig:mockups-acceso}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\mockup{02-cartelera-registrado}{(a) Cartelera}\hfill
+\mockup{08-detalle-pelicula}{(b) Detalle de película}\hfill
+\mockup{06-escoger-asiento}{(c) Mapa de asientos}
+\caption{Prototipos de la consulta de la cartelera y la elección de sesión.}
+\label{fig:mockups-cartelera}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\mockup{07-pago-simulado}{(a) Pago simulado}\hfill
+\mockup{05-mis-entradas}{(b) Mis entradas}\hfill
+\mockup{09-detalle-entrada}{(c) Detalle de entrada}
+\caption{Prototipos del pago y la consulta de entradas.}
+\label{fig:mockups-entradas}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\mockup{11-pantalla-camara}{(a) Escaneo de entradas}\hfill
+\mockup{10-detalle-entrada-trabajador}{(b) Resultado de validación}\hfill
+\mockup{12-menu-cuenta}{(c) Menú de cuenta}
+\caption{Prototipos del recorrido del trabajador y de la cuenta.}
+\label{fig:mockups-trabajador}
+\end{figure}
+
+\textbf{Cambios ya decididos respecto a los prototipos:}
+\begin{itemize}
+    \item El formulario de registro dejará de pedir el código de trabajador, porque esas cuentas las crea el administrador (RF-16).
+    \item El aviso previo a la sesión llegará una hora antes (RF-12), no 30 minutos como indica el prototipo del detalle de la entrada.
+    \item El botón «Acceso de empleado · Demo» de la pantalla de inicio de sesión es provisional y solo sirve para probar el recorrido del trabajador durante el desarrollo.
+\end{itemize}
+
+\pendiente{Incluir las capturas de las pantallas finales y explicar el resto de cambios respecto al diseño inicial con su justificación.}
 
 \subsection{Accesibilidad, legibilidad y adaptación a pantallas}
 Se aplican los criterios del requisito RNF-09: contraste adecuado, tamaños táctiles mínimos de 48\,dp y descripciones de contenido en los elementos no textuales. Los estados no dependen únicamente del color: los asientos libres, ocupados y seleccionados se distinguen también por su forma o etiqueta, y el resultado de la validación incluye un texto (entrada válida o no válida) además del color verde o rojo. El código QR se muestra con un tamaño y contraste suficientes para ser leído por la cámara de otro dispositivo. Los diseños deben adaptarse a distintos tamaños de pantalla de móvil.
@@ -388,18 +463,38 @@ Se aplican los criterios del requisito RNF-09: contraste adecuado, tamaños tác
 \section{Arquitectura de la aplicación}
 \textit{Identificar y justificar la arquitectura adoptada. Incluir un diagrama de componentes o capas, sus responsabilidades y su comunicación, relacionándolo con la implementación real.}
 
-\subsection{Justificación del patrón arquitectónico (MVVM / Clean Architecture)}
-\subsection{Diagrama de capas y flujo de datos}
+\subsection{Visión general del sistema}
+El sistema se compone de tres partes:
+\begin{itemize}
+    \item \textbf{Aplicación Android} nativa en Kotlin, para invitados, clientes y trabajadores.
+    \item \textbf{Servidor propio} en Kotlin con el framework Ktor, que concentra la lógica de negocio y es el único que accede a la base de datos PostgreSQL. Es el «servicio externo» (ACT-04) de los casos de uso.
+    \item \textbf{Panel de administración} web sencillo desarrollado con Angular, para gestionar las cuentas de los trabajadores (RF-16).
+\end{itemize}
+La aplicación y el panel se comunican con el servidor mediante la API definida en el contrato del repositorio (\texttt{docs/spec/openapi.yaml}). Como ambos trabajan sobre la misma base de datos a través del servidor, un trabajador creado desde el panel puede iniciar sesión en la aplicación de inmediato.
 
-\pendiente{Completar cuando el equipo decida la arquitectura.}
+\pendiente{Justificar la elección de un servidor propio frente a servicios gestionados como Firebase o Supabase, que recomienda el enunciado: por ejemplo, el control de la concurrencia en la reserva de asientos (RNF-03), la firma de los códigos QR (RNF-05) y la liberación periódica de reservas (RF-11).}
+
+\subsection{Justificación del patrón arquitectónico (MVVM)}
+La aplicación Android sigue el patrón \textbf{MVVM} (Modelo--Vista--VistaModelo): la Vista muestra el estado y recoge las acciones del usuario, el VistaModelo prepara ese estado y reacciona a las acciones, y el Modelo agrupa los datos y el acceso a ellos. Esta separación responde a RNF-01, porque la interfaz no accede directamente a la red ni a la base de datos, y facilita contemplar los estados de carga, éxito, vacío y error de RNF-07.
+
+\pendiente{Justificar la elección de MVVM frente a otras alternativas y explicar cómo se aplica en la implementación real.}
+
+\subsection{Diagrama de capas y flujo de datos}
+\pendiente{Incluir el diagrama de capas y el flujo de datos cuando esté definida la implementación.}
 
 \section{Gestión y persistencia de datos}
 \textit{Explicar los datos y su modelo, relaciones y mecanismos de almacenamiento. Si existe base de datos, documentar su diseño. Si no es necesaria, justificarlo y describir la gestión del estado y de otros datos relevantes.}
 
 \subsection{Modelo de datos y entidades}
-\subsection{Estrategia de persistencia (Local / Remota)}
+\pendiente{Describir las entidades, sus relaciones y el esquema de la base de datos (\texttt{docs/spec/database-schema.sql}).}
 
-\pendiente{Completar cuando el equipo decida el modelo de datos y el almacenamiento.}
+\subsection{Estrategia de persistencia (Local / Remota)}
+La persistencia es combinada:
+\begin{itemize}
+    \item \textbf{Remota:} una base de datos PostgreSQL, a la que solo accede el servidor Ktor, guarda usuarios, cines, películas, sesiones, reservas y entradas. El servidor es quien garantiza que un asiento no se venda dos veces (RNF-03).
+    \item \textbf{Local:} la aplicación guarda en el dispositivo la última cartelera y las entradas compradas para mostrarlas sin conexión (RF-04, RF-09, RNF-06).
+\end{itemize}
+\pendiente{Indicar el mecanismo de almacenamiento local elegido.}
 
 \section{Desarrollo e implementación}
 \textit{Explicar la estructura de carpetas, ficheros y componentes principales, la gestión del estado, los patrones y las librerías. Describir la programación asíncrona utilizada (corrutinas en Kotlin). Documentar servicios, APIs o funciones del dispositivo y las decisiones técnicas relevantes.}
@@ -407,8 +502,12 @@ Se aplican los criterios del requisito RNF-09: contraste adecuado, tamaños tác
 \subsection{Estructura de paquetes del proyecto}
 \subsection{Gestión del estado reactivo y programación asíncrona (Corrutinas)}
 \subsection{Servicios externos, librerías y recursos del dispositivo}
+\begin{itemize}
+    \item \textbf{Envío de correo electrónico:} el servidor envía los correos de recuperación de contraseña (RF-15) y de alta de trabajadores (RF-16) a través de una cuenta de Gmail del proyecto. Las credenciales de esa cuenta no se suben al repositorio (RNF-10): se configuran fuera del control de versiones y el repositorio solo incluye un fichero de ejemplo.
+    \item \textbf{Panel de administración:} aplicación web sencilla en Angular con las operaciones de alta, consulta, modificación y baja de trabajadores. Usa la API del servidor, que guarda los cambios en la misma base de datos PostgreSQL que usa la aplicación, de modo que se aplican al momento.
+\end{itemize}
 
-\pendiente{Completar cuando el equipo decida las tecnologías y durante el desarrollo.}
+\pendiente{Concretar si el correo se envía con la API de Gmail o por SMTP, y completar las librerías y los recursos del dispositivo (cámara, ubicación, notificaciones, compartir) durante el desarrollo.}
 
 \section{Pruebas y validación}
 \textit{Registrar casos de prueba con condiciones, acciones, resultado esperado y resultado obtenido. Identificar dispositivos o emuladores y versiones probadas, errores detectados y correcciones. Aportar evidencias de las funcionalidades principales y de errores relevantes; describir tests automatizados si los hay.}
@@ -450,6 +549,12 @@ Se aplican los criterios del requisito RNF-09: contraste adecuado, tamaños tác
 \textbf{CP-11} & RF-12 & Comprar una entrada para una sesión que empieza en menos de una hora. & \textbf{Esperado:} la compra se completa y no se programa ningún aviso.\newline \textbf{Obtenido:} -- & Pendiente \\
 \midrule
 \textbf{CP-12} & RF-13 & Abrir la aplicación denegando el permiso de ubicación y elegir un cine en el selector. & \textbf{Esperado:} la aplicación sigue funcionando, muestra el selector de cine y la cartelera se actualiza al cine elegido.\newline \textbf{Obtenido:} -- & Pendiente \\
+\midrule
+\textbf{CP-13} & RF-12 & Desactivar el aviso en el detalle de una entrada de una sesión que empieza en más de una hora. & \textbf{Esperado:} no llega ninguna notificación de esa sesión.\newline \textbf{Obtenido:} -- & Pendiente \\
+\midrule
+\textbf{CP-14} & RF-15 & Solicitar la recuperación de contraseña con un correo no registrado y después con uno registrado. & \textbf{Esperado:} en ambos casos se muestra el mismo mensaje; solo el correo registrado recibe el enlace, que deja de funcionar tras usarse una vez.\newline \textbf{Obtenido:} -- & Pendiente \\
+\midrule
+\textbf{CP-15} & RF-16 & Crear un trabajador desde el panel, establecer su contraseña e iniciar sesión en la aplicación; después darlo de baja. & \textbf{Esperado:} inicia sesión y llega a la pantalla de escaneo; tras la baja ya no puede iniciar sesión.\newline \textbf{Obtenido:} -- & Pendiente \\
 \end{longtable}
 
 \pendiente{Ejecutar las pruebas y completar el resultado obtenido y el estado de cada caso; indicar los dispositivos o emuladores y versiones de Android probados, los errores detectados y sus correcciones, adjuntar evidencias y describir los tests automatizados si los hay.}
@@ -465,10 +570,30 @@ El código del proyecto se aloja en el repositorio de GitHub indicado en la port
 \subsection{Flujo de trabajo en GitHub (Ramas, Issues, Hitos y Pull Requests)}
 \pendiente{Describir el flujo de ramas utilizado e incluir enlaces a issues, hitos y pull requests representativos.}
 
+\subsection{Metodología de especificación (Spec-Driven Development)}
+Cada funcionalidad se especifica antes de implementarla. A partir de las historias de usuario y los requisitos de este documento se redacta una especificación en la carpeta \texttt{specs/} del repositorio, con criterios de aceptación en formato \textit{Dado / Cuando / Entonces}. El trabajo avanza por tres puntos de aprobación explícita del equipo: aprobación de la especificación, aprobación del diseño técnico y del contrato de la API, y aprobación de la lista de tareas antes de programar. Las reglas comunes del proceso se recogen en \texttt{docs/constitution.md}.
+
+\pendiente{Describir cómo se ha aplicado en la práctica y enlazar alguna especificación representativa.}
+
 \section{Uso de herramientas de IA generativa}
 \textit{Declarar si se ha utilizado IA. En caso afirmativo, identificar herramientas, finalidad, partes del proyecto afectadas y ejemplos representativos de instrucciones y resultados. Explicar cómo se revisaron, adaptaron y comprobaron las aportaciones.}
 
-\pendiente{Declarar el uso o no de herramientas de IA generativa y, en su caso, detallarlo según se indica arriba.}
+\subsection{Herramientas y finalidad}
+Se ha utilizado Claude Code (Anthropic) como asistente de apoyo en la redacción y revisión de la documentación.
+
+\pendiente{Completar con otras partes del proyecto en las que se use, como programación, depuración o pruebas.}
+
+\subsection{Forma de trabajo con la IA}
+El uso de la IA se rige por las reglas del fichero \texttt{AGENTS.md} y por los agentes y comandos de la carpeta \texttt{.agents/} del repositorio, que siguen la metodología descrita en el apartado de proceso de desarrollo. Las reglas principales son:
+\begin{itemize}
+    \item La IA no modifica código ni documentación sin que un miembro del equipo revise y apruebe antes la propuesta.
+    \item El código se entrega en bloques pequeños (unas 50 líneas como máximo), explicados antes de aplicarse, para que ambos miembros comprendan y puedan defender todo el código.
+    \item Las decisiones de arquitectura y tecnología las toma el equipo; la IA no las decide por su cuenta.
+    \item Todo cambio llega a la rama principal mediante un \textit{pull request} revisado por el otro miembro.
+\end{itemize}
+
+\subsection{Ejemplos representativos y revisión}
+\pendiente{Incluir ejemplos de instrucciones y resultados, y explicar qué se aceptó, qué se modificó y cómo se comprobó (revisión manual, pruebas, etc.).}
 
 \section{Conclusiones y trabajo futuro}
 \textit{Valorar el cumplimiento de los objetivos con referencia a los resultados. Explicar dificultades, aprendizajes, limitaciones y mejoras pendientes, diferenciándolas de las funcionalidades entregadas.}

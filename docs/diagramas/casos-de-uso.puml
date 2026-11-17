@@ -6,6 +6,7 @@ skinparam packageStyle rectangle
 actor "Cliente" as Cliente
 actor "Invitado" as Invitado
 actor "Trabajador" as Trabajador
+actor "Administrador" as Administrador
 actor "Servicio externo" as Servicio <<sistema>>
 
 ' Cliente y Trabajador pueden hacer todo lo que hace un invitado
@@ -20,15 +21,19 @@ rectangle "Sistema Cartelera de Cine" {
   usecase "Generar QR" as UC5
   usecase "Ver mis entradas (QR)" as UC6
   usecase "Recibir aviso previo a la sesión" as UC7
+  usecase "Compartir entrada" as UC17
   usecase "Cerrar sesión" as UC8
   usecase "Consultar cartelera" as UC9
   usecase "Buscar y filtrar películas" as UC10
   usecase "Cambiar de cine" as UC11
   usecase "Registrarse" as UC12
   usecase "Iniciar sesión" as UC13
+  usecase "Recuperar contraseña" as UC18
   usecase "Escanear QR" as UC14
   usecase "Validar entrada" as UC15
+  usecase "Consultar aforo" as UC19
   usecase "Liberar reservas caducadas" as UC16
+  usecase "Gestionar trabajadores" as UC20
 }
 
 Cliente --> UC1
@@ -36,6 +41,7 @@ Cliente --> UC2
 Cliente --> UC4
 Cliente --> UC6
 Cliente --> UC7
+Cliente --> UC17
 Cliente --> UC8
 
 Invitado --> UC9
@@ -43,9 +49,14 @@ Invitado --> UC10
 Invitado --> UC11
 Invitado --> UC12
 Invitado --> UC13
+Invitado --> UC18
 
 Trabajador --> UC8
 Trabajador --> UC14
+Trabajador --> UC19
+
+' Las cuentas de trabajador las crea el administrador desde el panel web
+Administrador --> UC20
 
 UC2 ..> UC3 : <<include>>
 UC4 ..> UC5 : <<include>>
