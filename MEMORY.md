@@ -1,0 +1,72 @@
+# Memoria del Proyecto — Cartelera de Cine
+
+> Este documento persiste el estado vivo del proyecto, decisiones de arquitectura (ADRs), modelo de datos y roadmap bajo las metodologías Spec-Driven Development (SDD) y Outcome-Driven Development (ODD).
+>
+> No confundir con la memoria académica del trabajo (`docs/memoria/memoria.tex`), que es la que se entrega.
+
+---
+
+## 1. Estado Actual y Fases
+- **Fase actual**: Análisis (milestone `M1 - Análisis y Diseño`). Actores, RF, RNF, HU y casos de uso CU-01/CU-02 redactados en `docs/memoria/memoria.tex`; diagrama de casos de uso provisional; proyecto Android base creado en `app/`.
+  - Actores: Invitado (ACT-01), Cliente (ACT-02), Trabajador (ACT-03), Servicio externo (ACT-04) y Administrador (ACT-05).
+  - Requisitos RF-01 a RF-17, RNF-01 a RNF-10, historias HU-01 a HU-13 y casos de prueba CP-01 a CP-15.
+  - Cifras fijadas: aviso previo 1 hora antes (RF-12), enlace de recuperación de contraseña de 30 minutos y un solo uso (RF-15), prueba de carga con 100 usuarios (RNF-04).
+  - Prototipos de Figma en `docs/memoria/figuras/mockups/`.
+- **Próximo hito**: Redactar la primera especificación (`specs/001-<nombre>/spec.md`).
+- **Última actualización**: 2026-11-17
+
+---
+
+## 2. Registro de Decisiones Arquitectónicas (ADRs)
+
+| ID | Fecha | Decisión | Contexto / Motivo | Estado |
+| :--- | :--- | :--- | :--- | :--- |
+| **ADR-000** | — | App Android nativa en Kotlin | Impuesto por la asignatura (PAMN). | Aprobado |
+| **ADR-004** | 2026-11-17 | Backend propio en Kotlin con Ktor | Mismo lenguaje en la app y en el servidor; decidido por el equipo. | Aprobado |
+| **ADR-005** | 2026-11-17 | Panel de administración web en Angular para gestionar trabajadores | Los trabajadores no se registran desde la app; el administrador los da de alta, consulta, modifica y da de baja (CRUD básico, RF-16). El panel usa la API del backend sobre la misma base de datos, así que los cambios son inmediatos (un trabajador nuevo puede iniciar sesión en cuanto pone su contraseña). | Aprobado |
+| **ADR-006** | 2026-11-17 | Envío de correos con una cuenta de Gmail | Recuperación de contraseña (RF-15) y alta de trabajadores (RF-16). Falta concretar API de Gmail o SMTP. Las credenciales nunca se suben al repositorio (RNF-10). | Aprobado |
+| **ADR-007** | 2026-11-17 | Base de datos PostgreSQL | Única base de datos del sistema. Solo el backend Ktor accede a ella; la app y el panel trabajan sobre ella a través de la API. | Aprobado |
+| **ADR-008** | 2026-11-17 | Arquitectura MVVM en la app Android | Separa interfaz, lógica de presentación y datos (RNF-01) y facilita los estados de carga, éxito, vacío y error (RNF-07). | Aprobado |
+| **ADR-001** | 2026-11-17 | Un único repositorio en GitHub para documentación, specs y código | Versionar specs, contratos y código juntos sin divergencias. | Pendiente de acordar en equipo |
+| **ADR-002** | 2026-11-17 | Metodología SDD Contract-First | OpenAPI único (`docs/spec/openapi.yaml`) como contrato vinculante entre la app, el panel y el backend. | Pendiente de acordar en equipo |
+| **ADR-003** | 2026-11-17 | Entregas incrementales asistidas por IA (~50 líneas) | Control total del usuario y aprendizaje didáctico, necesario para explicar el código en la defensa. | Pendiente de acordar en equipo |
+
+---
+
+## 3. Topología de Servicios y Contratos
+- **App**: Android nativa (Kotlin) con arquitectura MVVM, en `app/`. Librerías y almacenamiento local (caché sin conexión) por decidir.
+- **Backend**: Ktor (Kotlin). Despliegue, puerto y estructura interna por decidir en equipo.
+- **Panel de administración**: Angular (CRUD de trabajadores), consume la API del backend.
+- **Base de Datos**: PostgreSQL, accesible solo desde el backend.
+- **Correo**: cuenta de Gmail (API de Gmail o SMTP, por concretar).
+- **Contrato OpenAPI Global**: `docs/spec/openapi.yaml` (de momento solo `GET /api/v1/health`).
+- **Esquema SQL Global**: `docs/spec/database-schema.sql` (de momento vacío; escrito para PostgreSQL).
+- **Datos de prueba reales**: `docs/datos-reales/` (script de recogida; los datos generados no se versionan).
+
+---
+
+## 4. MCPs Configurados
+- Ninguno configurado en el proyecto todavía.
+
+---
+
+## 5. Registro de Especificaciones y Roadmap SDD
+Candidatas a spec a partir de las historias de usuario de la memoria (numeración y orden por confirmar):
+- [ ] **HU-01**: Registro de cliente (RF-01) — *Fase: Pendiente*
+- [ ] **HU-02**: Cuentas de trabajador creadas por el administrador desde el panel (RF-16) — *Fase: Pendiente*
+- [ ] **HU-03**: Inicio y cierre de sesión (RF-02, RF-03) — *Fase: Pendiente*
+- [ ] **HU-04**: Consulta y búsqueda en cartelera, también sin sesión (RF-04, RF-05) — *Fase: Pendiente*
+- [ ] **HU-05**: Detalle de película y sesiones (RF-06) — *Fase: Pendiente*
+- [ ] **HU-06**: Selección y reserva de asientos (RF-07, RF-11, CU-01) — *Fase: Pendiente*
+- [ ] **HU-07**: Pago de la reserva (RF-08, CU-01) — *Fase: Pendiente*
+- [ ] **HU-08**: Mis entradas e historial (RF-09) — *Fase: Pendiente*
+- [ ] **HU-09**: Validación de entradas por QR (RF-10, CU-02) — *Fase: Pendiente*
+- [ ] **HU-10**: Aviso una hora antes de la película, activable por entrada (RF-12) — *Fase: Pendiente*
+- [ ] **HU-11**: Consulta de aforo (RF-14) — *Fase: Pendiente*
+- [ ] **HU-12**: Recuperación de contraseña por correo (RF-15) — *Fase: Pendiente*
+- [ ] **HU-13**: Compartir entrada como imagen (RF-17) — *Fase: Pendiente*
+- RF-13 (cine más cercano y cambio de cine) no tiene historia propia todavía.
+
+Notas sobre los prototipos: el panel de administración de RF-16 es una página web sencilla y no tiene prototipo; el botón «Acceso de empleado · Demo» del inicio de sesión es provisional, solo para probar durante el desarrollo; el campo de código de trabajador del registro se eliminará; el aviso previo es de 1 hora aunque el prototipo diga 30 minutos.
+
+Fases posibles: Borrador / Gate 1 / Plan / Implementación / Validada.

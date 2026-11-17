@@ -37,3 +37,9 @@ google-services.json
 # Datos reales de cartelera generados localmente (contenido de terceros, no publicar)
 docs/datos-reales/*.json
 docs/datos-reales/*.csv
+
+# Notas personales no versionadas
+*.local.md
+
+# Enlaces locales de Claude Code a las skills de .agents/skills (junctions de Windows)
+.claude/skills/

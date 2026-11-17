@@ -1,0 +1,59 @@
+openapi: 3.1.0
+info:
+  title: [NOMBRE_DEL_PROYECTO] API (Contrato Global Único)
+  description: Contrato canónico de interfaz REST entre Backend y Frontend. Se amplía incrementalmente en cada /sdd-plan.
+  version: 1.0.0
+
+paths:
+  /api/v1/health:
+    get:
+      summary: Comprobación de estado del servicio
+      description: Endpoint básico de healthcheck para verificar conectividad.
+      operationId: healthCheck
+      responses:
+        '200':
+          description: Servicio operativo
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                properties:
+                  status:
+                    type: string
+                    example: UP
+        '500':
+          description: Error interno del servidor
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+
+components:
+  schemas:
+    ProblemDetail:
+      type: object
+      description: Estándar RFC 7807 para respuestas de error de la API
+      required:
+        - type
+        - title
+        - status
+      properties:
+        type:
+          type: string
+          format: uri
+          example: about:blank
+        title:
+          type: string
+          example: Bad Request
+        status:
+          type: integer
+          example: 400
+        detail:
+          type: string
+          example: Parámetro o cuerpo de solicitud inválido
+        instance:
+          type: string
+          format: uri
+          example: /api/v1/resource

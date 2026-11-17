@@ -1,0 +1,12 @@
+---
+description: Gestiona cambios evolutivos actualizando primero spec, OpenAPI y tasks antes del código
+agent: coordinador
+---
+# Ejecución de `/sdd-change <SPEC_ID> "<CAMBIO_SOLICITADO>"`
+
+1. **PROHIBIDO modificar código directamente**. Todo cambio funcional debe propagarse primero a los documentos de verdad:
+   - Paso A: El **Agente Planificador** actualiza `specs/$SPEC_ID/spec.md`.
+   - Paso B: El **Agente Planificador** actualiza `docs/spec/openapi.yaml` (subiendo la versión menor si aplica) y `docs/spec/database-schema.sql`.
+   - Paso C: El **Agente Planificador** añade o ajusta las tareas afectadas en `specs/$SPEC_ID/tasks.md`.
+2. Presenta el diff completo de los cambios documentales al usuario para aprobación.
+3. Tras el visto bueno, delega en el **Agente Implementador** la actualización del código y en el **Agente Revisor** la validación de regresión.
