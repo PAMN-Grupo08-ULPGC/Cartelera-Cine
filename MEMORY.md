@@ -32,6 +32,7 @@
 | **ADR-003** | 2026-11-17 | Entregas incrementales asistidas por IA (~50 líneas) | Control total del usuario y aprendizaje didáctico, necesario para explicar el código en la defensa. | Pendiente de acordar en equipo |
 | **ADR-009** | 2026-11-30 | Backend como proyecto Gradle independiente en `backend/`, con JDK 25 | Desacopla las versiones de Kotlin y del JDK del backend de las de la app (la app usa Kotlin 2.2.10 y Java 11). Gradle descarga el JDK 25 si no está instalado. | Pendiente de acordar en equipo |
 | **ADR-010** | 2026-11-30 | Estructura del backend: paquetes por funcionalidad, rutas bajo `/api/v1` y puerto en la variable `PORT` | Cada funcionalidad agrupa sus rutas, modelos y lógica (por ejemplo `health/`), lo que facilita repartir el trabajo por HU. El prefijo versionado coincide con `docs/spec/openapi.yaml`, y `PORT` (8080 por defecto) permite desplegar sin tocar el código. | Pendiente de acordar en equipo |
+| **ADR-011** | 2026-11-30 | Integración continua con GitHub Actions | Cada PR y cada push a `main` compila y ejecuta los tests del backend y de la app (`.github/workflows/`), y guarda el JAR y el APK de debug como artefactos. El despliegue continuo se añadirá cuando se decida dónde alojar el backend. | Pendiente de acordar en equipo |
 
 ---
 

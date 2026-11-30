@@ -80,6 +80,17 @@ El servidor escucha en el puerto 8080; para usar otro, define la variable de ent
 
 *Pendiente.* Incluirá los requisitos (versión de Android Studio y SDK mínimo), la configuración necesaria con ficheros de ejemplo sin credenciales reales y los pasos para arrancar la app y el panel.
 
+### Integración continua
+
+GitHub Actions comprueba cada pull request y cada push a `main`, solo para la parte que cambia:
+
+| Workflow | Se lanza con cambios en | Qué hace | Artefacto |
+| :--- | :--- | :--- | :--- |
+| [Backend](.github/workflows/backend.yml) | `backend/` | Tests y JAR ejecutable | `backend-jar` |
+| [App Android](.github/workflows/android.yml) | `app/` y el build de Gradle | Tests unitarios y APK de debug | `app-debug-apk` |
+
+Los artefactos se descargan durante 7 días desde la página de cada ejecución en la pestaña *Actions*.
+
 ## Librerías, recursos y licencias
 
 *Pendiente.* Se listarán las librerías, recursos gráficos y fragmentos reutilizados con su fuente y licencia.
