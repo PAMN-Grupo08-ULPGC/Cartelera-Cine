@@ -4,7 +4,7 @@ Aplicación móvil nativa en Android (Kotlin), con backend propio en Kotlin con 
 
 **Equipo**: Joel Morera Apaza y Alejandro Celis Hernández Delgado.
 
-> **Estado**: fase de análisis. Los requisitos y casos de uso están en la [memoria](docs/memoria/memoria.tex); el stack y la arquitectura están en [MEMORY.md](MEMORY.md).
+> **Estado**: fase de implementación; el backend ya tiene su esqueleto en `backend/`. Los requisitos y casos de uso están en la [memoria](docs/memoria/memoria.tex); el stack y la arquitectura están en [MEMORY.md](MEMORY.md).
 
 ---
 

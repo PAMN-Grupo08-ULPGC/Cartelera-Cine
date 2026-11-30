@@ -7,13 +7,13 @@
 ---
 
 ## 1. Estado Actual y Fases
-- **Fase actual**: Análisis (milestone `M1 - Análisis y Diseño`). Actores, RF, RNF, HU y casos de uso CU-01/CU-02 redactados en `docs/memoria/memoria.tex`; diagrama de casos de uso provisional; proyecto Android base creado en `app/`.
+- **Fase actual**: Implementación (milestone `M2 - Implementación`). El análisis está cerrado en `docs/memoria/memoria.tex` (actores, RF, RNF, HU y casos de uso CU-01/CU-02); proyecto Android base en `app/` y esqueleto del backend en `backend/` con `GET /api/v1/health` (issue #11).
   - Actores: Invitado (ACT-01), Cliente (ACT-02), Trabajador (ACT-03), Servicio externo (ACT-04) y Administrador (ACT-05).
   - Requisitos RF-01 a RF-17, RNF-01 a RNF-10, historias HU-01 a HU-13 y casos de prueba CP-01 a CP-15.
   - Cifras fijadas: aviso previo 1 hora antes (RF-12), enlace de recuperación de contraseña de 30 minutos y un solo uso (RF-15), prueba de carga con 100 usuarios (RNF-04).
   - Prototipos de Figma en `docs/memoria/figuras/mockups/`.
 - **Próximo hito**: Redactar la primera especificación (`specs/001-<nombre>/spec.md`).
-- **Última actualización**: 2026-11-17
+- **Última actualización**: 2026-11-30
 
 ---
 
