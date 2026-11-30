@@ -2,7 +2,9 @@
 
 Trabajo final de PAMN (Programación de Aplicaciones Móviles Nativas, EII - ULPGC, curso 2026-2027). Equipo de dos personas: Joel Morera Apaza (`YoelRuso`) y Alejandro Celis Hernández Delgado (`alejandrohdelgado`).
 
-App Android nativa en Kotlin: cartelera de cine con compra de entradas (pago simulado), muchos usuarios y compras concurrentes, y una parte para empleados que validan las entradas escaneando un QR. Backend propio (por definir).
+App Android nativa en Kotlin: cartelera de cine con compra de entradas (pago simulado), muchos usuarios y compras concurrentes, y una parte para trabajadores que validan las entradas escaneando un QR. Backend propio en Kotlin con Ktor, base de datos PostgreSQL y panel de administración web en Angular para gestionar las cuentas de los trabajadores.
+
+Las reglas del flujo de trabajo con IA (metodología SDD, agentes y comandos) están en `AGENTS.md`, y el estado vivo y las decisiones de arquitectura (ADRs), en `MEMORY.md`.
 
 El enunciado y la rúbrica están en `docs/enunciado/Trabajo_final_PAMN.pdf`. Se evalúan también el proceso en GitHub, la memoria y una defensa en la que cada miembro debe explicar las decisiones y el código.
 
@@ -10,7 +12,7 @@ El enunciado y la rúbrica están en `docs/enunciado/Trabajo_final_PAMN.pdf`. Se
 
 Análisis: definiendo requisitos y casos de uso (milestone `M1 - Análisis y Diseño`, issue #2 y sus sub-issues).
 
-**La arquitectura, el modelo de datos y las tecnologías aún no están decididos y los deciden los dos miembros del equipo juntos.** No propongas ni añadas al repositorio decisiones de arquitectura o diagramas de diseño salvo que se pida expresamente. Los requisitos y casos de uso deben describir *qué* hace el sistema, no *cómo* (sin nombrar frameworks ni librerías).
+**Stack decidido** (ver ADRs en `MEMORY.md`): app Android en Kotlin con MVVM, backend Ktor, PostgreSQL (solo accesible desde el backend), panel de administración en Angular y envío de correos con una cuenta de Gmail. **Lo que aún no está decidido** (librerías, almacenamiento local de la app, estructura interna del backend) lo deciden los dos miembros del equipo juntos: no propongas ni añadas al repositorio esas decisiones ni diagramas de diseño salvo que se pida expresamente. Los requisitos y casos de uso deben describir *qué* hace el sistema, no *cómo* (sin nombrar frameworks ni librerías).
 
 ## Documentación
 

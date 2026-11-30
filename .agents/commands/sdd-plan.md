@@ -1,0 +1,18 @@
+---
+description: Genera el plan técnico local y actualiza el contrato global OpenAPI y el esquema SQL (Gate 2)
+agent: coordinador
+---
+# Ejecución de `/sdd-plan <SPEC_ID>`
+
+1. Verifica que `specs/$SPEC_ID/spec.md` cuente con la aprobación explícita del usuario (**Gate 1**).
+2. Entrega al **Agente Planificador** (`.agents/agents/planificador.md`):
+   - `docs/constitution.md`
+   - `specs/$SPEC_ID/spec.md`
+   - `docs/spec/openapi.yaml`
+   - `docs/spec/database-schema.sql`
+   - Las decisiones de arquitectura ya registradas en `MEMORY.md` (ADRs).
+3. Ordena al Planificador:
+   - Redactar `specs/$SPEC_ID/plan.md` detallando el diseño del backend Ktor, de la app Android (capas MVVM) y, si aplica, del panel Angular, **según la arquitectura acordada por el equipo en `MEMORY.md`**. Si una decisión de arquitectura o tecnología necesaria aún no está tomada, detente y plantéala al usuario como pregunta abierta en lugar de decidirla.
+   - Actualizar incrementalmente el contrato global `docs/spec/openapi.yaml` con las rutas, esquemas y errores RFC 7807 necesarios.
+   - Actualizar `docs/spec/database-schema.sql` con tablas, restricciones e índices requeridos.
+4. **GATE 2 (Obligatorio)**: Presenta el plan y el diff de `openapi.yaml` y SQL al usuario. **NO avances** hasta recibir aprobación explícita.
