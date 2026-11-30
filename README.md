@@ -49,7 +49,7 @@ Prototipos diseñados en Figma (todavía no son capturas de la app implementada)
 | Parte | Tecnología | Versión |
 | :--- | :--- | :--- |
 | App | Android nativo con Kotlin | *Pendiente* |
-| Backend | Kotlin con Ktor | *Pendiente* |
+| Backend | Kotlin con Ktor | Ktor 3.6.2, Kotlin 2.4.21, JDK 25 |
 | Base de datos | PostgreSQL | *Pendiente* |
 | Panel de administración | Angular (CRUD de trabajadores) | *Pendiente* |
 | Envío de correo | Cuenta de Gmail (API de Gmail o SMTP, por concretar) | — |
@@ -65,7 +65,20 @@ Más detalle en el apartado 4 de la memoria.
 
 ## Configuración, compilación y ejecución
 
-*Pendiente.* Incluirá los requisitos (versiones de Android Studio, JDK, SDK mínimo), la configuración necesaria con ficheros de ejemplo sin credenciales reales, y los pasos para arrancar el backend y la app.
+### Backend
+
+Solo hace falta un JDK 17 o superior para ejecutar Gradle. El JDK 25 que usa el backend lo descarga Gradle automáticamente si no está instalado. Desde la carpeta `backend/`:
+
+| Acción | Comando |
+| :--- | :--- |
+| Arrancar el servidor | `./gradlew run` (en Windows, `gradlew.bat run`) |
+| Ejecutar los tests | `./gradlew test` |
+
+El servidor escucha en el puerto 8080; para usar otro, define la variable de entorno `PORT`. Para comprobar que funciona, abre `http://localhost:8080/api/v1/health`, que responde `{"status":"UP"}`.
+
+### App y panel de administración
+
+*Pendiente.* Incluirá los requisitos (versión de Android Studio y SDK mínimo), la configuración necesaria con ficheros de ejemplo sin credenciales reales y los pasos para arrancar la app y el panel.
 
 ## Librerías, recursos y licencias
 
@@ -82,6 +95,7 @@ Más detalle en el apartado 4 de la memoria.
 ```
 .agents/         → agentes, comandos y skills del flujo SDD asistido por IA
 app/             → proyecto Android (Kotlin)
+backend/         → servidor Ktor (proyecto Gradle independiente)
 docs/            → enunciado, memoria, diagramas, datos de prueba, constitución y contratos (ver docs/README.md)
 specs/           → especificaciones por funcionalidad (specs/<numero>-<nombre>/) y plantilla
 AGENTS.md        → reglas siempre activas para los asistentes de IA
