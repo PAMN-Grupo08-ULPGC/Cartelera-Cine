@@ -1,0 +1,6 @@
+ktor:
+  deployment:
+    port: "$PORT:8080"   # variable de entorno PORT; si no existe, 8080
+  application:
+    modules:
+      - es.ulpgc.pamn.carteleracine.backend.ApplicationKt.module
