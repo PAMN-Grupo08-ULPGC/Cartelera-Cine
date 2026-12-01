@@ -6,7 +6,7 @@ docs/
 ├── datos-reales/     → script para recoger la cartelera real de Las Palmas como datos de prueba (los datos generados no se suben)
 ├── diagramas/        → diagramas: fuente editable + imagen SVG
 ├── memoria/          → memoria en LaTeX (memoria.tex) y figuras PNG que usa (mockups/ = prototipos de Figma)
-├── spec/             → contratos globales: API (openapi.yaml) y esquema de datos (database-schema.sql)
+├── spec/             → contrato global de la API (openapi.yaml)
 └── constitution.md   → leyes inmutables del flujo SDD
 ```
 
@@ -19,7 +19,7 @@ Para usarla en Overleaf, subid `memoria.tex` y la carpeta `figuras/` manteniendo
 ## Contratos (`spec/`)
 
 - [spec/openapi.yaml](spec/openapi.yaml): contrato único entre la app, el panel y el backend, acordado para todas las HU. Cada `/sdd-plan` lo ajusta si hace falta.
-- [spec/database-schema.sql](spec/database-schema.sql): esquema de datos del backend en PostgreSQL.
+- El esquema de la base de datos no está aquí: son las migraciones de Flyway en `../backend/src/main/resources/db/migration/`.
 
 Las especificaciones de cada funcionalidad no van aquí, sino en `specs/` en la raíz del repositorio.
 

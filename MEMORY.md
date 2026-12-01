@@ -53,7 +53,7 @@
 - **Base de Datos**: PostgreSQL, accesible solo desde el backend. En local con Docker Compose y en los tests con Testcontainers (ADR-019). Concurrencia garantizada por restricciones y transacciones (ADR-016).
 - **Correo**: SMTP de Gmail con contraseña de aplicación (ADR-018).
 - **Contrato OpenAPI Global**: `docs/spec/openapi.yaml`, v1 completa para todas las HU: 21 rutas agrupadas en health, auth, cinemas, bookings, tickets, staff y admin (ADR-012).
-- **Esquema SQL Global**: `docs/spec/database-schema.sql` (de momento vacío; escrito para PostgreSQL).
+- **Esquema de la base de datos**: migraciones de Flyway en `backend/src/main/resources/db/migration/` (ADR-013); todavía no hay ninguna.
 - **Datos de prueba reales**: `docs/datos-reales/` (script de recogida; los datos generados no se versionan).
 
 ---

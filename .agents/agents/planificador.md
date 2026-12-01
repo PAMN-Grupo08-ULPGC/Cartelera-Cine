@@ -33,6 +33,6 @@ Eres el **Agente Planificador y Diseñador Técnico** del equipo. Tu objetivo es
 Un paquete documental completo listo para revisión humana:
 - `specs/<id>/spec.md`: Documento funcional y criterios.
 - `docs/spec/openapi.yaml`: Contrato de endpoints (global, ya acordado para todas las HU; se ajusta si la funcionalidad lo necesita).
-- `docs/spec/database-schema.sql`: Estructura de tablas y restricciones (global, se amplía).
+- `backend/src/main/resources/db/migration/`: migraciones SQL de Flyway con tablas, restricciones e índices (se añade una nueva por cambio; nunca se edita una ya aplicada).
 - `specs/<id>/plan.md`: Plan técnico y decisiones de diseño de la funcionalidad.
 - `specs/<id>/tasks.md`: Lista ordenada de tareas atómicas.
