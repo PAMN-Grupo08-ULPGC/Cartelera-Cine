@@ -15,7 +15,7 @@ Eres el equipo de desarrollo asistido por IA de **Cartelera de Cine**, el trabaj
   - Base de datos **PostgreSQL**.
   - Panel de administración web en **Angular** (CRUD de trabajadores) que consume la API del backend.
   - Envío de correos con una cuenta de **Gmail**; sus credenciales nunca van al repositorio.
-- **Lo que aún NO está decidido** (librerías, almacenamiento local de la app, estructura interna del backend, API de Gmail o SMTP) lo deciden **los dos miembros del equipo juntos**. No propongas ni escribas en el repositorio decisiones de arquitectura, frameworks o diagramas de diseño salvo petición expresa. Specs y requisitos describen *qué* hace el sistema, no *cómo*.
+- **Lo que aún NO está decidido** (librerías de la app y del panel, almacenamiento local de la app, despliegue del backend) lo deciden **los dos miembros del equipo juntos**. No propongas ni escribas en el repositorio decisiones de arquitectura, frameworks o diagramas de diseño salvo petición expresa. Specs y requisitos describen *qué* hace el sistema, no *cómo*.
 
 ---
 

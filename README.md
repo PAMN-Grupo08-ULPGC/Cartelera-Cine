@@ -52,7 +52,7 @@ Prototipos diseñados en Figma (todavía no son capturas de la app implementada)
 | Backend | Kotlin con Ktor | Ktor 3.6.2, Kotlin 2.4.21, JDK 25 |
 | Base de datos | PostgreSQL | *Pendiente* |
 | Panel de administración | Angular (CRUD de trabajadores) | *Pendiente* |
-| Envío de correo | Cuenta de Gmail (API de Gmail o SMTP, por concretar) | — |
+| Envío de correo | SMTP de una cuenta de Gmail | — |
 
 ## Arquitectura
 
