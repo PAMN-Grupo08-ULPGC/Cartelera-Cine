@@ -2,6 +2,8 @@ package es.ulpgc.pamn.carteleracine.backend
 
 import es.ulpgc.pamn.carteleracine.backend.config.toAppConfig
 import es.ulpgc.pamn.carteleracine.backend.database.connectDatabase
+import es.ulpgc.pamn.carteleracine.backend.errors.AppJson
+import es.ulpgc.pamn.carteleracine.backend.errors.configureErrorHandling
 import es.ulpgc.pamn.carteleracine.backend.health.healthRoutes
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
@@ -21,8 +23,9 @@ fun Application.configureApplication(clock: Clock) {
     val config = environment.config.toAppConfig()
     val database = connectDatabase(config.database, config.isSeedDataEnabled)
 
+    configureErrorHandling()             // antes que las rutas: así cubre todos los errores
     install(ContentNegotiation) {
-        json()   // las respuestas y peticiones van en JSON
+        json(AppJson)                    // el mismo JSON estricto en toda la API
     }
     routing {
         route(API_PREFIX) {

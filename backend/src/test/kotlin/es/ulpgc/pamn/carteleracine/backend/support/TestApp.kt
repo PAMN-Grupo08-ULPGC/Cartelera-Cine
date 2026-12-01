@@ -1,7 +1,11 @@
 package es.ulpgc.pamn.carteleracine.backend.support
 
+import es.ulpgc.pamn.carteleracine.backend.API_PREFIX
 import es.ulpgc.pamn.carteleracine.backend.configureApplication
 import io.ktor.server.config.MapApplicationConfig
+import io.ktor.server.routing.Route
+import io.ktor.server.routing.route
+import io.ktor.server.routing.routing
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 
@@ -10,6 +14,7 @@ fun testApp(
     clock: TestClock = TestClock(),
     databaseUrl: String = TestDatabase.url,
     isSeedDataEnabled: Boolean = true,
+    testRoutes: Route.() -> Unit = {},   // rutas que solo existen en los tests
     block: suspend ApplicationTestBuilder.() -> Unit,
 ) = testApplication {
     environment {
@@ -21,6 +26,9 @@ fun testApp(
             "seedData.enabled" to isSeedDataEnabled.toString(),
         )
     }
-    application { configureApplication(clock) }
+    application {
+        configureApplication(clock)
+        routing { route(API_PREFIX) { testRoutes() } }
+    }
     block()
 }
