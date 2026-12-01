@@ -26,4 +26,17 @@ object TestDatabase {
         }
         return url.substringBeforeLast('/') + "/" + name
     }
+
+    /** Devuelve la primera columna de la primera fila de [sql], como texto. */
+    fun queryOne(url: String, sql: String): String =
+        DriverManager.getConnection(url, user, password).use { connection ->
+            connection.createStatement().executeQuery(sql).use { result -> result.next(); result.getString(1) }
+        }
+
+    /** Ejecuta una sentencia sin resultado (INSERT, UPDATE...). */
+    fun execute(url: String, sql: String) {
+        DriverManager.getConnection(url, user, password).use { connection ->
+            connection.createStatement().use { it.execute(sql) }
+        }
+    }
 }

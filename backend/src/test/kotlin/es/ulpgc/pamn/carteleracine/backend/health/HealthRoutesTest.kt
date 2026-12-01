@@ -1,22 +1,18 @@
 package es.ulpgc.pamn.carteleracine.backend.health
 
+import es.ulpgc.pamn.carteleracine.backend.support.testApp
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
-import io.ktor.server.config.ApplicationConfig
-import io.ktor.server.testing.testApplication
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class HealthRoutesTest {
 
     @Test
-    fun `health returns 200 with status UP`() = testApplication {
-        // Carga la configuración real, así que también prueba que application.yaml es correcto
-        environment { config = ApplicationConfig("application.yaml") }
-
+    fun `health returns 200 with status UP`() = testApp {
         val response = client.get("/api/v1/health")
 
         assertEquals(HttpStatusCode.OK, response.status)
