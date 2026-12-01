@@ -43,6 +43,7 @@
 | **ADR-018** | 2026-12-01 | Correo por SMTP de Gmail con contraseña de aplicación y Jakarta Mail, detrás de una interfaz `EmailSender` con una implementación que solo escribe en el log para desarrollo y tests | Concreta el ADR-006. La API de Gmail exige OAuth y, en modo de pruebas, sus tokens caducan a los 7 días. La contraseña de aplicación requiere la verificación en dos pasos en la cuenta y nunca se sube al repositorio (RNF-10). | Aprobado |
 | **ADR-019** | 2026-12-01 | PostgreSQL local con Docker Compose, Testcontainers en los tests, configuración por variables de entorno con `.env.example` y un `Clock` inyectado en los servicios | Los dos miembros usan la misma versión de la base de datos; los tests se ejecutan contra PostgreSQL real, también en la CI; los valores por defecto apuntan al Docker local y los secretos solo se leen del entorno (RNF-10); con el reloj inyectado se prueban los 8 minutos de la reserva y la ventana de 30 minutos del QR sin esperar. | Aprobado |
 | **ADR-020** | 2026-12-01 | Errores con el plugin `StatusPages` traducidos a `ProblemDetail` y validación de entrada con `RequestValidation`; inyección de dependencias a mano por constructor | Cumple el estándar de errores de la constitución (§5) desde un único punto. Para el tamaño del backend, una librería de inyección de dependencias solo añadiría otra pieza que explicar. | Aprobado |
+| **ADR-021** | 2026-12-01 | Modelo de datos inicial con 11 tablas: `users`, `sessions`, `password_reset_tokens`, `cinemas`, `halls`, `seats`, `movies`, `showtimes`, `bookings`, `booking_seats` y `tickets` | Una compra es una reserva `PAID`, sin tabla `purchases`. Se calculan, no se guardan: el estado del asiento, el fin de la sesión y el QR. Un índice único parcial garantiza una sola reserva `PENDING` por cliente, y `cinemas.time_zone` da el día local del aforo. La cuenta ADMIN se crea al arrancar con `ADMIN_EMAIL` y `ADMIN_PASSWORD` si no existe ninguna. Los datos de prueba van en una carpeta de Flyway que solo se activa en local y en los tests. Cambiar la contraseña cierra todas las sesiones, y los tokens de sesión duran 30 días. | Aprobado |
 
 ---
 
@@ -53,7 +54,7 @@
 - **Base de Datos**: PostgreSQL, accesible solo desde el backend. En local con Docker Compose y en los tests con Testcontainers (ADR-019). Concurrencia garantizada por restricciones y transacciones (ADR-016).
 - **Correo**: SMTP de Gmail con contraseña de aplicación (ADR-018).
 - **Contrato OpenAPI Global**: `docs/spec/openapi.yaml`, v1 completa para todas las HU: 21 rutas agrupadas en health, auth, cinemas, bookings, tickets, staff y admin (ADR-012).
-- **Esquema de la base de datos**: migraciones de Flyway en `backend/src/main/resources/db/migration/` (ADR-013); todavía no hay ninguna.
+- **Esquema de la base de datos**: migraciones de Flyway en `backend/src/main/resources/db/migration/` (ADR-013), con el modelo del ADR-021.
 - **Datos de prueba reales**: `docs/datos-reales/` (script de recogida; los datos generados no se versionan).
 
 ---
