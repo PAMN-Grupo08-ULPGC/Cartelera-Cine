@@ -82,7 +82,7 @@ El servidor escucha en el puerto 8080; para usar otro, define la variable de ent
 
 ### Integración continua
 
-GitHub Actions comprueba cada pull request y cada push a `main`, solo para la parte que cambia:
+GitHub Actions comprueba cada pull request y cada push a `main` y `develop`, solo para la parte que cambia:
 
 | Workflow | Se lanza con cambios en | Qué hace | Artefacto |
 | :--- | :--- | :--- | :--- |
