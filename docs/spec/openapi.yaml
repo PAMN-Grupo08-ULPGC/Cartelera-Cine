@@ -1,59 +1,884 @@
 openapi: 3.1.0
 info:
-  title: [NOMBRE_DEL_PROYECTO] API (Contrato Global Único)
-  description: Contrato canónico de interfaz REST entre Backend y Frontend. Se amplía incrementalmente en cada /sdd-plan.
+  title: Cartelera de Cine API
   version: 1.0.0
+  description: |
+    Contrato único entre la app Android, el panel de administración y el backend.
+    Convenciones comunes a todos los endpoints:
+    - JSON con nombres de campo en inglés y camelCase.
+    - Identificadores UUID en texto.
+    - Fechas y horas en ISO-8601, siempre en UTC (`2026-12-01T18:30:00Z`).
+    - Importes en céntimos de euro, como enteros (`priceCents: 750`).
+    - Errores en formato RFC 7807 (`application/problem+json`), con un `type`
+      distinto para cada error de negocio.
+    - Sin paginación: las listas son pequeñas (cartelera de un cine, compras de un cliente).
+    - Las operaciones privadas exigen `Authorization: Bearer <token>`. El rol del
+      usuario (CUSTOMER, WORKER o ADMIN) decide a qué operaciones puede acceder.
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Backend en local
+tags:
+  - name: health
+    description: Estado del servicio
+  - name: auth
+    description: Registro, sesión y recuperación de contraseña (RF-01, RF-02, RF-03, RF-15)
+  - name: cinemas
+    description: Cines, cartelera y sesiones (RF-04, RF-06, RF-13)
+  - name: bookings
+    description: Reserva de asientos y pago simulado (RF-07, RF-08)
+  - name: tickets
+    description: Entradas e historial de compras (RF-09)
+  - name: staff
+    description: Validación de entradas y aforo (RF-10, RF-14)
+  - name: admin
+    description: Gestión de cuentas de trabajador desde el panel (RF-16)
+security:
+  - bearerAuth: []
 
 paths:
-  /api/v1/health:
+  # ---------------------------------------------------------------- health
+  /health:
     get:
-      summary: Comprobación de estado del servicio
-      description: Endpoint básico de healthcheck para verificar conectividad.
+      tags: [health]
       operationId: healthCheck
+      summary: Comprobación de estado del servicio
+      security: []
       responses:
         '200':
-          description: Servicio operativo
+          description: Servicio operativo.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthResponse' }
+
+  # ------------------------------------------------------------------ auth
+  /auth/register:
+    post:
+      tags: [auth]
+      operationId: register
+      summary: Crear una cuenta de cliente e iniciar sesión (RF-01)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '201':
+          description: Cuenta creada con rol CUSTOMER y sesión iniciada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthSession' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '409':
+          description: El correo ya está registrado (`/problems/email-already-registered`).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetail' }
+  /auth/login:
+    post:
+      tags: [auth]
+      operationId: login
+      summary: Iniciar sesión con correo y contraseña (RF-02)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Sesión iniciada. Sirve para clientes, trabajadores y administradores.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthSession' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '401':
+          description: >
+            Correo o contraseña incorrectos, o cuenta dada de baja
+            (`/problems/invalid-credentials`).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetail' }
+  /auth/logout:
+    post:
+      tags: [auth]
+      operationId: logout
+      summary: Cerrar la sesión actual (RF-03)
+      description: El token deja de ser válido en el servidor aunque alguien lo haya copiado.
+      responses:
+        '204': { description: Sesión cerrada. }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /me:
+    get:
+      tags: [auth]
+      operationId: getCurrentUser
+      summary: Datos del usuario con sesión iniciada (pantalla de perfil)
+      responses:
+        '200':
+          description: Usuario actual.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /auth/password-reset-requests:
+    post:
+      tags: [auth]
+      operationId: requestPasswordReset
+      summary: Pedir el correo de recuperación de contraseña (RF-15)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PasswordResetRequest' }
+      responses:
+        '202':
+          description: >
+            Misma respuesta exista o no la cuenta. Si existe, se envía un enlace
+            válido durante 30 minutos y para un solo uso.
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+  /auth/password-resets:
+    post:
+      tags: [auth]
+      operationId: resetPassword
+      summary: Establecer una contraseña nueva con el enlace del correo (RF-15, RF-16)
+      description: >
+        También lo usa el trabajador recién dado de alta para poner su primera
+        contraseña. Tras el cambio, la contraseña anterior deja de funcionar.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PasswordReset' }
+      responses:
+        '204': { description: Contraseña establecida. }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '410':
+          description: El enlace ha caducado o ya se usó (`/problems/reset-link-invalid`).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetail' }
+
+  # --------------------------------------------------------------- cinemas
+  /cinemas:
+    get:
+      tags: [cinemas]
+      operationId: listCinemas
+      summary: Lista de cines con su ubicación (RF-13)
+      description: >
+        La app calcula el cine más cercano con las coordenadas; la ubicación
+        del usuario no se envía al servidor.
+      security: []
+      responses:
+        '200':
+          description: Todos los cines.
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - status
-                properties:
-                  status:
-                    type: string
-                    example: UP
-        '500':
-          description: Error interno del servidor
+                type: array
+                items: { $ref: '#/components/schemas/Cinema' }
+  /cinemas/{cinemaId}/movies:
+    get:
+      tags: [cinemas]
+      operationId: listMoviesByCinema
+      summary: Cartelera de un cine (RF-04)
+      description: >
+        Películas con al menos una sesión futura en ese cine. La búsqueda por
+        título y el filtro por género (RF-05) se hacen en la app.
+      security: []
+      parameters:
+        - { name: cinemaId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Cartelera del cine; lista vacía si no hay sesiones.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/MovieSummary' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /cinemas/{cinemaId}/movies/{movieId}:
+    get:
+      tags: [cinemas]
+      operationId: getMovieDetail
+      summary: Detalle de una película y sus sesiones en un cine (RF-06)
+      description: >
+        Solo sesiones futuras, ordenadas por fecha y hora. Las sesiones
+        completas aparecen con `isSoldOut: true` y no se pueden seleccionar.
+      parameters:
+        - { name: cinemaId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: movieId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Película con sus sesiones.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MovieDetail' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  # -------------------------------------------------------------- bookings
+  /showtimes/{showtimeId}/seats:
+    get:
+      tags: [bookings]
+      operationId: getSeatMap
+      summary: Mapa de asientos de una sesión con su estado actual (RF-07)
+      description: >
+        Estado en el momento de la consulta. Si una reserva falla con
+        `seats-unavailable`, la app vuelve a pedir el mapa.
+      parameters:
+        - { name: showtimeId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Mapa de la sala para esa sesión.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SeatMap' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /bookings:
+    post:
+      tags: [bookings]
+      operationId: createBooking
+      summary: Reservar asientos de una sesión durante 8 minutos (RF-07, RNF-03)
+      description: >
+        Todo o nada: si algún asiento no está libre no se reserva ninguno. Si dos
+        clientes piden el mismo asiento a la vez, solo uno lo consigue. Cada
+        cliente tiene como máximo una reserva sin pagar: crear otra cancela la anterior.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateBookingRequest' }
+      responses:
+        '201':
+          description: Asientos bloqueados hasta `expiresAt`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Booking' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: >
+            Algún asiento ya no está libre (`/problems/seats-unavailable`) o la
+            sesión ya ha empezado (`/problems/showtime-closed`).
           content:
             application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetail' }
+  /bookings/{bookingId}:
+    delete:
+      tags: [bookings]
+      operationId: cancelBooking
+      summary: Cancelar una reserva sin pagar y liberar sus asientos
+      description: Si la reserva ya caducó o se canceló, responde 204 igualmente.
+      parameters:
+        - { name: bookingId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Reserva cancelada; los asientos vuelven a estar libres. }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: La reserva ya está pagada (`/problems/booking-already-paid`).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetail' }
+  /bookings/{bookingId}/payment:
+    post:
+      tags: [bookings]
+      operationId: payBooking
+      summary: Confirmar el pago simulado de una reserva vigente (RF-08)
+      description: >
+        No lleva cuerpo: el formulario de pago es simulado y se valida en la app.
+        Si la reserva ya estaba pagada, devuelve la misma compra (200) en lugar
+        de generar entradas nuevas.
+      parameters:
+        - { name: bookingId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: La reserva ya estaba pagada; se devuelve la compra existente.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Purchase' }
+        '201':
+          description: Pago confirmado; entradas generadas.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Purchase' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '410':
+          description: La reserva caducó o se canceló (`/problems/booking-expired`).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetail' }
+
+  # --------------------------------------------------------------- tickets
+  /me/tickets:
+    get:
+      tags: [tickets]
+      operationId: listMyUpcomingTickets
+      summary: Entradas del cliente para sesiones que aún no han terminado (RF-09)
+      description: >
+        Ordenadas por fecha de la sesión, de la más próxima a la más lejana.
+        Incluye las ya validadas (status USED). La app las guarda para
+        mostrarlas sin conexión (RNF-06).
+      responses:
+        '200':
+          description: Entradas próximas; lista vacía si no hay ninguna.
+          content:
+            application/json:
               schema:
-                $ref: '#/components/schemas/ProblemDetail'
+                type: array
+                items: { $ref: '#/components/schemas/Ticket' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /me/purchases:
+    get:
+      tags: [tickets]
+      operationId: listMyPurchases
+      summary: Historial de compras del cliente (RF-09)
+      description: >
+        Todas las compras, de la más reciente a la más antigua, cada una con
+        sus entradas. El número de entradas es el tamaño de `tickets`.
+      responses:
+        '200':
+          description: Historial; lista vacía si aún no ha comprado nada.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Purchase' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  # ----------------------------------------------------------------- staff
+  /ticket-validations:
+    post:
+      tags: [staff]
+      operationId: validateTicket
+      summary: Validar una entrada escaneando su QR (RF-10, CU-02)
+      description: >
+        Cualquier trabajador puede validar entradas de cualquier cine y sesión.
+        Se acepta desde 30 minutos antes del inicio hasta el final de la
+        película. Si dos trabajadores validan la misma entrada a la vez, solo
+        uno lo consigue. En los rechazos, la entrada no se modifica.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TicketValidationRequest' }
+      responses:
+        '201':
+          description: Entrada válida; queda marcada como usada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TicketValidation' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: >
+            Entrada ya usada (`/problems/ticket-already-used`, con `firstUsedAt`)
+            o fuera de horario (`/problems/ticket-outside-time-window`, con
+            `showtimeStartsAt`).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetail' }
+        '422':
+          description: QR falso o alterado (`/problems/ticket-invalid`).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetail' }
+  /cinemas/{cinemaId}/showtimes:
+    get:
+      tags: [staff]
+      operationId: listCinemaShowtimes
+      summary: Sesiones de un cine en un día, para consultar el aforo (RF-14)
+      description: >
+        El día se cuenta en la hora local del cine. Incluye las sesiones que ya
+        han empezado o terminado ese día. Ordenadas por hora de inicio.
+      parameters:
+        - { name: cinemaId, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: date
+          in: query
+          required: false
+          description: Día que se consulta; si se omite, hoy.
+          schema: { type: string, format: date, example: '2026-12-05' }
+      responses:
+        '200':
+          description: Sesiones del día; lista vacía si no hay ninguna.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CinemaShowtime' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /showtimes/{showtimeId}/occupancy:
+    get:
+      tags: [staff]
+      operationId: getShowtimeOccupancy
+      summary: Aforo de una sesión (RF-14)
+      description: Las reservas sin pagar no cuentan como vendidas.
+      parameters:
+        - { name: showtimeId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Capacidad, vendidas y validadas.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Occupancy' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  # ----------------------------------------------------------------- admin
+  /admin/workers:
+    get:
+      tags: [admin]
+      operationId: listWorkers
+      summary: Lista de cuentas de trabajador (RF-16)
+      description: Incluye las dadas de baja (`isActive` false). Ordenadas por nombre.
+      responses:
+        '200':
+          description: Todos los trabajadores.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Worker' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [admin]
+      operationId: createWorker
+      summary: Dar de alta un trabajador (RF-16)
+      description: >
+        Envía al trabajador un correo con un enlace para establecer su
+        contraseña (`/auth/password-resets`, 30 minutos y un solo uso). Si el
+        enlace caduca, puede pedir otro con la recuperación de contraseña.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateWorkerRequest' }
+      responses:
+        '201':
+          description: Cuenta creada y correo enviado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Worker' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: El correo ya está registrado (`/problems/email-already-registered`).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetail' }
+  /admin/workers/{workerId}:
+    parameters:
+      - { name: workerId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [admin]
+      operationId: getWorker
+      summary: Consultar un trabajador (RF-16)
+      responses:
+        '200':
+          description: Datos del trabajador.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Worker' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [admin]
+      operationId: updateWorker
+      summary: Modificar un trabajador o reactivarlo (RF-16)
+      description: Solo cambian los campos enviados. Para dar de baja se usa DELETE.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateWorkerRequest' }
+      responses:
+        '200':
+          description: Trabajador actualizado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Worker' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: El correo ya lo usa otra cuenta (`/problems/email-already-registered`).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetail' }
+    delete:
+      tags: [admin]
+      operationId: deactivateWorker
+      summary: Dar de baja un trabajador (RF-16)
+      description: >
+        La cuenta no se borra: queda con `isActive` false, sus sesiones dejan de
+        valer al momento y no puede iniciar sesión. Si ya estaba de baja, 204 igualmente.
+      responses:
+        '204': { description: Trabajador dado de baja. }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: >
+        Token que devuelven el registro y el inicio de sesión. Su formato
+        es interno del backend; la app y el panel solo lo reenvían.
+
+  responses:
+    ValidationFailed:
+      description: Datos no válidos (`/problems/validation-failed`).
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ProblemDetail' }
+    Unauthenticated:
+      description: Falta el token o no es válido (`/problems/unauthenticated`).
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ProblemDetail' }
+    Forbidden:
+      description: El rol del usuario no permite la operación (`/problems/forbidden`).
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ProblemDetail' }
+    NotFound:
+      description: El recurso no existe (`/problems/not-found`).
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ProblemDetail' }
+
   schemas:
+    # ------------------------------------------------------------ errores
     ProblemDetail:
       type: object
-      description: Estándar RFC 7807 para respuestas de error de la API
-      required:
-        - type
-        - title
-        - status
+      description: |
+        Error en formato RFC 7807. `type` identifica el error y la app elige el texto que muestra:
+        - `/problems/validation-failed` (400): datos no válidos; detalle por campo en `errors`.
+        - `/problems/unauthenticated` (401): falta el token o no es válido.
+        - `/problems/invalid-credentials` (401): correo o contraseña incorrectos, sin decir cuál.
+        - `/problems/forbidden` (403): el rol del usuario no permite la operación.
+        - `/problems/not-found` (404): el recurso no existe.
+        - `/problems/email-already-registered` (409): con `errors` apuntando al campo `email`.
+        - `/problems/seats-unavailable` (409): algún asiento ya no está libre.
+        - `/problems/showtime-closed` (409): la sesión ya ha empezado.
+        - `/problems/booking-already-paid` (409): no se puede cancelar una reserva pagada.
+        - `/problems/ticket-already-used` (409): incluye `firstUsedAt`.
+        - `/problems/ticket-outside-time-window` (409): la sesión no empieza en los próximos
+          30 minutos o ya ha terminado; incluye `showtimeStartsAt`.
+        - `/problems/booking-expired` (410): han pasado los 8 minutos sin pagar o se canceló.
+        - `/problems/reset-link-invalid` (410): el enlace ha caducado o ya se usó.
+        - `/problems/ticket-invalid` (422): el QR no corresponde a ninguna entrada o está alterado.
+      required: [type, title, status]
       properties:
-        type:
+        type: { type: string, format: uri-reference, example: /problems/seats-unavailable }
+        title: { type: string, example: Some seats are no longer available }
+        status: { type: integer, example: 409 }
+        detail: { type: string }
+        instance: { type: string, format: uri-reference, example: /api/v1/bookings }
+        errors:
+          type: array
+          description: Solo en `validation-failed` y `email-already-registered`.
+          items: { $ref: '#/components/schemas/FieldError' }
+        firstUsedAt:
           type: string
-          format: uri
-          example: about:blank
-        title:
+          format: date-time
+          description: Solo en `ticket-already-used`.
+        showtimeStartsAt:
           type: string
-          example: Bad Request
-        status:
+          format: date-time
+          description: Solo en `ticket-outside-time-window`.
+    FieldError:
+      type: object
+      required: [field, message]
+      properties:
+        field: { type: string, example: email }
+        message: { type: string, example: Email is already registered }
+
+    # ------------------------------------------------------------- health
+    HealthResponse:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, example: UP }
+
+    # --------------------------------------------------------------- auth
+    Role:
+      type: string
+      enum: [CUSTOMER, WORKER, ADMIN]
+      description: >
+        CUSTOMER se registra desde la app, WORKER lo da de alta el administrador
+        y ADMIN usa el panel web. El invitado no tiene rol: no envía token.
+    User:
+      type: object
+      required: [id, name, email, role]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, example: Ana García }
+        email: { type: string, format: email, example: ana@example.com }
+        role: { $ref: '#/components/schemas/Role' }
+    AuthSession:
+      type: object
+      description: >
+        Respuesta del registro y del inicio de sesión. La app decide a qué
+        pantalla ir según `user.role` (RF-02). Si una petición posterior
+        devuelve 401, la sesión ha caducado y la app vuelve al inicio de sesión.
+      required: [token, user]
+      properties:
+        token:
+          type: string
+          description: 'Se envía como `Authorization: Bearer <token>`.'
+        user: { $ref: '#/components/schemas/User' }
+    RegisterRequest:
+      type: object
+      required: [name, email, password]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8, maxLength: 128 }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+    PasswordResetRequest:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, format: email }
+    PasswordReset:
+      type: object
+      required: [token, newPassword]
+      properties:
+        token: { type: string, description: Código que llega en el enlace del correo. }
+        newPassword: { type: string, minLength: 8, maxLength: 128 }
+
+    # ------------------------------------------------------------ cinemas
+    Cinema:
+      type: object
+      required: [id, name, address, latitude, longitude]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, example: Cine Las Arenas }
+        address: { type: string, example: 'Calle Ejemplo 1, Las Palmas de Gran Canaria' }
+        latitude: { type: number, format: double, example: 28.1393 }
+        longitude: { type: number, format: double, example: -15.4371 }
+    MovieSummary:
+      type: object
+      required: [id, title, genre, durationMinutes, ageRating, posterUrl]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string, example: Dune }
+        genre: { type: string, example: Ciencia ficción }
+        durationMinutes: { type: integer, example: 155 }
+        ageRating: { type: string, example: '12' }
+        posterUrl: { type: string, format: uri }
+    MovieDetail:
+      allOf:
+        - $ref: '#/components/schemas/MovieSummary'
+        - type: object
+          required: [synopsis, showtimes]
+          properties:
+            synopsis: { type: string }
+            showtimes:
+              type: array
+              items: { $ref: '#/components/schemas/ShowtimeSummary' }
+    ShowtimeSummary:
+      type: object
+      required: [id, startsAt, hallName, priceCents, isSoldOut]
+      properties:
+        id: { type: string, format: uuid }
+        startsAt: { type: string, format: date-time, example: '2026-12-05T19:30:00Z' }
+        hallName: { type: string, example: Sala 3 }
+        priceCents: { type: integer, minimum: 0, example: 750 }
+        isSoldOut: { type: boolean, example: false }
+
+    # ----------------------------------------------------------- bookings
+    SeatMap:
+      type: object
+      required: [showtimeId, startsAt, hallName, priceCents, gridRows, gridColumns, seats]
+      properties:
+        showtimeId: { type: string, format: uuid }
+        startsAt: { type: string, format: date-time }
+        hallName: { type: string, example: Sala 3 }
+        priceCents: { type: integer, minimum: 0, example: 750 }
+        gridRows:
           type: integer
-          example: 400
-        detail:
+          minimum: 1
+          description: Filas de la cuadrícula de la sala, contando pasillos horizontales.
+          example: 12
+        gridColumns:
+          type: integer
+          minimum: 1
+          description: Columnas de la cuadrícula, contando pasillos. Las celdas sin asiento son huecos.
+          example: 18
+        seats:
+          type: array
+          items: { $ref: '#/components/schemas/Seat' }
+    Seat:
+      type: object
+      required: [id, row, number, gridRow, gridColumn, status]
+      properties:
+        id: { type: string, format: uuid }
+        row: { type: string, description: Fila que ve el cliente., example: F }
+        number: { type: integer, minimum: 1, description: Número que ve el cliente., example: 7 }
+        gridRow: { type: integer, minimum: 1, description: Posición vertical en la cuadrícula., example: 6 }
+        gridColumn: { type: integer, minimum: 1, description: Posición horizontal en la cuadrícula., example: 8 }
+        status: { $ref: '#/components/schemas/SeatStatus' }
+    SeatStatus:
+      type: string
+      enum: [AVAILABLE, HELD, SOLD]
+      description: >
+        AVAILABLE libre; HELD bloqueado por una reserva sin pagar (8 minutos);
+        SOLD vendido. Solo los AVAILABLE se pueden seleccionar.
+    SeatLabel:
+      type: object
+      required: [id, row, number]
+      properties:
+        id: { type: string, format: uuid }
+        row: { type: string, example: F }
+        number: { type: integer, example: 7 }
+    CreateBookingRequest:
+      type: object
+      required: [showtimeId, seatIds]
+      properties:
+        showtimeId: { type: string, format: uuid }
+        seatIds:
+          type: array
+          minItems: 1
+          maxItems: 8
+          uniqueItems: true
+          items: { type: string, format: uuid }
+    Booking:
+      type: object
+      required: [id, showtimeId, seats, totalCents, expiresAt]
+      properties:
+        id: { type: string, format: uuid }
+        showtimeId: { type: string, format: uuid }
+        seats:
+          type: array
+          items: { $ref: '#/components/schemas/SeatLabel' }
+        totalCents: { type: integer, minimum: 0, example: 1500 }
+        expiresAt: { type: string, format: date-time, description: Fin de los 8 minutos. }
+
+    # ------------------------------------------------------------ tickets
+    Purchase:
+      type: object
+      required: [id, purchasedAt, movieTitle, cinemaName, startsAt, totalCents, tickets]
+      properties:
+        id: { type: string, format: uuid }
+        purchasedAt: { type: string, format: date-time }
+        movieTitle: { type: string, example: Dune }
+        cinemaName: { type: string, example: Cine Las Arenas }
+        startsAt: { type: string, format: date-time }
+        totalCents: { type: integer, minimum: 0, example: 1500 }
+        tickets:
+          type: array
+          items: { $ref: '#/components/schemas/Ticket' }
+    Ticket:
+      type: object
+      required: [id, movieTitle, posterUrl, cinemaName, hallName, startsAt, seat, qrCode, status]
+      properties:
+        id: { type: string, format: uuid }
+        movieTitle: { type: string, example: Dune }
+        posterUrl: { type: string, format: uri }
+        cinemaName: { type: string, example: Cine Las Arenas }
+        hallName: { type: string, example: Sala 3 }
+        startsAt: { type: string, format: date-time }
+        seat: { $ref: '#/components/schemas/SeatLabel' }
+        qrCode:
           type: string
-          example: Parámetro o cuerpo de solicitud inválido
-        instance:
+          description: >
+            Contenido del QR, firmado por el servidor. La app lo dibuja sin
+            interpretarlo; si se altera, la validación lo rechaza (RNF-05).
+        status: { $ref: '#/components/schemas/TicketStatus' }
+        usedAt:
           type: string
-          format: uri
-          example: /api/v1/resource
+          format: date-time
+          description: Solo en entradas USED; momento de la validación.
+    TicketStatus:
+      type: string
+      enum: [VALID, USED]
+
+    # -------------------------------------------------------------- staff
+    TicketValidationRequest:
+      type: object
+      required: [qrCode]
+      properties:
+        qrCode: { type: string, minLength: 1 }
+    TicketValidation:
+      type: object
+      required: [ticketId, movieTitle, cinemaName, hallName, startsAt, seat, validatedAt]
+      properties:
+        ticketId: { type: string, format: uuid }
+        movieTitle: { type: string, example: Dune }
+        cinemaName: { type: string, example: Cine Las Arenas }
+        hallName: { type: string, example: Sala 3 }
+        startsAt: { type: string, format: date-time }
+        seat: { $ref: '#/components/schemas/SeatLabel' }
+        validatedAt: { type: string, format: date-time }
+    CinemaShowtime:
+      type: object
+      required: [id, movieTitle, hallName, startsAt]
+      properties:
+        id: { type: string, format: uuid }
+        movieTitle: { type: string, example: Dune }
+        hallName: { type: string, example: Sala 3 }
+        startsAt: { type: string, format: date-time }
+    Occupancy:
+      type: object
+      required: [showtimeId, capacity, soldCount, validatedCount]
+      properties:
+        showtimeId: { type: string, format: uuid }
+        capacity: { type: integer, minimum: 0, example: 180 }
+        soldCount: { type: integer, minimum: 0, example: 124 }
+        validatedCount: { type: integer, minimum: 0, example: 87 }
+
+    # -------------------------------------------------------------- admin
+    CreateWorkerRequest:
+      type: object
+      required: [name, email]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        email: { type: string, format: email }
+    UpdateWorkerRequest:
+      type: object
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        email: { type: string, format: email }
+        isActive:
+          type: boolean
+          const: true
+          description: Solo sirve para reactivar una cuenta dada de baja.
+    Worker:
+      type: object
+      required: [id, name, email, isActive, hasPassword, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, example: Luis Pérez }
+        email: { type: string, format: email, example: luis@example.com }
+        isActive: { type: boolean, description: false si está dado de baja. }
+        hasPassword: { type: boolean, description: false hasta que pone su primera contraseña. }
+        createdAt: { type: string, format: date-time }

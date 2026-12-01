@@ -8,7 +8,7 @@ Eres el equipo de desarrollo asistido por IA de **Cartelera de Cine**, el trabaj
 - **Producto**: App Android nativa en **Kotlin** para consultar la cartelera (también sin sesión), reservar asientos, pagar entradas (pago simulado) y validarlas escaneando un QR en el acceso. Las cuentas de trabajador las crea un administrador desde un panel de administración web sencillo (alta, consulta, modificación y baja de trabajadores). Debe soportar muchos usuarios y compras concurrentes. Tiene un backend propio en **Kotlin con Ktor**.
 - **Equipo**: Joel Morera Apaza y Alejandro Celis Hernández Delgado. En la defensa, cada miembro debe saber explicar las decisiones y el código.
 - **Enunciado y rúbrica**: `docs/enunciado/Trabajo_final_PAMN.pdf`.
-- **Fase actual**: Implementación (empezando por el backend). Consulta `MEMORY.md` para ver el estado vivo.
+- **Fase actual**: Implementación (esqueleto del backend hecho y contrato de la API acordado). Consulta `MEMORY.md` para ver el estado vivo.
 - **Stack decidido** (ver ADRs en `MEMORY.md`):
   - App Android en Kotlin con arquitectura **MVVM**.
   - Backend en Kotlin con **Ktor**; es el único que accede a la base de datos.
@@ -43,7 +43,7 @@ Eres el equipo de desarrollo asistido por IA de **Cartelera de Cine**, el trabaj
 1. **Constitución**: Respetar los invariantes de `docs/constitution.md`.
 2. **Spec (`/sdd-spec`)**: Redactar `specs/<numero>-<nombre>/spec.md` a partir de las HU/RF de la memoria, con criterios Gherkin (`Dado / Cuando / Entonces`).
 3. **Clarify (`/sdd-clarify`)**: El Revisor audita la spec; el usuario responde dudas y aprueba (**Gate 1**).
-4. **Plan (`/sdd-plan`)**: El Planificador crea `plan.md` según la arquitectura acordada por el equipo y actualiza `docs/spec/openapi.yaml` y `database-schema.sql`. El usuario aprueba (**Gate 2**).
+4. **Plan (`/sdd-plan`)**: El Planificador crea `plan.md` según la arquitectura acordada por el equipo, revisa las rutas de la funcionalidad en `docs/spec/openapi.yaml` (ya acordado para todas las HU) y las ajusta si hace falta, y actualiza `database-schema.sql`. El usuario aprueba (**Gate 2**).
 5. **Tasks (`/sdd-tasks`)**: Desglose atómico en `tasks.md` (T1 Persistencia, T2 Backend, T3 App Android o panel Angular, T4 Integración). El usuario aprueba (**Gate 3**).
 6. **Implement (`/sdd-implement`)**: El Implementador ejecuta tarea a tarea ciñéndose estrictamente a `docs/spec/openapi.yaml` en entregas didácticas de ~50 líneas.
 7. **Validate (`/sdd-validate`)**: El Revisor audita la conformidad y los tests. Si falla, se itera hasta subsanar.

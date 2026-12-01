@@ -10,7 +10,7 @@ El enunciado y la rúbrica están en `docs/enunciado/Trabajo_final_PAMN.pdf`. Se
 
 ## Fase actual
 
-Implementación (milestone `M2 - Implementación`): el análisis está cerrado en la memoria y se empieza por el esqueleto del backend (issue #11).
+Implementación (milestone `M2 - Implementación`): el análisis está cerrado en la memoria, el esqueleto del backend está hecho (issue #11) y el contrato de la API está acordado en `docs/spec/openapi.yaml` (ADR-012). Lo siguiente es la estructura base de la app (issue #10) y la primera spec.
 
 **Stack decidido** (ver ADRs en `MEMORY.md`): app Android en Kotlin con MVVM, backend Ktor, PostgreSQL (solo accesible desde el backend), panel de administración en Angular y envío de correos con una cuenta de Gmail. **Lo que aún no está decidido** (librerías, almacenamiento local de la app, estructura interna del backend) lo deciden los dos miembros del equipo juntos: no propongas ni añadas al repositorio esas decisiones ni diagramas de diseño salvo que se pida expresamente. Los requisitos y casos de uso deben describir *qué* hace el sistema, no *cómo* (sin nombrar frameworks ni librerías).
 

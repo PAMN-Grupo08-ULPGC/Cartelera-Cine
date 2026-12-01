@@ -32,7 +32,7 @@ Eres el **Agente Planificador y Diseñador Técnico** del equipo. Tu objetivo es
 ## 3. Salida esperada de tus intervenciones
 Un paquete documental completo listo para revisión humana:
 - `specs/<id>/spec.md`: Documento funcional y criterios.
-- `docs/spec/openapi.yaml`: Contrato de endpoints (global, se amplía).
+- `docs/spec/openapi.yaml`: Contrato de endpoints (global, ya acordado para todas las HU; se ajusta si la funcionalidad lo necesita).
 - `docs/spec/database-schema.sql`: Estructura de tablas y restricciones (global, se amplía).
 - `specs/<id>/plan.md`: Plan técnico y decisiones de diseño de la funcionalidad.
 - `specs/<id>/tasks.md`: Lista ordenada de tareas atómicas.

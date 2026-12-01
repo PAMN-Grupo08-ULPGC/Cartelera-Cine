@@ -7,13 +7,14 @@
 ---
 
 ## 1. Estado Actual y Fases
-- **Fase actual**: Implementación (milestone `M2 - Implementación`). El análisis está cerrado en `docs/memoria/memoria.tex` (actores, RF, RNF, HU y casos de uso CU-01/CU-02); proyecto Android base en `app/` y esqueleto del backend en `backend/` con `GET /api/v1/health` (issue #11).
+- **Fase actual**: Implementación (milestone `M2 - Implementación`). El análisis está cerrado en `docs/memoria/memoria.tex` (actores, RF, RNF, HU y casos de uso CU-01/CU-02); proyecto Android base en `app/` y esqueleto del backend en `backend/` con `GET /api/v1/health` (issue #11). Contrato de la API v1 acordado en `docs/spec/openapi.yaml` para todas las HU (ADR-012).
   - Actores: Invitado (ACT-01), Cliente (ACT-02), Trabajador (ACT-03), Servicio externo (ACT-04) y Administrador (ACT-05).
   - Requisitos RF-01 a RF-17, RNF-01 a RNF-10, historias HU-01 a HU-13 y casos de prueba CP-01 a CP-15.
   - Cifras fijadas: aviso previo 1 hora antes (RF-12), enlace de recuperación de contraseña de 30 minutos y un solo uso (RF-15), prueba de carga con 100 usuarios (RNF-04).
   - Prototipos de Figma en `docs/memoria/figuras/mockups/`.
+  - Pendiente de reflejar en la memoria por el contrato: CU-02 3b pasa a «entrada fuera de horario» (se acepta desde 30 minutos antes del inicio hasta el final de la película) y el registro no verifica el correo (limitación conocida).
 - **Próximo hito**: Redactar la primera especificación (`specs/001-<nombre>/spec.md`).
-- **Última actualización**: 2026-11-30
+- **Última actualización**: 2026-12-01
 
 ---
 
@@ -33,6 +34,7 @@
 | **ADR-009** | 2026-11-30 | Backend como proyecto Gradle independiente en `backend/`, con JDK 25 | Desacopla las versiones de Kotlin y del JDK del backend de las de la app (la app usa Kotlin 2.2.10 y Java 11). Gradle descarga el JDK 25 si no está instalado. | Pendiente de acordar en equipo |
 | **ADR-010** | 2026-11-30 | Estructura del backend: paquetes por funcionalidad, rutas bajo `/api/v1` y puerto en la variable `PORT` | Cada funcionalidad agrupa sus rutas, modelos y lógica (por ejemplo `health/`), lo que facilita repartir el trabajo por HU. El prefijo versionado coincide con `docs/spec/openapi.yaml`, y `PORT` (8080 por defecto) permite desplegar sin tocar el código. | Pendiente de acordar en equipo |
 | **ADR-011** | 2026-11-30 | Integración continua con GitHub Actions | Cada PR y cada push a `main` compila y ejecuta los tests del backend y de la app (`.github/workflows/`), y guarda el JAR y el APK de debug como artefactos. El despliegue continuo se añadirá cuando se decida dónde alojar el backend. | Pendiente de acordar en equipo |
+| **ADR-012** | 2026-12-01 | Contrato de la API v1 (`docs/spec/openapi.yaml`) para todas las HU | Acordado por los dos miembros antes de las specs para poder trabajar en paralelo. Convenciones: UUID, fechas ISO-8601 en UTC, importes en céntimos, errores RFC 7807 con un `type` por error de negocio, token Bearer con roles CUSTOMER, WORKER y ADMIN, y prefijo `/api/v1` en la URL del servidor. Decisiones de negocio: cualquier trabajador valida entradas de cualquier cine y sesión, desde 30 minutos antes del inicio hasta el final de la película; una sola reserva sin pagar por cliente, reservada todo o nada; el pago repetido devuelve la misma compra y no envía datos de tarjeta; el mapa de asientos usa una cuadrícula con pasillos; el cine más cercano lo calcula la app; el registro no verifica el correo; el aviso previo se guarda solo en el móvil. Cada `/sdd-plan` detalla o corrige las rutas de su funcionalidad. | Aprobado |
 
 ---
 
@@ -42,7 +44,7 @@
 - **Panel de administración**: Angular (CRUD de trabajadores), consume la API del backend.
 - **Base de Datos**: PostgreSQL, accesible solo desde el backend.
 - **Correo**: cuenta de Gmail (API de Gmail o SMTP, por concretar).
-- **Contrato OpenAPI Global**: `docs/spec/openapi.yaml` (de momento solo `GET /api/v1/health`).
+- **Contrato OpenAPI Global**: `docs/spec/openapi.yaml`, v1 completa para todas las HU: 21 rutas agrupadas en health, auth, cinemas, bookings, tickets, staff y admin (ADR-012).
 - **Esquema SQL Global**: `docs/spec/database-schema.sql` (de momento vacío; escrito para PostgreSQL).
 - **Datos de prueba reales**: `docs/datos-reales/` (script de recogida; los datos generados no se versionan).
 

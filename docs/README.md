@@ -18,7 +18,7 @@ Para usarla en Overleaf, subid `memoria.tex` y la carpeta `figuras/` manteniendo
 
 ## Contratos (`spec/`)
 
-- [spec/openapi.yaml](spec/openapi.yaml): contrato único entre la app y el backend. Se amplía en cada `/sdd-plan`.
+- [spec/openapi.yaml](spec/openapi.yaml): contrato único entre la app, el panel y el backend, acordado para todas las HU. Cada `/sdd-plan` lo ajusta si hace falta.
 - [spec/database-schema.sql](spec/database-schema.sql): esquema de datos del backend en PostgreSQL.
 
 Las especificaciones de cada funcionalidad no van aquí, sino en `specs/` en la raíz del repositorio.
