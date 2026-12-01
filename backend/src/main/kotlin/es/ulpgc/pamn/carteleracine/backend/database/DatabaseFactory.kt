@@ -26,7 +26,9 @@ fun Application.connectDatabase(config: DatabaseConfig, isSeedDataEnabled: Boole
     monitor.subscribe(ApplicationStopped) { dataSource.close() }   // devuelve las conexiones al parar
 
     val locations = if (isSeedDataEnabled) arrayOf(SCHEMA_LOCATION, SEED_LOCATION) else arrayOf(SCHEMA_LOCATION)
-    Flyway.configure().dataSource(dataSource).locations(*locations).load().migrate()
+    // Flyway abre y cierra sus propias conexiones: así no compite con el pool, sea cual sea DB_POOL_SIZE
+    Flyway.configure().dataSource(config.url, config.user, config.password)
+        .locations(*locations).load().migrate()
 
     return Database.connect(dataSource)
 }

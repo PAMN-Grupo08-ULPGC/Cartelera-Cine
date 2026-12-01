@@ -76,7 +76,7 @@ backend/
 
 ### INF-01, INF-04 · Base de datos (`DatabaseFactory`)
 1. Crea un `HikariDataSource` con la URL, el usuario, la contraseña y `maximumPoolSize` de la configuración. Si no puede conectar, Hikari lanza una excepción al crearse, el servidor no llega a escuchar y el registro muestra el motivo. La URL no lleva contraseña, así que no se filtra.
-2. Ejecuta `Flyway.migrate()` con `classpath:db/migration` y, si `SEED_DATA_ENABLED=true`, también `classpath:db/seed`. Flyway usa un bloqueo de PostgreSQL, así que si dos instancias arrancan a la vez, la migración se aplica una sola vez.
+2. Ejecuta `Flyway.migrate()` con `classpath:db/migration` y, si `SEED_DATA_ENABLED=true`, también `classpath:db/seed`. Flyway usa un bloqueo de PostgreSQL, así que si dos instancias arrancan a la vez, la migración se aplica una sola vez. Flyway abre sus propias conexiones, fuera del pool: necesita varias a la vez (tres con el callback de datos de prueba) y no debe depender de `DB_POOL_SIZE`.
 3. Conecta Exposed a ese mismo pool.
 
 `dbQuery { }` ejecuta cada transacción con `withContext(Dispatchers.IO) { transaction(db) { … } }`. Así el hilo que atiende peticiones nunca se bloquea esperando a la base de datos (RNF-02).
