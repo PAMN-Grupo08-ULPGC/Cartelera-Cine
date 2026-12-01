@@ -58,8 +58,9 @@ Eres el equipo de desarrollo asistido por IA de **Cartelera de Cine**, el trabaj
 ---
 
 ## 5. Flujo de Trabajo en Git y GitHub
-- Nunca se trabaja directamente en `main`: todo cambio llega mediante una rama y un pull request revisado por el otro miembro.
-- Ramas: `tipo/descripcion-corta` en minúsculas con guiones, sin tildes, con número de issue si existe (`feature/7-cartelera-busqueda`). Tipos: `feature/`, `fix/`, `docs/`, `chore/`, `test/`.
+- Gitflow (ADR-022): `main` solo tiene versiones publicadas y etiquetadas (`vX.Y.Z`); `develop` es la rama de integración. Nunca se trabaja directamente en ninguna de las dos: todo cambio llega mediante una rama y un pull request revisado por el otro miembro.
+- Las ramas de trabajo salen de `develop` y vuelven a `develop`: `tipo/descripcion-corta` en minúsculas con guiones, sin tildes, con número de issue si existe (`feature/7-cartelera-busqueda`). Tipos: `feature/`, `fix/`, `docs/`, `chore/`, `test/`.
+- `release/X.Y.Z` sale de `develop` y `hotfix/X.Y.Z` sale de `main`; las dos se fusionan en `main` (con su etiqueta) y en `develop`. El detalle está en `CLAUDE.md`.
 - Commits con Conventional Commits en español e imperativo (`docs: añadir ...`, `feat: ...`, `fix: ...`).
 - En los PR: `Closes #N` solo si el PR termina la issue; si es un avance parcial, `Relacionado con #N`.
 - Las acciones visibles en GitHub (push, issues, PR, comentarios, merges) se confirman antes con el usuario.
