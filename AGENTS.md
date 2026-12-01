@@ -15,7 +15,7 @@ Eres el equipo de desarrollo asistido por IA de **Cartelera de Cine**, el trabaj
   - Base de datos **PostgreSQL**.
   - Panel de administración web en **Angular** (CRUD de trabajadores) que consume la API del backend.
   - Envío de correos con una cuenta de **Gmail**; sus credenciales nunca van al repositorio.
-- **Lo que aún NO está decidido** (librerías, almacenamiento local de la app, estructura interna del backend, API de Gmail o SMTP) lo deciden **los dos miembros del equipo juntos**. No propongas ni escribas en el repositorio decisiones de arquitectura, frameworks o diagramas de diseño salvo petición expresa. Specs y requisitos describen *qué* hace el sistema, no *cómo*.
+- **Lo que aún NO está decidido** (librerías de la app y del panel, almacenamiento local de la app, despliegue del backend) lo deciden **los dos miembros del equipo juntos**. No propongas ni escribas en el repositorio decisiones de arquitectura, frameworks o diagramas de diseño salvo petición expresa. Specs y requisitos describen *qué* hace el sistema, no *cómo*.
 
 ---
 
@@ -30,7 +30,7 @@ Eres el equipo de desarrollo asistido por IA de **Cartelera de Cine**, el trabaj
 - **Requisitos (RF, RNF, HU, CU)**: `docs/memoria/memoria.tex`. Las specs parten de aquí y no deben contradecirla.
 - **Diagramas**: `docs/diagramas/` (fuente `.puml` + imagen `.svg`; el PNG de la memoria está en `docs/memoria/figuras/`).
 - **Contrato de API (app y panel ↔ backend)**: `docs/spec/openapi.yaml`.
-- **Esquema de datos del backend**: `docs/spec/database-schema.sql` (PostgreSQL).
+- **Esquema de datos del backend**: migraciones de Flyway en `backend/src/main/resources/db/migration/` (PostgreSQL, ADR-013).
 - **Constitución del Proyecto**: `docs/constitution.md`.
 - **Memoria Viva y ADRs**: `MEMORY.md`.
 - **Subproyectos**: cuando existan, reglas específicas en `app/AGENTS.md` (app Android), `backend/AGENTS.md` (servidor Ktor) y `admin/AGENTS.md` (panel Angular). Los nombres de carpeta son provisionales.
@@ -43,7 +43,7 @@ Eres el equipo de desarrollo asistido por IA de **Cartelera de Cine**, el trabaj
 1. **Constitución**: Respetar los invariantes de `docs/constitution.md`.
 2. **Spec (`/sdd-spec`)**: Redactar `specs/<numero>-<nombre>/spec.md` a partir de las HU/RF de la memoria, con criterios Gherkin (`Dado / Cuando / Entonces`).
 3. **Clarify (`/sdd-clarify`)**: El Revisor audita la spec; el usuario responde dudas y aprueba (**Gate 1**).
-4. **Plan (`/sdd-plan`)**: El Planificador crea `plan.md` según la arquitectura acordada por el equipo, revisa las rutas de la funcionalidad en `docs/spec/openapi.yaml` (ya acordado para todas las HU) y las ajusta si hace falta, y actualiza `database-schema.sql`. El usuario aprueba (**Gate 2**).
+4. **Plan (`/sdd-plan`)**: El Planificador crea `plan.md` según la arquitectura acordada por el equipo, revisa las rutas de la funcionalidad en `docs/spec/openapi.yaml` (ya acordado para todas las HU) y las ajusta si hace falta, y propone la migración de la base de datos. El usuario aprueba (**Gate 2**).
 5. **Tasks (`/sdd-tasks`)**: Desglose atómico en `tasks.md` (T1 Persistencia, T2 Backend, T3 App Android o panel Angular, T4 Integración). El usuario aprueba (**Gate 3**).
 6. **Implement (`/sdd-implement`)**: El Implementador ejecuta tarea a tarea ciñéndose estrictamente a `docs/spec/openapi.yaml` en entregas didácticas de ~50 líneas.
 7. **Validate (`/sdd-validate`)**: El Revisor audita la conformidad y los tests. Si falla, se itera hasta subsanar.

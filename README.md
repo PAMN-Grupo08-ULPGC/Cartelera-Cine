@@ -52,7 +52,7 @@ Prototipos diseñados en Figma (todavía no son capturas de la app implementada)
 | Backend | Kotlin con Ktor | Ktor 3.6.2, Kotlin 2.4.21, JDK 25 |
 | Base de datos | PostgreSQL | *Pendiente* |
 | Panel de administración | Angular (CRUD de trabajadores) | *Pendiente* |
-| Envío de correo | Cuenta de Gmail (API de Gmail o SMTP, por concretar) | — |
+| Envío de correo | SMTP de una cuenta de Gmail | — |
 
 ## Arquitectura
 
@@ -159,6 +159,6 @@ Estas puertas no sustituyen la revisión en GitHub: todo cambio llega a `main` m
 
 - [`docs/constitution.md`](docs/constitution.md): leyes inmutables del proyecto (Contract-First, aislamiento de datos, RFC 7807, estados de UI, calidad de tests).
 - [`docs/spec/openapi.yaml`](docs/spec/openapi.yaml): contrato API único entre la app, el panel y el backend, acordado para todas las HU; cada `/sdd-plan` lo ajusta si hace falta.
-- [`docs/spec/database-schema.sql`](docs/spec/database-schema.sql): esquema de datos del backend.
+- `backend/src/main/resources/db/migration/`: migraciones de Flyway con el esquema de la base de datos.
 - [`specs/templates/SPEC-TEMPLATE.md`](specs/templates/SPEC-TEMPLATE.md): plantilla para nuevas especificaciones con criterios Gherkin.
 - [`.agents/skills/`](.agents/skills/): skills de apoyo: `frontend-desing`, `ui-taste` e `ios-design` (criterios de diseño de interfaz) y `chrome-devtools` (depuración en navegador, solo útil si alguna parte del proyecto es web). `skills-lock.json` registra el origen y la versión de `ui-taste` e `ios-design`.
