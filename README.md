@@ -4,7 +4,7 @@ Aplicación móvil nativa en Android (Kotlin), con backend propio en Kotlin con 
 
 **Equipo**: Joel Morera Apaza y Alejandro Celis Hernández Delgado.
 
-> **Estado**: fase de implementación; el backend ya tiene su esqueleto en `backend/`. Los requisitos y casos de uso están en la [memoria](docs/memoria/memoria.tex); el stack y la arquitectura están en [MEMORY.md](MEMORY.md).
+> **Estado**: fase de implementación; el backend ya tiene su esqueleto en `backend/` y el contrato de la API está acordado en [`docs/spec/openapi.yaml`](docs/spec/openapi.yaml). Los requisitos y casos de uso están en la [memoria](docs/memoria/memoria.tex); el stack y la arquitectura están en [MEMORY.md](MEMORY.md).
 
 ---
 
@@ -158,7 +158,7 @@ Estas puertas no sustituyen la revisión en GitHub: todo cambio llega a `main` m
 ## 3. Documentos de Referencia
 
 - [`docs/constitution.md`](docs/constitution.md): leyes inmutables del proyecto (Contract-First, aislamiento de datos, RFC 7807, estados de UI, calidad de tests).
-- [`docs/spec/openapi.yaml`](docs/spec/openapi.yaml): contrato API único entre la app y el backend, ampliado en cada `/sdd-plan`.
+- [`docs/spec/openapi.yaml`](docs/spec/openapi.yaml): contrato API único entre la app, el panel y el backend, acordado para todas las HU; cada `/sdd-plan` lo ajusta si hace falta.
 - [`docs/spec/database-schema.sql`](docs/spec/database-schema.sql): esquema de datos del backend.
 - [`specs/templates/SPEC-TEMPLATE.md`](specs/templates/SPEC-TEMPLATE.md): plantilla para nuevas especificaciones con criterios Gherkin.
 - [`.agents/skills/`](.agents/skills/): skills de apoyo: `frontend-desing`, `ui-taste` e `ios-design` (criterios de diseño de interfaz) y `chrome-devtools` (depuración en navegador, solo útil si alguna parte del proyecto es web). `skills-lock.json` registra el origen y la versión de `ui-taste` e `ios-design`.
