@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Cartelera de Cine API
-  version: 1.0.0
+  version: 1.1.0
   description: |
     Contrato único entre la app Android, el panel de administración y el backend.
     Convenciones comunes a todos los endpoints:
@@ -11,9 +11,13 @@ info:
     - Importes en céntimos de euro, como enteros (`priceCents: 750`).
     - Errores en formato RFC 7807 (`application/problem+json`), con un `type`
       distinto para cada error de negocio.
+    - Los cuerpos JSON con campos que no están en el contrato se rechazan con
+      `400 validation-failed`.
     - Sin paginación: las listas son pequeñas (cartelera de un cine, compras de un cliente).
     - Las operaciones privadas exigen `Authorization: Bearer <token>`. El rol del
       usuario (CUSTOMER, WORKER o ADMIN) decide a qué operaciones puede acceder.
+      En las operaciones públicas, un token ausente o no válido se ignora y la
+      petición se atiende como la de un invitado.
 servers:
   - url: http://localhost:8080/api/v1
     description: Backend en local
@@ -42,6 +46,7 @@ paths:
       tags: [health]
       operationId: healthCheck
       summary: Comprobación de estado del servicio
+      description: Solo responde 200 si la base de datos contesta.
       security: []
       responses:
         '200':
@@ -49,6 +54,11 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/HealthResponse' }
+        '503':
+          description: La base de datos no responde (`/problems/service-unavailable`).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetail' }
 
   # ------------------------------------------------------------------ auth
   /auth/register:
@@ -578,7 +588,8 @@ components:
         - `/problems/unauthenticated` (401): falta el token o no es válido.
         - `/problems/invalid-credentials` (401): correo o contraseña incorrectos, sin decir cuál.
         - `/problems/forbidden` (403): el rol del usuario no permite la operación.
-        - `/problems/not-found` (404): el recurso no existe.
+        - `/problems/not-found` (404): el recurso o la ruta no existen.
+        - `/problems/method-not-allowed` (405): la ruta existe, pero no admite ese método.
         - `/problems/email-already-registered` (409): con `errors` apuntando al campo `email`.
         - `/problems/seats-unavailable` (409): algún asiento ya no está libre.
         - `/problems/showtime-closed` (409): la sesión ya ha empezado.
@@ -589,6 +600,8 @@ components:
         - `/problems/booking-expired` (410): han pasado los 8 minutos sin pagar o se canceló.
         - `/problems/reset-link-invalid` (410): el enlace ha caducado o ya se usó.
         - `/problems/ticket-invalid` (422): el QR no corresponde a ninguna entrada o está alterado.
+        - `/problems/internal-error` (500): error no previsto; sin detalles internos.
+        - `/problems/service-unavailable` (503): la base de datos no responde.
       required: [type, title, status]
       properties:
         type: { type: string, format: uri-reference, example: /problems/seats-unavailable }
