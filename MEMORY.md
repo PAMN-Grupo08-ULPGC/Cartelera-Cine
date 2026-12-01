@@ -7,13 +7,13 @@
 ---
 
 ## 1. Estado Actual y Fases
-- **Fase actual**: Análisis (milestone `M1 - Análisis y Diseño`). Actores, RF, RNF, HU y casos de uso CU-01/CU-02 redactados en `docs/memoria/memoria.tex`; diagrama de casos de uso provisional; proyecto Android base creado en `app/`.
+- **Fase actual**: Implementación (milestone `M2 - Implementación`). El análisis está cerrado en `docs/memoria/memoria.tex` (actores, RF, RNF, HU y casos de uso CU-01/CU-02); proyecto Android base en `app/` y esqueleto del backend en `backend/` con `GET /api/v1/health` (issue #11).
   - Actores: Invitado (ACT-01), Cliente (ACT-02), Trabajador (ACT-03), Servicio externo (ACT-04) y Administrador (ACT-05).
   - Requisitos RF-01 a RF-17, RNF-01 a RNF-10, historias HU-01 a HU-13 y casos de prueba CP-01 a CP-15.
   - Cifras fijadas: aviso previo 1 hora antes (RF-12), enlace de recuperación de contraseña de 30 minutos y un solo uso (RF-15), prueba de carga con 100 usuarios (RNF-04).
   - Prototipos de Figma en `docs/memoria/figuras/mockups/`.
 - **Próximo hito**: Redactar la primera especificación (`specs/001-<nombre>/spec.md`).
-- **Última actualización**: 2026-11-17
+- **Última actualización**: 2026-11-30
 
 ---
 
@@ -30,12 +30,15 @@
 | **ADR-001** | 2026-11-17 | Un único repositorio en GitHub para documentación, specs y código | Versionar specs, contratos y código juntos sin divergencias. | Pendiente de acordar en equipo |
 | **ADR-002** | 2026-11-17 | Metodología SDD Contract-First | OpenAPI único (`docs/spec/openapi.yaml`) como contrato vinculante entre la app, el panel y el backend. | Pendiente de acordar en equipo |
 | **ADR-003** | 2026-11-17 | Entregas incrementales asistidas por IA (~50 líneas) | Control total del usuario y aprendizaje didáctico, necesario para explicar el código en la defensa. | Pendiente de acordar en equipo |
+| **ADR-009** | 2026-11-30 | Backend como proyecto Gradle independiente en `backend/`, con JDK 25 | Desacopla las versiones de Kotlin y del JDK del backend de las de la app (la app usa Kotlin 2.2.10 y Java 11). Gradle descarga el JDK 25 si no está instalado. | Pendiente de acordar en equipo |
+| **ADR-010** | 2026-11-30 | Estructura del backend: paquetes por funcionalidad, rutas bajo `/api/v1` y puerto en la variable `PORT` | Cada funcionalidad agrupa sus rutas, modelos y lógica (por ejemplo `health/`), lo que facilita repartir el trabajo por HU. El prefijo versionado coincide con `docs/spec/openapi.yaml`, y `PORT` (8080 por defecto) permite desplegar sin tocar el código. | Pendiente de acordar en equipo |
+| **ADR-011** | 2026-11-30 | Integración continua con GitHub Actions | Cada PR y cada push a `main` compila y ejecuta los tests del backend y de la app (`.github/workflows/`), y guarda el JAR y el APK de debug como artefactos. El despliegue continuo se añadirá cuando se decida dónde alojar el backend. | Pendiente de acordar en equipo |
 
 ---
 
 ## 3. Topología de Servicios y Contratos
 - **App**: Android nativa (Kotlin) con arquitectura MVVM, en `app/`. Librerías y almacenamiento local (caché sin conexión) por decidir.
-- **Backend**: Ktor (Kotlin). Despliegue, puerto y estructura interna por decidir en equipo.
+- **Backend**: Ktor 3.6.2 con Kotlin 2.4.21 y JDK 25, en `backend/` (ADR-009). Paquetes por funcionalidad, rutas bajo `/api/v1` y puerto en `PORT` (ADR-010). Despliegue por decidir en equipo.
 - **Panel de administración**: Angular (CRUD de trabajadores), consume la API del backend.
 - **Base de Datos**: PostgreSQL, accesible solo desde el backend.
 - **Correo**: cuenta de Gmail (API de Gmail o SMTP, por concretar).
