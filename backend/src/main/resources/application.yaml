@@ -4,3 +4,16 @@ ktor:
   application:
     modules:
       - es.ulpgc.pamn.carteleracine.backend.ApplicationKt.module
+
+database:
+  url: "$DB_URL:jdbc:postgresql://localhost:5432/cartelera"
+  user: "$DB_USER:cartelera"
+  password: "$DB_PASSWORD:cartelera"
+  poolSize: "$DB_POOL_SIZE:10"
+
+seedData:
+  enabled: "$SEED_DATA_ENABLED:false"
+
+admin:
+  email: "$?ADMIN_EMAIL"         # $? = opcional: si la variable no existe, la propiedad tampoco
+  password: "$?ADMIN_PASSWORD"
