@@ -36,14 +36,14 @@ Reglas para todas las tareas:
 - **Commit**: `feat: leer y validar la configuración del backend`
 
 ### T1.4 Soporte de tests
-- **Archivos**: `test/.../support/TestDatabase.kt`, `TestClock.kt`, `TestApp.kt`.
-- **Qué**: un contenedor PostgreSQL compartido entre todos los tests, con un mensaje claro si Docker no está arrancado. Un reloj que se puede fijar y avanzar. El atajo `testApp { }`.
+- **Archivos**: `test/.../support/TestDatabase.kt`, `TestClock.kt`, `TestDatabaseTest.kt`.
+- **Qué**: un contenedor PostgreSQL compartido entre todos los tests, con un mensaje claro si Docker no está arrancado. Un reloj que se puede fijar y avanzar. (El atajo `testApp { }` pasa a T1.5, porque necesita `configureApplication`.)
 - **Hecho**: un test mínimo conecta al contenedor y ejecuta `SELECT 1`.
 - **Spec**: sección 6 (arnés).
 - **Commit**: `test: añadir el soporte de tests con PostgreSQL real`
 
 ### T1.5 Conexión, migraciones y `dbQuery`
-- **Archivos**: `database/DatabaseFactory.kt`, `database/DbQuery.kt`, `Application.kt` (`configureApplication(clock)`), `DatabaseTest`, `StartupFailureTest`. El `HealthRoutesTest` se adapta a `testApp`.
+- **Archivos**: `database/DatabaseFactory.kt`, `database/DbQuery.kt`, `Application.kt` (`configureApplication(clock)`), `test/.../support/TestApp.kt`, `DatabaseTest`, `StartupFailureTest`. El `HealthRoutesTest` se adapta a `testApp`.
 - **Qué**: pool + Flyway + Exposed, y la inyección de dependencias a mano en el orden del plan.
 - **Hecho**: pasan los escenarios 1 (base de datos vacía → tablas creadas), 2 (reinicio sin volver a migrar) y 3 (base de datos inalcanzable → el servidor no arranca).
 - **Spec**: INF-01, INF-04, RNF-02.
