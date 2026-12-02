@@ -9,10 +9,10 @@ agent: coordinador
    - `docs/constitution.md`
    - `specs/$SPEC_ID/spec.md`
    - `docs/spec/openapi.yaml`
-   - Las migraciones existentes en `backend/src/main/resources/db/migration/`
+   - En specs de backend, las migraciones existentes en `backend/src/main/resources/db/migration/`
    - Las decisiones de arquitectura ya registradas en `MEMORY.md` (ADRs).
 3. Ordena al Planificador:
-   - Redactar `specs/$SPEC_ID/plan.md` detallando el diseño del backend Ktor, de la app Android (capas MVVM) y, si aplica, del panel Angular, **según la arquitectura acordada por el equipo en `MEMORY.md`**. Si una decisión de arquitectura o tecnología necesaria aún no está tomada, detente y plantéala al usuario como pregunta abierta en lugar de decidirla.
-   - Revisar en el contrato global `docs/spec/openapi.yaml`, ya acordado para todas las HU, las rutas, esquemas y errores RFC 7807 de la funcionalidad, y ajustarlos solo si la spec lo requiere.
-   - Proponer una migración nueva de Flyway (`V<n>__<descripcion>.sql`) con las tablas, restricciones e índices requeridos.
+   - Redactar `specs/$SPEC_ID/plan.md` detallando el diseño de la capa de la spec (backend Ktor, app Android con capas MVVM o panel Angular) **según la arquitectura acordada por el equipo en `MEMORY.md`**. Si una decisión de arquitectura o tecnología necesaria aún no está tomada, detente y plantéala al usuario como pregunta abierta en lugar de decidirla.
+   - Revisar en el contrato global `docs/spec/openapi.yaml`, ya acordado para todas las HU, las rutas, esquemas y errores RFC 7807 de la funcionalidad, y ajustarlos solo si la spec lo requiere. Ese ajuste se propone aparte, en un PR propio que aprueban los dos miembros, y el plan no avanza hasta que esté aprobado.
+   - Solo en specs de backend: proponer una migración nueva de Flyway (`V<n>__<descripcion>.sql`) con las tablas, restricciones e índices requeridos.
 4. **GATE 2 (Obligatorio)**: Presenta el plan y el diff de `openapi.yaml` y la migración al usuario. **NO avances** hasta recibir aprobación explícita.
