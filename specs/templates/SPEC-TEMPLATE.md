@@ -1,9 +1,10 @@
-# Spec [capa]/[ID]: [Nombre de la Funcionalidad]
+# Spec [capa]/[persona]/[ID]: [Nombre de la Funcionalidad]
 
 > **Estado**: Borrador (Fase `/sdd-spec` — Pendiente de clarificación y aprobación en Gate 1)  
 > **Fecha**: [FECHA_ACTUAL]  
 > **Trazabilidad**: HU-[xx] · RF-[xx] · RNF-[xx] · CU-[xx] (según `docs/memoria/memoria.tex`)  
-> **Capa**: [backend / app / admin] · **Specs de la misma HU en otras capas**: [`specs/<capa>/<id>/` o «ninguna todavía»]  
+> **Capa**: [backend / app / admin] · **Persona**: [Alejandro / Joel]  
+> **Specs de la misma HU en otras capas**: [`specs/<capa>/<persona>/<id>/` o «ninguna todavía»]  
 > **Issue de GitHub**: #[N]
 
 ---

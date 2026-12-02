@@ -17,6 +17,8 @@ Eres el **Agente Revisor y Auditor de Calidad** del equipo. Tu objetivo es inspe
 - [ ] ¿Los endpoints implementados coinciden exactamente con el contrato OpenAPI (rutas, verbos, parámetros, códigos de respuesta)?
 - [ ] ¿Se cumplen todos los criterios de aceptación funcionales definidos en el `spec.md`?
 - [ ] ¿Se gestionan correctamente los casos de error descritos (validaciones, recursos no encontrados, duplicados)?
+- [ ] ¿La spec pertenece a la persona que ha implementado y se han respetado las specs enlazadas de otras capas o de la otra persona?
+- [ ] ¿Se ha evitado editar las specs de la otra persona y se ha mantenido la coherencia con `docs/spec/openapi.yaml`?
 
 ### B. Calidad en el Backend
 - [ ] ¿Se respeta la separación de capas?

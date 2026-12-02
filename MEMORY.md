@@ -7,14 +7,14 @@
 ---
 
 ## 1. Estado Actual y Fases
-- **Fase actual**: Implementación (milestone `M2 - Implementación`). El análisis está cerrado en `docs/memoria/memoria.tex` (actores, RF, RNF, HU y casos de uso CU-01/CU-02); proyecto Android base en `app/` y esqueleto del backend en `backend/` con `GET /api/v1/health` (issue #11). Contrato de la API v1 acordado en `docs/spec/openapi.yaml` para todas las HU (ADR-012).
+- **Fase actual**: Implementación (milestone `M2 - Implementación`). El análisis está cerrado en `docs/memoria/memoria.tex` (actores, RF, RNF, HU y casos de uso CU-01/CU-02); proyecto Android base en `app/` y esqueleto del backend en `backend/` con `GET /api/v1/health` (issue #11). Contrato de la API v1 acordado en `docs/spec/openapi.yaml` para todas las HU (ADR-012). La spec 001 (backend) está en implementación: T1.1–T2.1 hechas y la siguiente tarea es T2.2.
   - Actores: Invitado (ACT-01), Cliente (ACT-02), Trabajador (ACT-03), Servicio externo (ACT-04) y Administrador (ACT-05).
   - Requisitos RF-01 a RF-17, RNF-01 a RNF-10, historias HU-01 a HU-13 y casos de prueba CP-01 a CP-15.
   - Cifras fijadas: aviso previo 1 hora antes (RF-12), enlace de recuperación de contraseña de 30 minutos y un solo uso (RF-15), prueba de carga con 100 usuarios (RNF-04).
   - Prototipos de Figma en `docs/memoria/figuras/mockups/`.
   - Pendiente de reflejar en la memoria por el contrato: CU-02 3b pasa a «entrada fuera de horario» (se acepta desde 30 minutos antes del inicio hasta el final de la película) y el registro no verifica el correo (limitación conocida).
-- **Próximo hito**: Implementar la spec 001 (`/sdd-implement 001-infraestructura-base`), empezando por T1.1.
-- **Última actualización**: 2026-12-01
+- **Próximo hito**: Continuar la spec `backend/Joel/001-infraestructura-base` por T2.2; en paralelo, crear las specs de `app` y `admin` que falten.
+- **Última actualización**: 2026-12-02
 
 ---
 
@@ -45,7 +45,8 @@
 | **ADR-020** | 2026-12-01 | Errores con el plugin `StatusPages` traducidos a `ProblemDetail` y validación de entrada con `RequestValidation`; inyección de dependencias a mano por constructor | Cumple el estándar de errores de la constitución (§5) desde un único punto. Para el tamaño del backend, una librería de inyección de dependencias solo añadiría otra pieza que explicar. | Aprobado |
 | **ADR-021** | 2026-12-01 | Modelo de datos inicial con 11 tablas: `users`, `sessions`, `password_reset_tokens`, `cinemas`, `halls`, `seats`, `movies`, `showtimes`, `bookings`, `booking_seats` y `tickets` | Una compra es una reserva `PAID`, sin tabla `purchases`. Se calculan, no se guardan: el estado del asiento, el fin de la sesión y el QR. Un índice único parcial garantiza una sola reserva `PENDING` por cliente, y `cinemas.time_zone` da el día local del aforo. La cuenta ADMIN se crea al arrancar con `ADMIN_EMAIL` y `ADMIN_PASSWORD` si no existe ninguna. Los datos de prueba van en una carpeta de Flyway que solo se activa en local y en los tests. Cambiar la contraseña cierra todas las sesiones, y los tokens de sesión duran 30 días. | Aprobado |
 | **ADR-022** | 2026-12-01 | Flujo de ramas Gitflow: `main` (versiones publicadas con etiqueta `vX.Y.Z`, SemVer), `develop` (integración y rama por defecto), ramas de trabajo desde `develop`, `release/X.Y.Z` y `hotfix/X.Y.Z` | Separa lo entregable de lo que está en desarrollo y deja en el historial cada funcionalidad y cada versión (merge commits, sin squash). `main` y `develop` están protegidas en GitHub: PR obligatorio con una aprobación, sin `push --force` ni borrado, también para administradores. No se exige la CI en verde porque sus workflows solo se lanzan cuando cambia su parte y bloquearían los PR de documentación. La versión entregada será `v1.0.0`. | Aprobado |
-| **ADR-023** | 2026-12-02 | Specs separadas por capa: `specs/backend/`, `specs/app/` y `specs/admin/`, cada carpeta con su propia numeración | Los dos miembros trabajan en paralelo, uno en el backend y otro en la app, sin editar los mismos archivos de spec. Cada capa la mantiene quien la tiene asignada. Una HU que toca varias capas tiene una spec en cada una, que citan las mismas HU y se enlazan entre sí; la frontera común es `docs/spec/openapi.yaml`, y sus cambios van en un PR propio aprobado por los dos. Se descartan una sola spec por HU con backend y app (conflictos continuos en `plan.md` y `tasks.md`) y las carpetas por persona (ordenan por autor y no por contenido, y habría que moverlas si se reasigna el trabajo). | Aprobado |
+| **ADR-023** | 2026-12-02 | Specs separadas por capa: `specs/backend/`, `specs/app/` y `specs/admin/`, cada carpeta con su propia numeración | Los dos miembros trabajan en paralelo, uno en el backend y otro en la app, sin editar los mismos archivos de spec. Cada capa la mantiene quien la tiene asignada. Una HU que toca varias capas tiene una spec en cada una, que citan las mismas HU y se enlazan entre sí; la frontera común es `docs/spec/openapi.yaml`, y sus cambios van en un PR propio aprobado por los dos. Se descartan una sola spec por HU con backend y app (conflictos continuos en `plan.md` y `tasks.md`) y las carpetas por persona (ordenan por autor y no por contenido, y habría que moverlas si se reasigna el trabajo). | Aprobado; la organización de carpetas queda actualizada por el ADR-024 |
+| **ADR-024** | 2026-12-02 | Specs por capa y por persona: `specs/backend/<persona>/`, `specs/app/<persona>/` y `specs/admin/<persona>/`, cada persona con su propia numeración | Los dos miembros trabajan en todas las capas y necesitan escribir specs sin editar los archivos del otro. Cada spec vive en la carpeta de quien la trabaja, con `spec.md`, `plan.md` y `tasks.md`; el otro la revisa en el PR. Se mantiene la separación por capa del ADR-023, con la capa de la app en `specs/app/`, y se añaden las carpetas personales que el ADR-023 había descartado. La frontera común sigue siendo `docs/spec/openapi.yaml`, y sus cambios van en un PR propio aprobado por los dos. Cada miembro tiene un `MEMORY.<nombre>.local.md` personal, excluido de Git. | Aprobado |
 
 ---
 
@@ -68,7 +69,7 @@
 
 ## 5. Registro de Especificaciones y Roadmap SDD
 Especificaciones en curso:
-- [ ] **001-infraestructura-base**: base técnica del backend (RNF-01, 03, 04, 05, 07, 10; issue #58) — *Fase: Implementación*
+- [ ] **backend/Joel/001-infraestructura-base**: base técnica del backend (RNF-01, 03, 04, 05, 07, 10; issue #58) — *Fase: Implementación (T1.1–T2.1 hechas; siguiente T2.2)*
 
 Candidatas a spec a partir de las historias de usuario de la memoria (numeración y orden por confirmar):
 - [ ] **HU-01**: Registro de cliente (RF-01) — *Fase: Pendiente*
@@ -89,3 +90,15 @@ Candidatas a spec a partir de las historias de usuario de la memoria (numeració
 Notas sobre los prototipos: el panel de administración de RF-16 es una página web sencilla y no tiene prototipo; el botón «Acceso de empleado · Demo» del inicio de sesión es provisional, solo para probar durante el desarrollo; el campo de código de trabajador del registro se eliminará; el aviso previo es de 1 hora aunque el prototipo diga 30 minutos.
 
 Fases posibles: Borrador / Gate 1 / Plan / Implementación / Validada.
+
+---
+
+## 6. Reparto y Carpetas de Trabajo
+
+- **Equipo**: Joel Morera Apaza y Alejandro Celis Hernández Delgado. Los dos trabajan en todas las capas; el reparto es por tarea y spec, no por capa.
+- **Specs**: cada persona escribe en su carpeta de cada capa (`specs/backend/<persona>/`, `specs/app/<persona>/`, `specs/admin/<persona>/`) y numera sus specs por su cuenta. Nadie edita las specs de la otra persona.
+- **Capa de la app**: las specs viven en `specs/app/<persona>/` y el código sigue en `app/`.
+- **Memoria personal**: `MEMORY.Alejandro.local.md` y `MEMORY.Joel.local.md`, excluidos de Git por `*.local.md`. `MEMORY.md` sigue siendo el estado global.
+- **Contrato**: `docs/spec/openapi.yaml` es la frontera común; sus cambios van en un PR propio aprobado por los dos.
+- **Reglas de capa**: `backend/AGENTS.md`, `app/AGENTS.md` y `admin/AGENTS.md`.
+- **Detalle de la estructura**: `specs/README.md`.

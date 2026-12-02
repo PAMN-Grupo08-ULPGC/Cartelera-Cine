@@ -1,8 +1,10 @@
 # Spec 001: Infraestructura base del backend
 
-> **Estado**: Aprobada en Gate 1 (2026-12-01) — Siguiente fase: `/sdd-plan`  
+> **Estado**: Gates 1, 2 y 3 aprobados (2026-12-01). En implementación: T1.1–T2.1 hechas; siguiente T2.2.  
 > **Fecha**: 2026-12-01  
 > **Trazabilidad**: RNF-01 · RNF-03 · RNF-04 · RNF-05 · RNF-07 · RNF-10 (según `docs/memoria/memoria.tex`) · ADR-013 a ADR-021 (`MEMORY.md`)  
+> **Capa**: backend · **Persona**: Joel Morera Apaza  
+> **Specs de la misma HU en otras capas**: ninguna (infraestructura base)  
 > **Issue de GitHub**: #58
 
 ---

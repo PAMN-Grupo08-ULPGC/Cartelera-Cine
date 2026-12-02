@@ -4,7 +4,7 @@ agent: coordinador
 ---
 # Ejecución de `/sdd-plan <SPEC_ID>`
 
-1. Verifica que `specs/$SPEC_ID/spec.md` cuente con la aprobación explícita del usuario (**Gate 1**).
+1. Verifica que `specs/$SPEC_ID/spec.md` cuente con la aprobación explícita del usuario (**Gate 1**) y que `$SPEC_ID` incluya capa, persona y número (`app/Alejandro/005-pantalla-butacas`). Si la spec pertenece a la otra persona, detente: no edites su carpeta.
 2. Entrega al **Agente Planificador** (`.agents/agents/planificador.md`):
    - `docs/constitution.md`
    - `specs/$SPEC_ID/spec.md`
