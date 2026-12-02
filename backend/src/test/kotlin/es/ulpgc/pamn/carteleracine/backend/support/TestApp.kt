@@ -1,0 +1,34 @@
+package es.ulpgc.pamn.carteleracine.backend.support
+
+import es.ulpgc.pamn.carteleracine.backend.API_PREFIX
+import es.ulpgc.pamn.carteleracine.backend.configureApplication
+import io.ktor.server.config.MapApplicationConfig
+import io.ktor.server.routing.Route
+import io.ktor.server.routing.route
+import io.ktor.server.routing.routing
+import io.ktor.server.testing.ApplicationTestBuilder
+import io.ktor.server.testing.testApplication
+
+/** Arranca la aplicación completa contra la base de datos de los tests (ADR-019). */
+fun testApp(
+    clock: TestClock = TestClock(),
+    databaseUrl: String = TestDatabase.url,
+    isSeedDataEnabled: Boolean = true,
+    testRoutes: Route.() -> Unit = {},   // rutas que solo existen en los tests
+    block: suspend ApplicationTestBuilder.() -> Unit,
+) = testApplication {
+    environment {
+        config = MapApplicationConfig(
+            "database.url" to databaseUrl,
+            "database.user" to TestDatabase.user,
+            "database.password" to TestDatabase.password,
+            "database.poolSize" to "2",
+            "seedData.enabled" to isSeedDataEnabled.toString(),
+        )
+    }
+    application {
+        configureApplication(clock)
+        routing { route(API_PREFIX) { testRoutes() } }
+    }
+    block()
+}

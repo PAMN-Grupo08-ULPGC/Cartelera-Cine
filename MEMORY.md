@@ -13,7 +13,7 @@
   - Cifras fijadas: aviso previo 1 hora antes (RF-12), enlace de recuperación de contraseña de 30 minutos y un solo uso (RF-15), prueba de carga con 100 usuarios (RNF-04).
   - Prototipos de Figma en `docs/memoria/figuras/mockups/`.
   - Pendiente de reflejar en la memoria por el contrato: CU-02 3b pasa a «entrada fuera de horario» (se acepta desde 30 minutos antes del inicio hasta el final de la película) y el registro no verifica el correo (limitación conocida).
-- **Próximo hito**: Redactar la primera especificación (`specs/001-<nombre>/spec.md`).
+- **Próximo hito**: Implementar la spec 001 (`/sdd-implement 001-infraestructura-base`), empezando por T1.1.
 - **Última actualización**: 2026-12-01
 
 ---
@@ -66,6 +66,9 @@
 ---
 
 ## 5. Registro de Especificaciones y Roadmap SDD
+Especificaciones en curso:
+- [ ] **001-infraestructura-base**: base técnica del backend (RNF-01, 03, 04, 05, 07, 10; issue #58) — *Fase: Implementación*
+
 Candidatas a spec a partir de las historias de usuario de la memoria (numeración y orden por confirmar):
 - [ ] **HU-01**: Registro de cliente (RF-01) — *Fase: Pendiente*
 - [ ] **HU-02**: Cuentas de trabajador creadas por el administrador desde el panel (RF-16) — *Fase: Pendiente*
