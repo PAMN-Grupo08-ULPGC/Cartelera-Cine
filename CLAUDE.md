@@ -23,8 +23,11 @@ Implementación (milestone `M2 - Implementación`): el análisis está cerrado e
 
 ## Flujo de trabajo en Git y GitHub
 
-- Nunca se trabaja directamente en `main`: todo cambio llega mediante una rama y un pull request revisado por el otro miembro.
-- Ramas: `tipo/descripcion-corta` en minúsculas con guiones, sin tildes; con número de issue si existe (`feature/7-cartelera-busqueda`). Tipos: `feature/`, `fix/`, `docs/`, `chore/`, `test/`.
+- Gitflow (ADR-022): `main` solo tiene versiones publicadas, cada una con su etiqueta `vX.Y.Z` (SemVer); `develop` es la rama de integración y la rama por defecto. Nunca se trabaja directamente en ninguna de las dos: todo cambio llega mediante una rama y un pull request revisado por el otro miembro.
+- Ramas de trabajo: salen de `develop` y vuelven a `develop`. Formato `tipo/descripcion-corta` en minúsculas con guiones, sin tildes; con número de issue si existe (`feature/7-cartelera-busqueda`). Tipos: `feature/`, `fix/` (fallo aún no publicado), `docs/`, `chore/`, `test/`.
+- `release/X.Y.Z`: sale de `develop` para preparar una versión (subir la versión del backend y de la app y arreglos finales); se fusiona en `main`, se etiqueta `vX.Y.Z` y se vuelve a fusionar en `develop`.
+- `hotfix/X.Y.Z`: sale de `main` para un fallo de una versión publicada; se fusiona en `main`, se etiqueta y se vuelve a fusionar en `develop`.
+- Fusiones siempre con merge commit (sin squash ni rebase) para conservar en el historial cada rama y cada versión.
 - Commits con Conventional Commits en español e imperativo: `docs: añadir ...`, `feat: ...`, `fix: ...`, `chore: ...`.
 - Issues para trabajo que hay que planificar o repartir (una por historia de usuario, tareas, bugs). Los cambios pequeños de mantenimiento van en PR sin issue.
 - En los PR: `Closes #N` solo si el PR termina la issue; si es un avance parcial, `Relacionado con #N`. El trabajo grande se divide en sub-issues.

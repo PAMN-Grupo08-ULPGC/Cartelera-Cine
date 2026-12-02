@@ -82,7 +82,7 @@ El servidor escucha en el puerto 8080; para usar otro, define la variable de ent
 
 ### Integración continua
 
-GitHub Actions comprueba cada pull request y cada push a `main`, solo para la parte que cambia:
+GitHub Actions comprueba cada pull request y cada push a `main` y `develop`, solo para la parte que cambia:
 
 | Workflow | Se lanza con cambios en | Qué hace | Artefacto |
 | :--- | :--- | :--- | :--- |
@@ -151,7 +151,7 @@ flowchart LR
 2. **Gate 2 (`/sdd-plan`)**: Aprobación del diseño técnico, del esquema de datos y de los cambios en `docs/spec/openapi.yaml`.
 3. **Gate 3 (`/sdd-tasks`)**: Aprobación de la lista ordenada de tareas atómicas antes de tocar una sola línea de código.
 
-Estas puertas no sustituyen la revisión en GitHub: todo cambio llega a `main` mediante un pull request revisado por el otro miembro del equipo.
+Estas puertas no sustituyen la revisión en GitHub: todo cambio llega a `develop` (y de ahí a `main` en cada versión) mediante un pull request revisado por el otro miembro del equipo.
 
 ---
 
