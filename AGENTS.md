@@ -41,13 +41,21 @@ Eres el equipo de desarrollo asistido por IA de **Cartelera de Cine**, el trabaj
 
 ## 3. Flujo Obligatorio SDD por Funcionalidad
 1. **Constitución**: Respetar los invariantes de `docs/constitution.md`.
-2. **Spec (`/sdd-spec`)**: Redactar `specs/<numero>-<nombre>/spec.md` a partir de las HU/RF de la memoria, con criterios Gherkin (`Dado / Cuando / Entonces`).
+2. **Spec (`/sdd-spec`)**: Redactar `specs/<capa>/<numero>-<nombre>/spec.md` (capa `backend`, `app` o `admin`, ver §3.1) a partir de las HU/RF de la memoria, con criterios Gherkin (`Dado / Cuando / Entonces`).
 3. **Clarify (`/sdd-clarify`)**: El Revisor audita la spec; el usuario responde dudas y aprueba (**Gate 1**).
-4. **Plan (`/sdd-plan`)**: El Planificador crea `plan.md` según la arquitectura acordada por el equipo, revisa las rutas de la funcionalidad en `docs/spec/openapi.yaml` (ya acordado para todas las HU) y las ajusta si hace falta, y propone la migración de la base de datos. El usuario aprueba (**Gate 2**).
-5. **Tasks (`/sdd-tasks`)**: Desglose atómico en `tasks.md` (T1 Persistencia, T2 Backend, T3 App Android o panel Angular, T4 Integración). El usuario aprueba (**Gate 3**).
+4. **Plan (`/sdd-plan`)**: El Planificador crea `plan.md` según la arquitectura acordada por el equipo, revisa las rutas de la funcionalidad en `docs/spec/openapi.yaml` (ya acordado para todas las HU) y las ajusta si hace falta, y, en las specs de backend, propone la migración de la base de datos. El usuario aprueba (**Gate 2**).
+5. **Tasks (`/sdd-tasks`)**: Desglose atómico en `tasks.md` (T1 Persistencia y T2 Backend en las specs de backend; T3 App Android o panel Angular en las de app y admin; T4 Integración en todas). El usuario aprueba (**Gate 3**).
 6. **Implement (`/sdd-implement`)**: El Implementador ejecuta tarea a tarea ciñéndose estrictamente a `docs/spec/openapi.yaml` en entregas didácticas de ~50 líneas.
 7. **Validate (`/sdd-validate`)**: El Revisor audita la conformidad y los tests. Si falla, se itera hasta subsanar.
 8. **Evolve / Status**: Registro de estado en `MEMORY.md` y, cuando haya pruebas, en la tabla de casos de prueba (`CP-xx`) de la memoria.
+
+### 3.1 Specs por capa y trabajo en paralelo (ADR-023)
+- Las specs se separan por capa: `specs/backend/`, `specs/app/` y `specs/admin/`. Cada carpeta numera sus specs por su cuenta (`001`, `002`, ...), así que el `SPEC_ID` de los comandos incluye la capa (`/sdd-spec app/002-registro-y-sesion`).
+- Cada capa la mantiene el miembro que la tiene asignada en la issue. El otro la revisa en el PR, pero no edita esa carpeta en sus ramas.
+- Una HU que toca varias capas tiene una spec en cada una. Todas citan las mismas HU, RF y CU, enlazan las specs de las otras capas y describen los criterios desde su lado: la de backend, lo que responde la API; la de app o admin, lo que ve y hace el usuario. No se copian los criterios de otra capa.
+- La frontera entre capas es `docs/spec/openapi.yaml`. Una spec de app o admin puede implementarse antes que la de backend, con datos de prueba que siguen el contrato. Si una spec necesita cambiar el contrato, el cambio va en un PR propio que aprueban los dos miembros antes de seguir.
+- La integración con el backend real (T4 de una spec de app o admin) se hace cuando las rutas que usa ya están en `develop`.
+- En `MEMORY.md`, cada miembro actualiza solo las líneas de sus specs, al cambiar de fase.
 
 ---
 

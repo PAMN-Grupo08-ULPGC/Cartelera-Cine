@@ -1,8 +1,9 @@
-# Spec [ID]: [Nombre de la Funcionalidad]
+# Spec [capa]/[ID]: [Nombre de la Funcionalidad]
 
 > **Estado**: Borrador (Fase `/sdd-spec` — Pendiente de clarificación y aprobación en Gate 1)  
 > **Fecha**: [FECHA_ACTUAL]  
 > **Trazabilidad**: HU-[xx] · RF-[xx] · RNF-[xx] · CU-[xx] (según `docs/memoria/memoria.tex`)  
+> **Capa**: [backend / app / admin] · **Specs de la misma HU en otras capas**: [`specs/<capa>/<id>/` o «ninguna todavía»]  
 > **Issue de GitHub**: #[N]
 
 ---
@@ -27,6 +28,7 @@
 ---
 
 ## 3. Criterios de Aceptación (Escenarios Gherkin)
+*(Desde el punto de vista de la capa: en backend, lo que responde la API; en app o admin, lo que ve y hace el usuario. No se copian los criterios de la spec de otra capa.)*
 
 - **Escenario 1: [Caso de éxito principal]**
   - **Dado** [contexto inicial previo],

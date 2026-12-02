@@ -108,7 +108,7 @@ Los artefactos se descargan durante 7 días desde la página de cada ejecución 
 app/             → proyecto Android (Kotlin)
 backend/         → servidor Ktor (proyecto Gradle independiente)
 docs/            → enunciado, memoria, diagramas, datos de prueba, constitución y contratos (ver docs/README.md)
-specs/           → especificaciones por funcionalidad (specs/<numero>-<nombre>/) y plantilla
+specs/           → especificaciones por capa (specs/backend/, specs/app/, specs/admin/), cada una con sus <numero>-<nombre>/, y plantilla
 AGENTS.md        → reglas siempre activas para los asistentes de IA
 CLAUDE.md        → contexto del proyecto y reglas de Git, commits y nombres
 MEMORY.md        → estado vivo del proyecto, ADRs y roadmap de specs
