@@ -1,6 +1,6 @@
 # Tareas 001: Infraestructura base del backend
 
-> **Estado**: Aprobado en Gate 3 (2026-12-01). En implementación: T1.1–T2.1 hechas (en `develop`); siguiente T2.2.  
+> **Estado**: Aprobado en Gate 3 (2026-12-01). En implementación: T1.1–T2.6 hechas (T1.1–T2.1 en `develop`; T2.2–T2.6 en PR); siguiente T2.7.  
 > **Fecha**: 2026-12-01  
 > **Spec**: [`spec.md`](spec.md) (Gate 1) · **Plan**: [`plan.md`](plan.md) (Gate 2) · **Issue**: #58  
 > **Capa**: backend · **Persona**: Joel Morera Apaza  
@@ -12,7 +12,7 @@ Reglas para todas las tareas:
 - Una tarea está terminada cuando `./gradlew test` pasa completo y se ha cumplido su criterio de «Hecho». Entonces se commitea por separado, con Conventional Commits y «Relacionado con #58».
 - Para los tests con base de datos, Docker Desktop tiene que estar abierto.
 
-> **Progreso**: T1.1–T2.1 completadas y en `develop`. Pendientes: T2.2–T4.2.
+> **Progreso**: T1.1–T2.1 completadas y en `develop`; T2.2–T2.6 completadas, en revisión. Pendientes: T2.7–T4.2.
 
 ---
 
@@ -71,7 +71,7 @@ Reglas para todas las tareas:
 - **Commit**: `feat: responder todos los errores en formato ProblemDetail`
 
 ### T2.2 Validación de límites de los DTO
-- **Archivos**: `ErrorHandling.kt` (instalación de `RequestValidation`), un DTO y una ruta de prueba en `src/test`, `ErrorHandlingTest`.
+- **Archivos**: `ErrorHandling.kt` (instalación de `RequestValidation`), `errors/Validation.kt` (`Validatable` y `fieldRules`, añadido al implementar), un DTO y una ruta de prueba en `src/test`, `ErrorHandlingTest`.
 - **Qué**: dejar listo el mecanismo con el que cada HU declara sus límites (longitud, mínimo, etc.) y que produce el `400` con `errors` por campo.
 - **Hecho**: un DTO de prueba con un campo de más de 100 caracteres recibe `400 validation-failed` con ese campo en `errors`.
 - **Spec**: INF-05.

@@ -7,13 +7,13 @@
 ---
 
 ## 1. Estado Actual y Fases
-- **Fase actual**: Implementación (milestone `M2 - Implementación`). El análisis está cerrado en `docs/memoria/memoria.tex` (actores, RF, RNF, HU y casos de uso CU-01/CU-02); proyecto Android base en `app/` y esqueleto del backend en `backend/` con `GET /api/v1/health` (issue #11). Contrato de la API v1 acordado en `docs/spec/openapi.yaml` para todas las HU (ADR-012). La spec 001 (backend) está en implementación: T1.1–T2.1 hechas y la siguiente tarea es T2.2.
+- **Fase actual**: Implementación (milestone `M2 - Implementación`). El análisis está cerrado en `docs/memoria/memoria.tex` (actores, RF, RNF, HU y casos de uso CU-01/CU-02); proyecto Android base en `app/` y esqueleto del backend en `backend/` con `GET /api/v1/health` (issue #11). Contrato de la API v1 acordado en `docs/spec/openapi.yaml` para todas las HU (ADR-012). La spec 001 (backend) está en implementación: T1.1–T2.6 hechas y la siguiente tarea es T2.7.
   - Actores: Invitado (ACT-01), Cliente (ACT-02), Trabajador (ACT-03), Servicio externo (ACT-04) y Administrador (ACT-05).
   - Requisitos RF-01 a RF-17, RNF-01 a RNF-10, historias HU-01 a HU-13 y casos de prueba CP-01 a CP-15.
   - Cifras fijadas: aviso previo 1 hora antes (RF-12), enlace de recuperación de contraseña de 30 minutos y un solo uso (RF-15), prueba de carga con 100 usuarios (RNF-04).
   - Prototipos de Figma en `docs/memoria/figuras/mockups/`.
   - Pendiente de reflejar en la memoria por el contrato: CU-02 3b pasa a «entrada fuera de horario» (se acepta desde 30 minutos antes del inicio hasta el final de la película) y el registro no verifica el correo (limitación conocida).
-- **Próximo hito**: Continuar la spec `backend/Joel/001-infraestructura-base` por T2.2; en paralelo, crear las specs de `app` y `admin` que falten.
+- **Próximo hito**: Continuar la spec `backend/Joel/001-infraestructura-base` por T2.7; en paralelo, crear las specs de `app` y `admin` que falten.
 - **Última actualización**: 2026-12-03
 
 ---
@@ -70,7 +70,7 @@
 
 ## 5. Registro de Especificaciones y Roadmap SDD
 Especificaciones en curso:
-- [ ] **backend/Joel/001-infraestructura-base**: base técnica del backend (RNF-01, 03, 04, 05, 07, 10; issue #58) — *Fase: Implementación (T1.1–T2.1 hechas; siguiente T2.2)*
+- [ ] **backend/Joel/001-infraestructura-base**: base técnica del backend (RNF-01, 03, 04, 05, 07, 10; issue #58) — *Fase: Implementación (T1.1–T2.6 hechas; siguiente T2.7)*
 
 Candidatas a spec a partir de las historias de usuario de la memoria (numeración y orden por confirmar):
 - [ ] **HU-01**: Registro de cliente (RF-01) — *Fase: Pendiente*
