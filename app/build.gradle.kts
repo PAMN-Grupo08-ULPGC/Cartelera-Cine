@@ -1,8 +1,19 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
+
+// URL del backend: por defecto el backend local visto desde el emulador (10.0.2.2 es
+// el localhost del PC). Cada uno puede cambiarla en su local.properties, por ejemplo
+// para usar el servidor simulado del contrato: api.baseUrl=http://10.0.2.2:4010/
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use(::load)
+}
+val apiBaseUrl: String = localProperties.getProperty("api.baseUrl", "http://10.0.2.2:8080/api/v1/")
 
 android {
     namespace = "es.ulpgc.pamn.carteleracine"
@@ -19,8 +30,7 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // Backend local visto desde el emulador (10.0.2.2 es el localhost del PC)
-        buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8080/api/v1/\"")
+        buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
     }
 
     buildTypes {
