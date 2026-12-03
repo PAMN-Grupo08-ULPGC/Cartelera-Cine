@@ -11,12 +11,20 @@ import es.ulpgc.pamn.carteleracine.backend.health.healthRoutes
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
+import io.ktor.server.plugins.calllogging.CallLogging
+import io.ktor.server.plugins.calllogging.processingTimeMillis
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.server.request.httpMethod
+import io.ktor.server.request.path
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
+import org.slf4j.LoggerFactory
+import org.slf4j.event.Level
 import java.time.Clock
 
 const val API_PREFIX = "/api/v1"
+
+private val requestLogger = LoggerFactory.getLogger("Requests")
 
 /** Punto de entrada que llama EngineMain según application.yaml. */
 fun Application.module() = configureApplication(Clock.systemUTC())
@@ -27,6 +35,7 @@ fun Application.configureApplication(clock: Clock) {
     val database = connectDatabase(config.database, config.isSeedDataEnabled)
     createInitialAdminIfMissing(database, config.initialAdmin)   // después de Flyway: la tabla ya existe
 
+    configureRequestLogging()
     configureErrorHandling()             // antes que las rutas: así cubre todos los errores
     val sessions = SessionRepository(database, clock)
     configureAuthentication(sessions)
@@ -36,6 +45,20 @@ fun Application.configureApplication(clock: Clock) {
     routing {
         route(API_PREFIX) {
             healthRoutes(database)
+        }
+    }
+}
+
+/** Una línea por petición: `GET /api/v1/health -> 200 (3 ms)` (INF-12). */
+private fun Application.configureRequestLogging() {
+    install(CallLogging) {
+        level = Level.INFO
+        logger = requestLogger
+        disableDefaultColors()
+        // Solo método, ruta sin query, estado y duración: nunca cabeceras ni cuerpo, así no sale el token
+        format { call ->
+            val status = call.response.status()?.value ?: "?"
+            "${call.request.httpMethod.value} ${call.request.path()} -> $status (${call.processingTimeMillis()} ms)"
         }
     }
 }
