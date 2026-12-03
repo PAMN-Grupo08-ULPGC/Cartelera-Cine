@@ -3,9 +3,12 @@ package es.ulpgc.pamn.carteleracine.backend.errors
 import es.ulpgc.pamn.carteleracine.backend.errors.ProblemTypes.INTERNAL_ERROR
 import es.ulpgc.pamn.carteleracine.backend.errors.ProblemTypes.METHOD_NOT_ALLOWED
 import es.ulpgc.pamn.carteleracine.backend.errors.ProblemTypes.NOT_FOUND
+import es.ulpgc.pamn.carteleracine.backend.errors.ProblemTypes.UNAUTHENTICATED
 import es.ulpgc.pamn.carteleracine.backend.errors.ProblemTypes.VALIDATION_FAILED
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.auth.AuthScheme
 import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.install
@@ -16,6 +19,7 @@ import io.ktor.server.plugins.requestvalidation.ValidationResult
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.request.httpMethod
 import io.ktor.server.request.path
+import io.ktor.server.response.header
 import io.ktor.server.response.respondText
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.MissingFieldException
@@ -62,6 +66,10 @@ fun Application.configureErrorHandling() {
         exception<Throwable> { call, cause ->
             logger.error("Error no previsto en ${call.request.httpMethod.value} ${call.request.path()}", cause)
             call.respondProblem(call.problem(INTERNAL_ERROR, "Internal server error", HttpStatusCode.InternalServerError))
+        }
+        status(HttpStatusCode.Unauthorized) { call, _ ->   // el desafío del proveedor Bearer llega vacío
+            call.response.header(HttpHeaders.WWWAuthenticate, AuthScheme.Bearer)
+            call.respondProblem(call.problem(UNAUTHENTICATED, "Authentication required", HttpStatusCode.Unauthorized))
         }
         status(HttpStatusCode.NotFound) { call, _ ->
             call.respondProblem(call.problem(NOT_FOUND, "Resource not found", HttpStatusCode.NotFound))

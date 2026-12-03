@@ -1,5 +1,7 @@
 package es.ulpgc.pamn.carteleracine.backend
 
+import es.ulpgc.pamn.carteleracine.backend.auth.SessionRepository
+import es.ulpgc.pamn.carteleracine.backend.auth.configureAuthentication
 import es.ulpgc.pamn.carteleracine.backend.config.toAppConfig
 import es.ulpgc.pamn.carteleracine.backend.database.connectDatabase
 import es.ulpgc.pamn.carteleracine.backend.errors.AppJson
@@ -24,6 +26,8 @@ fun Application.configureApplication(clock: Clock) {
     val database = connectDatabase(config.database, config.isSeedDataEnabled)
 
     configureErrorHandling()             // antes que las rutas: así cubre todos los errores
+    val sessions = SessionRepository(database, clock)
+    configureAuthentication(sessions)
     install(ContentNegotiation) {
         json(AppJson)                    // el mismo JSON estricto en toda la API
     }
