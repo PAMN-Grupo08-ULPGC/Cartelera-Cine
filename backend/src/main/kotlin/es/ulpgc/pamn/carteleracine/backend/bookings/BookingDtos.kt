@@ -3,8 +3,12 @@ package es.ulpgc.pamn.carteleracine.backend.bookings
 import es.ulpgc.pamn.carteleracine.backend.errors.Validatable
 import es.ulpgc.pamn.carteleracine.backend.errors.fieldRules
 import kotlinx.serialization.Serializable
+import java.time.Duration
 
 const val MAX_SEATS_PER_BOOKING = 8
+
+/** Tiempo que una reserva sin pagar bloquea sus asientos (RF-07). */
+val BOOKING_HOLD: Duration = Duration.ofMinutes(8)
 
 /** Los id llegan como texto y se validan aquí: un id mal escrito da 400 en su campo (plan, validación). */
 @Serializable

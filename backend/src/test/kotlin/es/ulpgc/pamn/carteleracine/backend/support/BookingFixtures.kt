@@ -1,5 +1,6 @@
 package es.ulpgc.pamn.carteleracine.backend.support
 
+import es.ulpgc.pamn.carteleracine.backend.bookings.BOOKING_HOLD
 import es.ulpgc.pamn.carteleracine.backend.bookings.BookingSeatsTable
 import es.ulpgc.pamn.carteleracine.backend.bookings.BookingStatus
 import es.ulpgc.pamn.carteleracine.backend.bookings.BookingsTable
@@ -19,6 +20,7 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.select
+import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import java.time.Duration
 import java.time.Instant
@@ -29,9 +31,9 @@ import java.util.concurrent.atomic.AtomicLong
 /** Datos de prueba de las reservas, sobre la base de datos compartida de los tests (spec 003, plan sección 4). */
 object BookingFixtures {
     val HALL_ID: UUID = UUID.fromString("a0000000-0000-0000-0000-000000000011")   // Sala 1 del seed: 8 × 13
+    val OTHER_HALL_ID: UUID = UUID.fromString("a0000000-0000-0000-0000-000000000012")
     const val SEATS_IN_HALL = 96
     const val PRICE_CENTS = 750
-    val BOOKING_DURATION: Duration = Duration.ofMinutes(8)
     private val MOVIE_ID: UUID = UUID.fromString("f0000000-0000-0000-0000-000000000001")
     private val FIRST_CLOCK: Instant = Instant.parse("2030-01-01T00:00:00Z")   // lejos de las sesiones del seed
 
@@ -56,9 +58,9 @@ object BookingFixtures {
         id
     }
 
-    fun seatId(row: String, number: Int): UUID = transaction(database) {
+    fun seatId(row: String, number: Int, hallId: UUID = HALL_ID): UUID = transaction(database) {
         SeatsTable.select(SeatsTable.id)
-            .where { (SeatsTable.hallId eq HALL_ID) and (SeatsTable.rowLabel eq row) and (SeatsTable.number eq number) }
+            .where { (SeatsTable.hallId eq hallId) and (SeatsTable.rowLabel eq row) and (SeatsTable.number eq number) }
             .single()[SeatsTable.id]
     }
 
@@ -84,7 +86,7 @@ object BookingFixtures {
                 it[BookingsTable.showtimeId] = showtimeId
                 it[BookingsTable.status] = status
                 it[totalCents] = PRICE_CENTS * seats.size
-                it[createdAt] = expires.minus(BOOKING_DURATION)
+                it[createdAt] = expires.minus(BOOKING_HOLD)
                 it[BookingsTable.expiresAt] = expires
                 it[paidAt] = if (status == BookingStatus.PAID) expires else null   // el CHECK de V1 lo exige
             }
@@ -97,4 +99,14 @@ object BookingFixtures {
             }
             id
         }
+
+    fun bookingStatus(bookingId: UUID): BookingStatus = transaction(database) {
+        BookingsTable.select(BookingsTable.status).where { BookingsTable.id eq bookingId }.single()[BookingsTable.status]
+    }
+
+    fun pendingBookingsOf(customerId: UUID): Long = transaction(database) {
+        BookingsTable.selectAll()
+            .where { (BookingsTable.customerId eq customerId) and (BookingsTable.status eq BookingStatus.PENDING) }
+            .count()
+    }
 }

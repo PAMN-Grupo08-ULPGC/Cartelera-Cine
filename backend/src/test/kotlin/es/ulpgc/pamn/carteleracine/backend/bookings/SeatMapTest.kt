@@ -2,7 +2,6 @@ package es.ulpgc.pamn.carteleracine.backend.bookings
 
 import es.ulpgc.pamn.carteleracine.backend.errors.ProblemTypes
 import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures
-import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.BOOKING_DURATION
 import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.createShowtime
 import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.insertBooking
 import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.registerCustomer
@@ -73,7 +72,7 @@ class SeatMapTest {
             val now = clock.instant()
             val (a1, a2, a3, a4) = (1..4).map { seatId("A", it) }
             // Cada reserva sin pagar es de un cliente distinto: V1 solo admite una por cliente
-            insertBooking(registerCustomer(client).id, showtime, listOf(a1), BookingStatus.PENDING, now.plus(BOOKING_DURATION))
+            insertBooking(registerCustomer(client).id, showtime, listOf(a1), BookingStatus.PENDING, now.plus(BOOKING_HOLD))
             insertBooking(registerCustomer(client).id, showtime, listOf(a2), BookingStatus.PAID, now)
             insertBooking(registerCustomer(client).id, showtime, listOf(a3), BookingStatus.PENDING, now)   // caduca justo ahora
 

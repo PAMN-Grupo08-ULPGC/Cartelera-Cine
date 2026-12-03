@@ -1,13 +1,22 @@
 package es.ulpgc.pamn.carteleracine.backend.bookings
 
+import es.ulpgc.pamn.carteleracine.backend.auth.UsersTable
 import es.ulpgc.pamn.carteleracine.backend.catalog.HallsTable
 import es.ulpgc.pamn.carteleracine.backend.catalog.SeatsTable
 import es.ulpgc.pamn.carteleracine.backend.catalog.ShowtimesTable
 import org.jetbrains.exposed.v1.core.SortOrder
+import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.inList
+import org.jetbrains.exposed.v1.core.lessEq
+import org.jetbrains.exposed.v1.jdbc.deleteWhere
+import org.jetbrains.exposed.v1.jdbc.insert
+import org.jetbrains.exposed.v1.jdbc.insertIgnore
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
+import org.jetbrains.exposed.v1.jdbc.update
 import java.time.Instant
+import java.time.ZoneOffset.UTC
 import java.util.UUID
 
 /** Sesión con los datos de su sala que necesitan el mapa y la reserva. */
@@ -49,7 +58,79 @@ class BookingRepository {
                 )
             }
     }
+
+    /** Bloquea la fila del cliente hasta el final de la transacción: sus reservas simultáneas van en fila. */
+    fun lockCustomer(customerId: UUID) {
+        UsersTable.select(UsersTable.id).where { UsersTable.id eq customerId }.forUpdate().single()
+    }
+
+    fun countSeatsInHall(hallId: UUID, seatIds: List<UUID>): Int =
+        SeatsTable.select(SeatsTable.id)
+            .where { (SeatsTable.hallId eq hallId) and (SeatsTable.id inList seatIds) }
+            .count().toInt()
+
+    /** Paso 4: la reserva sin pagar anterior del cliente, si la hay, se cierra y suelta sus asientos. */
+    fun releasePendingBookingOf(customerId: UUID, now: Instant) {
+        BookingsTable.select(BookingsTable.id, BookingsTable.expiresAt)
+            .where { (BookingsTable.customerId eq customerId) and (BookingsTable.status eq BookingStatus.PENDING) }
+            .singleOrNull()
+            ?.let { release(it[BookingsTable.id], closedStatus(it[BookingsTable.expiresAt].toInstant(), now)) }
+    }
+
+    /** Paso 5: las reservas caducadas que tienen alguno de estos asientos se dan por caducadas ya. */
+    fun releaseExpiredSeats(showtimeId: UUID, seatIds: List<UUID>, now: Instant) {
+        (BookingSeatsTable innerJoin BookingsTable).select(BookingsTable.id)
+            .where {
+                (BookingSeatsTable.showtimeId eq showtimeId) and (BookingSeatsTable.seatId inList seatIds) and
+                    (BookingsTable.status eq BookingStatus.PENDING) and
+                    (BookingsTable.expiresAt lessEq now.atOffset(UTC))
+            }
+            .withDistinct()
+            .map { it[BookingsTable.id] }
+            .forEach { release(it, BookingStatus.EXPIRED) }
+    }
+
+    fun insertBooking(customerId: UUID, showtime: ShowtimeInfo, seatCount: Int, now: Instant, expiresAt: Instant): UUID {
+        val id = UUID.randomUUID()
+        BookingsTable.insert {
+            it[BookingsTable.id] = id
+            it[BookingsTable.customerId] = customerId
+            it[showtimeId] = showtime.id
+            it[status] = BookingStatus.PENDING
+            it[totalCents] = showtime.priceCents * seatCount
+            it[createdAt] = now.atOffset(UTC)
+            it[BookingsTable.expiresAt] = expiresAt.atOffset(UTC)
+        }
+        return id
+    }
+
+    /** Paso 7: ON CONFLICT DO NOTHING; devuelve false si algún asiento ya era de otra reserva (RNF-03). */
+    fun insertSeats(bookingId: UUID, showtimeId: UUID, sortedSeatIds: List<UUID>): Boolean =
+        sortedSeatIds.sumOf { seat ->
+            BookingSeatsTable.insertIgnore {
+                it[BookingSeatsTable.showtimeId] = showtimeId
+                it[seatId] = seat
+                it[BookingSeatsTable.bookingId] = bookingId
+            }.insertedCount
+        } == sortedSeatIds.size
+
+    fun seatLabels(seatIds: List<UUID>): List<SeatLabel> =
+        SeatsTable.select(SeatsTable.id, SeatsTable.rowLabel, SeatsTable.number)
+            .where { SeatsTable.id inList seatIds }
+            .orderBy(SeatsTable.gridRow to SortOrder.ASC, SeatsTable.gridColumn to SortOrder.ASC)
+            .map { SeatLabel(it[SeatsTable.id].toString(), it[SeatsTable.rowLabel], it[SeatsTable.number]) }
+
+    /** Solo cierra reservas aún PENDING: si otra transacción ya la cerró, no cambia nada ni da error. */
+    private fun release(bookingId: UUID, newStatus: BookingStatus) {
+        BookingSeatsTable.deleteWhere { BookingSeatsTable.bookingId eq bookingId }
+        BookingsTable.update({ (BookingsTable.id eq bookingId) and (BookingsTable.status eq BookingStatus.PENDING) }) {
+            it[status] = newStatus
+        }
+    }
 }
+
+private fun closedStatus(expiresAt: Instant, now: Instant) =
+    if (expiresAt > now) BookingStatus.CANCELLED else BookingStatus.EXPIRED
 
 /** El estado no se guarda: una reserva sin pagar caducada ya cuenta como libre, haya pasado o no la limpieza. */
 private fun seatStatus(status: BookingStatus, expiresAt: Instant, now: Instant) = when {
