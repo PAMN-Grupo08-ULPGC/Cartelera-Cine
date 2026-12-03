@@ -8,7 +8,7 @@ Aplicación móvil nativa en Android (Kotlin), con backend propio en Kotlin con 
 >
 > | Parte | Hecho | Siguiente |
 > | :--- | :--- | :--- |
-> | Backend | Infraestructura base (spec [`backend/Joel/001`](specs/backend/Joel/001-infraestructura-base/)): configuración, PostgreSQL con migraciones y datos de prueba, errores `problem+json`, validación, contraseñas, sesiones por token, autorización por rol, administrador inicial, `/health` con comprobación de la base de datos y registro de peticiones sin datos sensibles | Rutas de las historias de usuario, empezando por autenticación (HU-01, HU-03) y reservas (HU-06, HU-07) |
+> | Backend | Infraestructura base (spec [`backend/Joel/001`](specs/backend/Joel/001-infraestructura-base/)): configuración, PostgreSQL con migraciones y datos de prueba, errores `problem+json`, validación, contraseñas, sesiones por token, autorización por rol, administrador inicial, `/health` con comprobación de la base de datos y registro de peticiones sin datos sensibles. Registro, inicio y cierre de sesión y perfil (spec [`backend/Joel/002`](specs/backend/Joel/002-registro-e-inicio-de-sesion/)) | Reservas y pago (HU-06, HU-07) |
 > | App Android | Estructura base: tema, navegación por rol con pantallas provisionales, cliente de red y sesión en memoria | Pantallas de cada historia de usuario |
 > | Panel de administración | — | Crear el proyecto (HU-02) |
 

@@ -12,7 +12,7 @@ Reglas para todas las tareas:
 - Una tarea está terminada cuando `./gradlew test` pasa completo y se ha cumplido su criterio de «Hecho». Entonces se commitea por separado, con Conventional Commits y «Relacionado con #12» o «Relacionado con #14».
 - Para los tests con base de datos, Docker Desktop tiene que estar abierto.
 
-> **Progreso**: T2.1–T2.6 completadas.
+> **Progreso**: T2.1–T4.1 completadas.
 
 ---
 
@@ -72,6 +72,7 @@ Sin tareas: el esquema de la V1 ya tiene `users` y `sessions` tal como los neces
 - **Archivos**: `backend/AGENTS.md` (estructura del paquete `auth/`), `README.md` (estado), `specs/backend/Joel/README.md`.
 - **Qué**: con el servidor arrancado en local, recorrer a mano registro → `/me` → cierre de sesión → `/me` (`401`) e inicio de sesión con el cliente y el trabajador de prueba. Anotar el resultado y actualizar la documentación.
 - **Hecho**: el recorrido funciona contra el servidor real y la documentación refleja las rutas nuevas. CP-01 y CP-02 de la memoria quedan pendientes de la app.
+- **Resultado (2026-12-03)**: con el servidor local y la base de datos de Docker: registro → `201`; mismo correo → `409` con `errors` en `email`; `/me` → `200`; cierre de sesión → `204`; `/me` con ese token → `401`; inicio de sesión del cliente → `200` y del trabajador con el correo en mayúsculas → `200` con rol `WORKER`; contraseña incorrecta → `401` `invalid-credentials`. El registro del servidor solo muestra método, ruta, estado y duración: ningún correo, contraseña ni token.
 - **Commit**: `docs: actualizar el estado tras la spec 002`
 
 ### T4.2 Validación

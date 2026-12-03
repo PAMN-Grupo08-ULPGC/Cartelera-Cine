@@ -45,7 +45,7 @@ es.ulpgc.pamn.carteleracine.backend
 ├── config/               AppConfig: variables de entorno validadas
 ├── database/             conexión, Flyway y dbQuery
 ├── errors/               ProblemDetail, ApiException, Validatable y StatusPages
-├── auth/                 contraseñas, sesiones, autenticación por rol y ADMIN inicial
+├── auth/                 contraseñas, sesiones, autenticación por rol, ADMIN inicial, registro, inicio y cierre de sesión y perfil (`/auth/*`, `/me`)
 └── health/               /health
 ```
 
