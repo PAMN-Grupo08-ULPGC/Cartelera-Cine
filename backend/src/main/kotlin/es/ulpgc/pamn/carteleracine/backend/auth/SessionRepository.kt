@@ -13,8 +13,8 @@ import java.time.Duration
 import java.time.ZoneOffset
 import java.util.UUID
 
-/** El usuario autenticado de una petición: lo que necesitan saber las rutas. */
-data class UserPrincipal(val userId: UUID, val role: Role)
+/** El usuario autenticado de una petición. La huella identifica la sesión concreta, para cerrar solo esa (RF-03). */
+data class UserPrincipal(val userId: UUID, val role: Role, val sessionFingerprint: String)
 
 /** Sesiones de usuario (INF-06). La hora sale del Clock, así los tests controlan la caducidad (INF-11). */
 class SessionRepository(private val database: Database, private val clock: Clock) {
@@ -43,15 +43,16 @@ class SessionRepository(private val database: Database, private val clock: Clock
     /** El dueño del token, solo si la sesión no ha caducado y la cuenta está activa; si no, null. */
     suspend fun findUserByToken(token: String): UserPrincipal? {
         val now = clock.instant().atOffset(ZoneOffset.UTC)
+        val fingerprint = SessionTokens.fingerprintOf(token)        // se calcula una vez y sirve para las dos cosas
         return database.dbQuery {
             (SessionsTable innerJoin UsersTable)
                 .select(UsersTable.id, UsersTable.role)
                 .where {
-                    (SessionsTable.tokenHash eq SessionTokens.fingerprintOf(token)) and
+                    (SessionsTable.tokenHash eq fingerprint) and
                         (SessionsTable.expiresAt greater now) and UsersTable.isActive
                 }
                 .singleOrNull()
-                ?.let { UserPrincipal(it[UsersTable.id], it[UsersTable.role]) }
+                ?.let { UserPrincipal(it[UsersTable.id], it[UsersTable.role], fingerprint) }
         }
     }
 

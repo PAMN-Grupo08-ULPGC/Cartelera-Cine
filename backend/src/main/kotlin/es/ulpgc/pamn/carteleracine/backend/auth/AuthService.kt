@@ -1,6 +1,9 @@
 package es.ulpgc.pamn.carteleracine.backend.auth
 
 import es.ulpgc.pamn.carteleracine.backend.database.dbQuery
+import es.ulpgc.pamn.carteleracine.backend.errors.ApiException
+import es.ulpgc.pamn.carteleracine.backend.errors.ProblemTypes
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.exposed.v1.jdbc.Database
@@ -35,6 +38,14 @@ class AuthService(
         }
         return AuthSession(sessions.create(credentials.user.id), credentials.user.toResponse())
     }
+
+    /** RF-03: borra solo la sesión de esta petición; las de otros dispositivos siguen. */
+    suspend fun logout(principal: UserPrincipal) = sessions.delete(principal.sessionFingerprint)
+
+    /** Perfil. Si la cuenta desapareció entre la autenticación y la consulta, 401 como cualquier sesión no válida. */
+    suspend fun currentUser(principal: UserPrincipal): UserResponse =
+        users.findById(principal.userId)?.toResponse()
+            ?: throw ApiException(HttpStatusCode.Unauthorized, ProblemTypes.UNAUTHENTICATED, "Authentication required")
 
     private companion object {
         // Mismos parámetros que un hash real; se calcula una vez, al crear el primer AuthService (al arrancar)

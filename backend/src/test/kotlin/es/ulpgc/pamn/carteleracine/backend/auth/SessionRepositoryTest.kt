@@ -32,7 +32,10 @@ class SessionRepositoryTest {
         val repository = SessionRepository(database, TestClock())
         val token = repository.create(CUSTOMER_ID)
 
-        assertEquals(UserPrincipal(CUSTOMER_ID, Role.CUSTOMER), repository.findUserByToken(token))
+        assertEquals(
+            UserPrincipal(CUSTOMER_ID, Role.CUSTOMER, SessionTokens.fingerprintOf(token)),
+            repository.findUserByToken(token),
+        )
         assertEquals("1", TestDatabase.queryOne(url,
             "SELECT count(*) FROM sessions WHERE token_hash = '${SessionTokens.fingerprintOf(token)}'"))
     }
