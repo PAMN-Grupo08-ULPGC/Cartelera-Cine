@@ -8,6 +8,9 @@ interface Validatable {
 // texto@dominio.algo sin espacios ni caracteres de control: que el correo exista no se comprueba (spec 002, plan)
 private val EMAIL_FORMAT = Regex("""^[^\s@\p{Cntrl}]+@[^\s@\p{Cntrl}]+\.[^\s@\p{Cntrl}]+$""")
 
+// Forma canónica 8-4-4-4-12 en hexadecimal: UUID.fromString acepta también "1-1-1-1-1"
+private val UUID_FORMAT = Regex("""^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$""")
+
 /** Reglas de límites para usar dentro de validate(): `fieldRules { maxLength("name", name, MAX_NAME) }`. */
 class FieldRules {
     val errors = mutableListOf<FieldError>()
@@ -35,6 +38,10 @@ class FieldRules {
 
     fun email(field: String, value: String?) {
         if (value != null && !EMAIL_FORMAT.matches(value)) errors += FieldError(field, "Must be a valid email address")
+    }
+
+    fun uuid(field: String, value: String?) {
+        if (value != null && !UUID_FORMAT.matches(value)) errors += FieldError(field, "Must be a valid UUID")
     }
 }
 
