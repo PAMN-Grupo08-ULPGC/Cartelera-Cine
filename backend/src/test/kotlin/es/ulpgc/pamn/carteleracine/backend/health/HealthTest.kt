@@ -39,6 +39,7 @@ class HealthTest {
         try {
             val (response, elapsed) = measureTimedValue { client.get("/api/v1/health") }
             assertEquals(HttpStatusCode.ServiceUnavailable, response.status)
+            assertEquals("application/problem+json", response.contentType()?.withoutParameters().toString())
             assertContains(response.bodyAsText(), ProblemTypes.SERVICE_UNAVAILABLE)
             assertTrue(elapsed < MAX_UNAVAILABLE_RESPONSE, "tardó $elapsed: el límite de 2 s no funciona")
         } finally {

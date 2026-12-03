@@ -10,6 +10,7 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
 import io.ktor.server.auth.principal
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.Route
@@ -63,6 +64,7 @@ class AuthenticationTest {
 
     private suspend fun assertUnauthenticated(response: HttpResponse) {
         assertEquals(HttpStatusCode.Unauthorized, response.status)
+        assertEquals("application/problem+json", response.contentType()?.withoutParameters().toString())
         assertEquals("Bearer", response.headers[HttpHeaders.WWWAuthenticate])
         assertContains(response.bodyAsText(), ProblemTypes.UNAUTHENTICATED)
     }
@@ -91,6 +93,7 @@ class AuthenticationTest {
     fun `customer on a worker-only route gets 403 and the operation does not run`() = authApp {   // escenario 8
         val response = callAs("/test/worker-only", "Bearer ${sessions.create(CUSTOMER_ID)}")
         assertEquals(HttpStatusCode.Forbidden, response.status)
+        assertEquals("application/problem+json", response.contentType()?.withoutParameters().toString())
         assertContains(response.bodyAsText(), ProblemTypes.FORBIDDEN)
         assertEquals(0, workerOnlyCalls.get())
     }

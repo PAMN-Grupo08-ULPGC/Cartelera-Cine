@@ -1,14 +1,11 @@
 package es.ulpgc.pamn.carteleracine.backend.auth
 
-import ch.qos.logback.classic.Logger
-import ch.qos.logback.classic.spi.ILoggingEvent
-import ch.qos.logback.core.read.ListAppender
 import es.ulpgc.pamn.carteleracine.backend.config.AdminCredentials
 import es.ulpgc.pamn.carteleracine.backend.support.TestDatabase
+import es.ulpgc.pamn.carteleracine.backend.support.captureLogs
 import es.ulpgc.pamn.carteleracine.backend.support.testApp
 import io.ktor.client.request.get
 import io.ktor.http.HttpStatusCode
-import org.slf4j.LoggerFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -31,13 +28,7 @@ class AdminBootstrapTest {
         testApp(databaseUrl = url, initialAdmin = admin) { startApplication() }
 
     /** Los mensajes que AdminBootstrap escribe en el registro mientras se ejecuta [block]. */
-    private fun captureLogs(block: () -> Unit): List<String> {
-        val logger = LoggerFactory.getLogger("AdminBootstrap") as Logger
-        val appender = ListAppender<ILoggingEvent>().apply { start() }
-        logger.addAppender(appender)
-        try { block() } finally { logger.detachAppender(appender) }
-        return appender.list.map { it.formattedMessage }
-    }
+    private fun adminLogs(block: () -> Unit) = captureLogs("AdminBootstrap", block).map { it.formattedMessage }
 
     @Test
     fun `starting twice keeps a single admin with the first password`() {           // escenario 10
@@ -63,7 +54,7 @@ class AdminBootstrapTest {
     fun `too short password does not create the admin and says so`() {
         val url = freshDatabase()
         val tooShort = "a".repeat(MIN_PASSWORD_LENGTH - 1)
-        val logs = captureLogs { start(url, AdminCredentials(ADMIN_EMAIL, tooShort)) }
+        val logs = adminLogs { start(url, AdminCredentials(ADMIN_EMAIL, tooShort)) }
 
         assertEquals(0, countAdmins(url))
         assertTrue(logs.any { "ADMIN_PASSWORD" in it })
@@ -73,7 +64,7 @@ class AdminBootstrapTest {
     @Test
     fun `missing variables start the server anyway with a warning`() {
         val url = freshDatabase()
-        val logs = captureLogs {
+        val logs = adminLogs {
             testApp(databaseUrl = url) { assertEquals(HttpStatusCode.OK, client.get("/api/v1/health").status) }
         }
         assertEquals(0, countAdmins(url))

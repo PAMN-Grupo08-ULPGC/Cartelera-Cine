@@ -1,5 +1,6 @@
 package es.ulpgc.pamn.carteleracine.backend.errors
 
+import es.ulpgc.pamn.carteleracine.backend.support.captureLogs
 import es.ulpgc.pamn.carteleracine.backend.support.testApp
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
@@ -26,6 +27,7 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class ErrorHandlingTest {
 
@@ -95,9 +97,14 @@ class ErrorHandlingTest {
     }
 
     @Test
-    fun `unexpected error returns 500 without internal details`() = testApp(testRoutes = { errorTestRoutes() }) { // 6
-        val response = client.get("/api/v1/test/boom")
-        assertProblem(response, HttpStatusCode.InternalServerError, ProblemTypes.INTERNAL_ERROR)
-        assertFalse("detalle interno" in response.bodyAsText())
+    fun `unexpected error returns 500 without internal details and logs the trace`() {   // escenario 6
+        val logs = captureLogs("ErrorHandling") {
+            testApp(testRoutes = { errorTestRoutes() }) {
+                val response = client.get("/api/v1/test/boom")
+                assertProblem(response, HttpStatusCode.InternalServerError, ProblemTypes.INTERNAL_ERROR)
+                assertFalse("detalle interno" in response.bodyAsText())
+            }
+        }
+        assertTrue(logs.any { it.throwableProxy?.message == "detalle interno que no debe salir" }, "sin traza")
     }
 }

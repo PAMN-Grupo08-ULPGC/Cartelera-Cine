@@ -1,14 +1,12 @@
 package es.ulpgc.pamn.carteleracine.backend
 
-import ch.qos.logback.classic.Logger
-import ch.qos.logback.classic.spi.ILoggingEvent
-import ch.qos.logback.core.read.ListAppender
 import es.ulpgc.pamn.carteleracine.backend.auth.Role
 import es.ulpgc.pamn.carteleracine.backend.auth.SessionRepository
 import es.ulpgc.pamn.carteleracine.backend.auth.SessionTokens
 import es.ulpgc.pamn.carteleracine.backend.auth.authorizedFor
 import es.ulpgc.pamn.carteleracine.backend.support.TestClock
 import es.ulpgc.pamn.carteleracine.backend.support.TestDatabase
+import es.ulpgc.pamn.carteleracine.backend.support.captureLogs
 import es.ulpgc.pamn.carteleracine.backend.support.testApp
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.get
@@ -17,7 +15,6 @@ import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.exposed.v1.jdbc.Database
-import org.slf4j.LoggerFactory
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,13 +27,7 @@ class CallLoggingTest {
         val CUSTOMER_ID: UUID = UUID.fromString("e0000000-0000-0000-0000-000000000001")   // seed (T2.4)
     }
 
-    private fun captureRequestLogs(block: () -> Unit): List<String> {
-        val logger = LoggerFactory.getLogger("Requests") as Logger
-        val appender = ListAppender<ILoggingEvent>().apply { start() }
-        logger.addAppender(appender)
-        try { block() } finally { logger.detachAppender(appender) }
-        return appender.list.map { it.formattedMessage }
-    }
+    private fun captureRequestLogs(block: () -> Unit) = captureLogs("Requests", block).map { it.formattedMessage }
 
     @Test
     fun `each request writes one line with method, path without query, status and time`() {
