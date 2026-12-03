@@ -14,6 +14,7 @@ import io.ktor.server.testing.testApplication
 fun testApp(
     clock: TestClock = TestClock(),
     databaseUrl: String = TestDatabase.url,
+    databasePassword: String = TestDatabase.password,
     isSeedDataEnabled: Boolean = true,
     initialAdmin: AdminCredentials? = null,   // ADMIN_EMAIL y ADMIN_PASSWORD; null = sin definir
     testRoutes: Route.() -> Unit = {},   // rutas que solo existen en los tests
@@ -23,7 +24,7 @@ fun testApp(
         config = MapApplicationConfig(
             "database.url" to databaseUrl,
             "database.user" to TestDatabase.user,
-            "database.password" to TestDatabase.password,
+            "database.password" to databasePassword,
             "database.poolSize" to "2",
             "seedData.enabled" to isSeedDataEnabled.toString(),
         ).apply {
