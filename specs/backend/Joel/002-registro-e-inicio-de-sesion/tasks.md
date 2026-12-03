@@ -12,7 +12,7 @@ Reglas para todas las tareas:
 - Una tarea está terminada cuando `./gradlew test` pasa completo y se ha cumplido su criterio de «Hecho». Entonces se commitea por separado, con Conventional Commits y «Relacionado con #12» o «Relacionado con #14».
 - Para los tests con base de datos, Docker Desktop tiene que estar abierto.
 
-> **Progreso**: T2.1–T2.4 completadas.
+> **Progreso**: T2.1–T2.5 completadas.
 
 ---
 
