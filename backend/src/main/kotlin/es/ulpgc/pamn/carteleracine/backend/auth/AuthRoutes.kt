@@ -14,5 +14,8 @@ fun Route.authRoutes(auth: AuthService) {
             val request = call.receive<RegisterRequest>()   // aquí actúan la deserialización estricta y validate()
             call.respond(HttpStatusCode.Created, auth.register(request))
         }
+        post("/login") {
+            call.respond(auth.login(call.receive<LoginRequest>()))
+        }
     }
 }
