@@ -1,5 +1,7 @@
 package es.ulpgc.pamn.carteleracine.backend.errors
 
+import java.util.UUID
+
 /** Un DTO que declara sus propios límites; RequestValidation lo comprueba al recibirlo (INF-05). */
 interface Validatable {
     fun validate(): List<FieldError>
@@ -54,3 +56,6 @@ class FieldRules {
 }
 
 fun fieldRules(block: FieldRules.() -> Unit): List<FieldError> = FieldRules().apply(block).errors
+
+/** El id de una ruta como UUID, o null si no tiene la forma canónica (entonces la ruta responde 404). */
+fun parseUuid(text: String): UUID? = if (UUID_FORMAT.matches(text)) UUID.fromString(text) else null

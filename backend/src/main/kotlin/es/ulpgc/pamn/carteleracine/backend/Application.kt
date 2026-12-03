@@ -3,6 +3,9 @@ package es.ulpgc.pamn.carteleracine.backend
 import es.ulpgc.pamn.carteleracine.backend.auth.AuthService
 import es.ulpgc.pamn.carteleracine.backend.auth.SessionRepository
 import es.ulpgc.pamn.carteleracine.backend.auth.UserRepository
+import es.ulpgc.pamn.carteleracine.backend.bookings.BookingRepository
+import es.ulpgc.pamn.carteleracine.backend.bookings.BookingService
+import es.ulpgc.pamn.carteleracine.backend.bookings.bookingRoutes
 import es.ulpgc.pamn.carteleracine.backend.auth.authRoutes
 import es.ulpgc.pamn.carteleracine.backend.auth.configureAuthentication
 import es.ulpgc.pamn.carteleracine.backend.auth.createInitialAdminIfMissing
@@ -43,6 +46,7 @@ fun Application.configureApplication(clock: Clock) {
     val sessions = SessionRepository(database, clock)
     val users = UserRepository(database)
     val auth = AuthService(database, users, sessions)
+    val bookings = BookingService(database, BookingRepository(), clock)
     configureAuthentication(sessions)
     install(ContentNegotiation) {
         json(AppJson)                    // el mismo JSON estricto en toda la API
@@ -51,6 +55,7 @@ fun Application.configureApplication(clock: Clock) {
         route(API_PREFIX) {
             healthRoutes(database)
             authRoutes(auth)
+            bookingRoutes(bookings)
         }
     }
 }
