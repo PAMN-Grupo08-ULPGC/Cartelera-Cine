@@ -33,6 +33,11 @@ object TestDatabase {
             connection.createStatement().executeQuery(sql).use { result -> result.next(); result.getString(1) }
         }
 
+    /** Congela el contenedor: PostgreSQL deja de contestar sin cerrar las conexiones (escenario 11b). */
+    fun pause() { container.dockerClient.pauseContainerCmd(container.containerId).exec() }
+
+    fun unpause() { container.dockerClient.unpauseContainerCmd(container.containerId).exec() }
+
     /** Ejecuta una sentencia sin resultado (INSERT, UPDATE...). */
     fun execute(url: String, sql: String) {
         DriverManager.getConnection(url, user, password).use { connection ->

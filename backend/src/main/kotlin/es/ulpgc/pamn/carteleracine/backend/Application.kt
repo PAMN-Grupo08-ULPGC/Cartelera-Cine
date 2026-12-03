@@ -35,7 +35,7 @@ fun Application.configureApplication(clock: Clock) {
     }
     routing {
         route(API_PREFIX) {
-            healthRoutes()
+            healthRoutes(database)
         }
     }
 }
