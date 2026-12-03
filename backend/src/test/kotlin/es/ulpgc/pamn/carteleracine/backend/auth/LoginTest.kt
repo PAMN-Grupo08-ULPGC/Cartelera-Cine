@@ -46,7 +46,9 @@ class LoginTest {
             setBody("""{"email":"$email","password":"$password"}""")
         }
 
-    private fun sessionCount() = TestDatabase.queryOne(TestDatabase.url, "SELECT count(*) FROM sessions").toInt()
+    /** Sesiones de una cuenta: solo las suyas, para no depender de lo que hagan otros tests en la misma base de datos. */
+    private fun sessionCount(email: String) = TestDatabase.queryOne(TestDatabase.url,
+        "SELECT count(*) FROM sessions s JOIN users u ON u.id = s.user_id WHERE u.email = '$email'").toInt()
 
     @Test
     fun `each role logs in with its email in any case and gets a stored session`() = testApp {
@@ -69,23 +71,41 @@ class LoginTest {
 
     @Test
     fun `wrong password and unknown email give the same error and no session`() = testApp {
-        val sessionsBefore = sessionCount()
+        val sessionsBefore = sessionCount(CUSTOMER_EMAIL)
         val wrongPassword = login(CUSTOMER_EMAIL, "otra-contrasena")
         val unknownEmail = login(uniqueEmail(), CUSTOMER_PASSWORD)
 
         assertEquals(HttpStatusCode.Unauthorized, wrongPassword.status)
         assertTrue(wrongPassword.bodyAsText().contains(INVALID_CREDENTIALS))
         assertEquals(wrongPassword.bodyAsText(), unknownEmail.bodyAsText())
-        assertEquals(sessionsBefore, sessionCount())
+        assertEquals(sessionsBefore, sessionCount(CUSTOMER_EMAIL))
     }
 
     @Test
     fun `deactivated account and worker without password get the same error`() = testApp {
         val reference = login(CUSTOMER_EMAIL, "otra-contrasena").bodyAsText()
-        val deactivated = login(createAccount(Role.WORKER, isActive = false), PASSWORD)
-        val withoutPassword = login(createAccount(Role.WORKER, password = null), PASSWORD)
+        val emails = listOf(createAccount(Role.WORKER, isActive = false), createAccount(Role.WORKER, password = null))
 
-        for (response in listOf(deactivated, withoutPassword)) {
+        for (email in emails) {
+            val response = login(email, PASSWORD)
+            assertEquals(HttpStatusCode.Unauthorized, response.status)
+            assertEquals(reference, response.bodyAsText())
+            assertEquals(0, sessionCount(email))
+        }
+    }
+
+    @Test
+    fun `email with spaces around logs in`() = testApp {
+        assertEquals(HttpStatusCode.OK, login("  $CUSTOMER_EMAIL ", CUSTOMER_PASSWORD).status)
+    }
+
+    @Test
+    fun `data no account can have is rejected without a server error`() = testApp {
+        val reference = login(CUSTOMER_EMAIL, "otra-contrasena").bodyAsText()
+        val controlCharacter = login("cliente\\u0000@cartelera.test", CUSTOMER_PASSWORD)
+        val tooLongPassword = login(CUSTOMER_EMAIL, "a".repeat(MAX_PASSWORD_LENGTH + 1))
+
+        for (response in listOf(controlCharacter, tooLongPassword)) {
             assertEquals(HttpStatusCode.Unauthorized, response.status)
             assertEquals(reference, response.bodyAsText())
         }

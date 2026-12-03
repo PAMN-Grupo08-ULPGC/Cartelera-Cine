@@ -30,7 +30,12 @@ class AuthService(
      * con un hash ficticio, así que el tiempo de respuesta no revela qué correos están registrados (decisión 3).
      */
     suspend fun login(request: LoginRequest): AuthSession {
-        val credentials = users.findCredentialsByEmail(normalizeEmail(request.email))
+        val email = normalizeEmail(request.email)
+        // Datos que ninguna cuenta puede tener: 401 sin consultar ni calcular el hash (el carácter nulo haría fallar a PostgreSQL)
+        if (request.password.length > MAX_PASSWORD_LENGTH || email.any(Char::isISOControl)) {
+            throw InvalidCredentialsException()
+        }
+        val credentials = users.findCredentialsByEmail(email)
         val hashToCheck = credentials?.passwordHash ?: DUMMY_PASSWORD_HASH
         val passwordMatches = withContext(Dispatchers.Default) { PasswordHasher.verify(request.password, hashToCheck) }
         if (credentials?.passwordHash == null || !credentials.isActive || !passwordMatches) {

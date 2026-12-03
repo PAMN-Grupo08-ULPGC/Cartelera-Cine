@@ -28,5 +28,11 @@ class RegisterRequestTest {
     }
 
     @Test
+    fun `toString does not reveal the password or the email`() {
+        val text = RegisterRequest("Ana", "ana@example.com", "secreto-de-prueba").toString()
+        assertTrue("secreto" !in text && "ana@" !in text, text)
+    }
+
+    @Test
     fun `password spaces count toward the minimum`() = assertTrue(errorFields(password = "  123456").isEmpty())
 }

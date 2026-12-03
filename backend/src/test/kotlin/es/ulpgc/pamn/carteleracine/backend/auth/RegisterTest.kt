@@ -94,11 +94,32 @@ class RegisterTest {
 
     @Test
     fun `role cannot be chosen when registering`() = testApp {
+        for (role in listOf("WORKER", "ADMIN")) {
+            val email = uniqueEmail()
+            val response = register(email, extraFields = ""","role":"$role"""")
+
+            assertEquals(HttpStatusCode.BadRequest, response.status)
+            assertEquals(ProblemTypes.VALIDATION_FAILED, response.json().text("type"))
+            assertEquals(0, accountsWith(email))
+        }
+    }
+
+    @Test
+    fun `email of an existing worker cannot be registered`() = testApp {
         val email = uniqueEmail()
-        val response = register(email, extraFields = ""","role":"WORKER"""")
+        TestDatabase.execute(TestDatabase.url, "INSERT INTO users (name, email, role) VALUES ('Trabajador', '$email', 'WORKER')")
+
+        assertEquals(HttpStatusCode.Conflict, register(email).status)
+        assertEquals("WORKER", TestDatabase.queryOne(TestDatabase.url, "SELECT role FROM users WHERE email = '$email'"))
+    }
+
+    @Test
+    fun `control characters are a validation error and not a server error`() = testApp {
+        val response = register(email = "ana\\u0000@example.com", name = "Ana\\u0000")
 
         assertEquals(HttpStatusCode.BadRequest, response.status)
-        assertEquals(0, accountsWith(email))
+        val fields = response.json().getValue("errors").jsonArray.map { it.jsonObject.text("field") }.toSet()
+        assertEquals(setOf("name", "email"), fields)
     }
 
     @Test

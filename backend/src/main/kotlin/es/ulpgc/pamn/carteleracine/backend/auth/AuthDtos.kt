@@ -17,17 +17,22 @@ data class RegisterRequest(val name: String, val email: String, val password: St
 
     override fun validate() = fieldRules {
         notBlank("name", trimmedName)
+        noControlCharacters("name", trimmedName)
         maxLength("name", trimmedName, UsersTable.NAME_MAX_LENGTH)
         email("email", normalizedEmail)
         maxLength("email", normalizedEmail, UsersTable.EMAIL_MAX_LENGTH)
         minLength("password", password, MIN_PASSWORD_LENGTH)   // la contraseña no se recorta
         maxLength("password", password, MAX_PASSWORD_LENGTH)
     }
+
+    override fun toString() = "RegisterRequest(***)"   // sin datos personales ni contraseña (RNF-05)
 }
 
 /** Cuerpo de POST /auth/login. Sin validación de formato: un correo mal escrito simplemente no existe (401). */
 @Serializable
-data class LoginRequest(val email: String, val password: String)
+data class LoginRequest(val email: String, val password: String) {
+    override fun toString() = "LoginRequest(***)"
+}
 
 /** Datos públicos de una cuenta: nunca lleva la contraseña ni su hash. */
 @Serializable
