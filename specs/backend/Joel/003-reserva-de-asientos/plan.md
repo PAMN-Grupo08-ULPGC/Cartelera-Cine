@@ -1,6 +1,6 @@
 # Plan 003: Selección y reserva de asientos (backend)
 
-> **Estado**: Aprobado en Gate 2 (2026-12-03). Pendiente de las tareas (Gate 3).  
+> **Estado**: Aprobado en Gate 2 (2026-12-03). Tareas aprobadas en Gate 3.  
 > **Fecha**: 2026-12-03  
 > **Spec**: [`spec.md`](spec.md) (aprobada en Gate 1) · **Issues**: #17 y #22  
 > **Capa**: backend · **Persona**: Joel Morera Apaza  
