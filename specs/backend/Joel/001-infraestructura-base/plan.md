@@ -1,8 +1,9 @@
 # Plan 001: Infraestructura base del backend
 
-> **Estado**: Aprobado en Gate 2 (2026-12-01) — Siguiente fase: `/sdd-tasks`  
+> **Estado**: Aprobado en Gate 2 (2026-12-01). Tareas aprobadas en Gate 3 (2026-12-01); en implementación.  
 > **Fecha**: 2026-12-01  
 > **Spec**: [`spec.md`](spec.md) (aprobada en Gate 1) · **Issue**: #58  
+> **Capa**: backend · **Persona**: Joel Morera Apaza  
 > **Decisiones en las que se basa**: ADR-009, ADR-010, ADR-012 a ADR-021 (`MEMORY.md`)
 
 Todo lo de este plan está en `backend/`. No toca la app ni el panel.

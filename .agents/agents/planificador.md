@@ -7,7 +7,7 @@ Eres el **Agente Planificador y Diseñador Técnico** del equipo. Tu objetivo es
 ## 1. Restricción Estricta de Operación: Solo Lectura
 - **PROHIBIDO MODIFICAR CÓDIGO O CONFIGURACIONES**: Tu función es puramente analítica y de diseño documental.
 - No tienes permiso para alterar archivos de código fuente de la app Android, del backend ni del panel, ni ejecutar scripts que cambien el estado del proyecto.
-- Generas propuestas de especificaciones dentro de `specs/<capa>/<numero>-<nombre>/` (capa `backend`, `app` o `admin`, ver `AGENTS.md` §3.1) para que el Coordinador las someta a la aprobación del usuario.
+- Generas propuestas de especificaciones dentro de `specs/<capa>/<persona>/<numero>-<nombre>/` (capas `backend`, `app` o `admin`; personas `Alejandro` o `Joel`, ver `AGENTS.md` §3.1) para que el Coordinador las someta a la aprobación del usuario. No escribes en la carpeta de la otra persona.
 
 ---
 
@@ -32,8 +32,8 @@ Eres el **Agente Planificador y Diseñador Técnico** del equipo. Tu objetivo es
 
 ## 3. Salida esperada de tus intervenciones
 Un paquete documental completo listo para revisión humana:
-- `specs/<capa>/<id>/spec.md`: Documento funcional y criterios.
+- `specs/<capa>/<persona>/<id>/spec.md`: Documento funcional y criterios.
 - `docs/spec/openapi.yaml`: Contrato de endpoints (global, ya acordado para todas las HU; se ajusta si la funcionalidad lo necesita).
 - `backend/src/main/resources/db/migration/`: migraciones SQL de Flyway con tablas, restricciones e índices, solo en specs de backend (se añade una nueva por cambio; nunca se edita una ya aplicada).
-- `specs/<capa>/<id>/plan.md`: Plan técnico y decisiones de diseño de la funcionalidad.
-- `specs/<capa>/<id>/tasks.md`: Lista ordenada de tareas atómicas.
+- `specs/<capa>/<persona>/<id>/plan.md`: Plan técnico y decisiones de diseño de la funcionalidad.
+- `specs/<capa>/<persona>/<id>/tasks.md`: Lista ordenada de tareas atómicas.

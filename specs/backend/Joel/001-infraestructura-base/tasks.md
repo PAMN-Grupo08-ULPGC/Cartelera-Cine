@@ -1,8 +1,9 @@
 # Tareas 001: Infraestructura base del backend
 
-> **Estado**: Aprobado en Gate 3 (2026-12-01) — Siguiente fase: `/sdd-implement`  
+> **Estado**: Aprobado en Gate 3 (2026-12-01). En implementación: T1.1–T2.1 hechas (en `develop`); siguiente T2.2.  
 > **Fecha**: 2026-12-01  
 > **Spec**: [`spec.md`](spec.md) (Gate 1) · **Plan**: [`plan.md`](plan.md) (Gate 2) · **Issue**: #58  
+> **Capa**: backend · **Persona**: Joel Morera Apaza  
 > **Rama**: `feature/58-infraestructura-base` → PR a `develop`
 
 Reglas para todas las tareas:
@@ -10,6 +11,8 @@ Reglas para todas las tareas:
 - Se entregan en bloques de unas 50 líneas como máximo: primero la explicación y el código propuesto, y después de vuestra aprobación se escribe.
 - Una tarea está terminada cuando `./gradlew test` pasa completo y se ha cumplido su criterio de «Hecho». Entonces se commitea por separado, con Conventional Commits y «Relacionado con #58».
 - Para los tests con base de datos, Docker Desktop tiene que estar abierto.
+
+> **Progreso**: T1.1–T2.1 completadas y en `develop`. Pendientes: T2.2–T4.2.
 
 ---
 

@@ -1,10 +1,10 @@
 ---
-description: Desglosa el plan aprobado en tareas atómicas y ordenadas en specs/<capa>/<id>/tasks.md (Gate 3)
+description: Desglosa el plan aprobado en tareas atómicas y ordenadas en specs/<capa>/<persona>/<id>/tasks.md (Gate 3)
 agent: coordinador
 ---
 # Ejecución de `/sdd-tasks <SPEC_ID>`
 
-1. Verifica que `specs/$SPEC_ID/plan.md` y `docs/spec/openapi.yaml` estén aprobados (**Gate 2**).
+1. Verifica que `specs/$SPEC_ID/plan.md` y `docs/spec/openapi.yaml` estén aprobados (**Gate 2**) y que `$SPEC_ID` incluya capa, persona y número. Si la spec pertenece a la otra persona, detente: no edites su carpeta.
 2. Solicita al **Agente Planificador** crear `specs/$SPEC_ID/tasks.md` dividiendo el desarrollo de su capa en tareas atómicas secuenciales con dependencias claras:
    - Specs de backend:
      - `T1 (Persistencia)`: Tablas, restricciones e índices en PostgreSQL.

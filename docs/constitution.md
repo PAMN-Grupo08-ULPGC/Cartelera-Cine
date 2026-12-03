@@ -12,11 +12,11 @@ Este documento establece las leyes inmutables de desarrollo para el proyecto. Ni
 
 ## 2. Invariante de Control Humano (Human-in-the-Loop)
 El flujo de desarrollo requiere aprobación explícita del usuario en el chat en tres puertas infranqueables (Gates):
-- **Gate 1 (`/sdd-clarify`)**: Aprobación de los requisitos de la funcionalidad en `specs/<capa>/NNN/spec.md`.
+- **Gate 1 (`/sdd-clarify`)**: Aprobación de los requisitos de la funcionalidad en `specs/<capa>/<persona>/NNN/spec.md`.
 - **Gate 2 (`/sdd-plan`)**: Aprobación del diseño técnico, esquema de datos y cambios en el contrato `docs/spec/openapi.yaml`.
-- **Gate 3 (`/sdd-tasks`)**: Aprobación del desglose atómico de tareas secuenciales en `specs/<capa>/NNN/tasks.md`.
+- **Gate 3 (`/sdd-tasks`)**: Aprobación del desglose atómico de tareas secuenciales en `specs/<capa>/<persona>/NNN/tasks.md`.
 
-Las decisiones de arquitectura y tecnología las toman los dos miembros del equipo juntos; ningún agente las decide por su cuenta.
+Las decisiones de arquitectura y tecnología las toman los dos miembros del equipo juntos; ningún agente las decide por su cuenta. Cada spec pertenece a la persona que la crea: nadie edita las specs de la otra persona, y los cambios que afecten a las dos se acuerdan en el PR. El `MEMORY.<persona>.local.md` es personal y no se versiona.
 
 ---
 

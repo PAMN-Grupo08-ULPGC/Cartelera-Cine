@@ -107,12 +107,19 @@ Los artefactos se descargan durante 7 días desde la página de cada ejecución 
 .agents/         → agentes, comandos y skills del flujo SDD asistido por IA
 app/             → proyecto Android (Kotlin)
 backend/         → servidor Ktor (proyecto Gradle independiente)
+admin/           → panel de administración web (Angular; proyecto pendiente de crear)
 docs/            → enunciado, memoria, diagramas, datos de prueba, constitución y contratos (ver docs/README.md)
-specs/           → especificaciones por capa (specs/backend/, specs/app/, specs/admin/), cada una con sus <numero>-<nombre>/, y plantilla
+specs/           → especificaciones por capa y persona (specs/backend/<persona>/, specs/app/<persona>/, specs/admin/<persona>/), cada una con su <numero>-<nombre>/ y sus spec.md, plan.md y tasks.md
 AGENTS.md        → reglas siempre activas para los asistentes de IA
 CLAUDE.md        → contexto del proyecto y reglas de Git, commits y nombres
 MEMORY.md        → estado vivo del proyecto, ADRs y roadmap de specs
+MEMORY.Alejandro.local.md → memoria personal de Alejandro (no se versiona)
+MEMORY.Joel.local.md      → memoria personal de Joel (no se versiona)
 ```
+
+### Reparto del equipo
+
+Los dos miembros trabajan en todas las capas; el reparto es por tarea y spec. Cada uno escribe sus specs en su carpeta (`specs/<capa>/<persona>/`) y no edita las de la otra persona. `MEMORY.md` es el estado global; cada `MEMORY.<persona>.local.md` es personal y está excluido de Git. La estructura completa está en [`specs/README.md`](specs/README.md).
 
 ---
 
