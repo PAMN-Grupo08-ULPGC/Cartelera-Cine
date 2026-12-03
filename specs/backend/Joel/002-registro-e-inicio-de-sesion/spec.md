@@ -1,6 +1,6 @@
 # Spec 002: Registro, inicio y cierre de sesión (backend)
 
-> **Estado**: Gates 1, 2 y 3 aprobados (2026-12-03). En implementación.  
+> **Estado**: Gates 1, 2 y 3 aprobados (2026-12-03). Implementada y validada por el Revisor (2026-12-03); pendiente del PR.  
 > **Fecha**: 2026-12-03  
 > **Trazabilidad**: HU-01 · HU-03 · RF-01 · RF-02 · RF-03 · RNF-03 · RNF-05 · RNF-07 (según `docs/memoria/memoria.tex`) · ADR-014, ADR-015 (`MEMORY.md`)  
 > **Capa**: backend · **Persona**: Joel Morera Apaza  
@@ -117,6 +117,8 @@ Posibles ajustes que se decidirían en el plan: el `maxLength` de 254 del correo
 - Contraseña con espacios al principio o al final → forman parte de la contraseña; no se recortan.
 - Nombre con espacios alrededor → se guarda sin ellos.
 - Contraseña de exactamente 8 y de exactamente 128 caracteres → válidas; de 129 → `400`.
+- Caracteres de control (por ejemplo, el carácter nulo) en el nombre o el correo del registro → `400` con el campo afectado; en el correo del inicio de sesión → `401`, como un correo que no existe. Nunca `500` (añadido en la validación).
+- Contraseña de más de 128 caracteres en el inicio de sesión → `401` sin calcular el hash: ninguna cuenta puede tenerla (añadido en la validación).
 - Cuerpo vacío, que no es JSON o al que le falta un campo obligatorio → `400` `/problems/validation-failed`, como en cualquier ruta (spec 001, INF-05).
 - Un usuario con sesión iniciada que vuelve a registrarse o a iniciar sesión → se atiende igual que un invitado: es una ruta pública y el token enviado se ignora.
 - Cierre de sesión dos veces con el mismo token → la segunda vez responde `401`.

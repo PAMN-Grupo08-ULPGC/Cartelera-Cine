@@ -1,6 +1,6 @@
 # Tareas 002: Registro, inicio y cierre de sesión (backend)
 
-> **Estado**: Aprobado en Gate 3 (2026-12-03). En implementación.  
+> **Estado**: Aprobado en Gate 3 (2026-12-03). Implementada: T2.1–T4.1 hechas; spec validada por el Revisor (T4.2, 2026-12-03); pendiente del PR.  
 > **Fecha**: 2026-12-03  
 > **Spec**: [`spec.md`](spec.md) (Gate 1) · **Plan**: [`plan.md`](plan.md) (Gate 2) · **Issues**: #12 y #14  
 > **Capa**: backend · **Persona**: Joel Morera Apaza  
@@ -12,7 +12,7 @@ Reglas para todas las tareas:
 - Una tarea está terminada cuando `./gradlew test` pasa completo y se ha cumplido su criterio de «Hecho». Entonces se commitea por separado, con Conventional Commits y «Relacionado con #12» o «Relacionado con #14».
 - Para los tests con base de datos, Docker Desktop tiene que estar abierto.
 
-> **Progreso**: T2.1–T4.1 completadas.
+> **Progreso**: T2.1–T4.2 completadas. Pendiente: el PR a `develop`, cuando la spec 001 esté fusionada.
 
 ---
 
@@ -78,4 +78,12 @@ Sin tareas: el esquema de la V1 ya tiene `users` y `sessions` tal como los neces
 ### T4.2 Validación
 - **Qué**: `/sdd-validate`: el Revisor comprueba cada escenario de la spec contra los tests y el código.
 - **Hecho**: dictamen «Aprobado» y la spec marcada como validada.
+- **Resultado (2026-12-03)**: APROBADO por un Revisor independiente, con 69 tests en verde y sin fallos bloqueantes. Sus observaciones se corrigieron antes de marcar la spec como validada (commits `1f554a1` y `0a91278`):
+  1. Un carácter nulo en el nombre o el correo daba `500` porque PostgreSQL lo rechaza: ahora `400` en el registro y `401` en el inicio de sesión. Una prueba de mutación confirmó que el test nuevo detecta el `500`.
+  2. La contraseña del inicio de sesión no tenía límite: más de 128 caracteres → `401` sin calcular el hash.
+  3. `insertCustomer` e `insertSession` no usan `dbQuery` porque forman parte de la transacción del registro: documentado como excepción en `backend/AGENTS.md`.
+  4. `toString()` de `RegisterRequest` y `LoginRequest` ya no muestra la contraseña ni el correo.
+  5. Más cobertura: correo con espacios en el inicio de sesión, rol `ADMIN` y `type` en el escenario 4, cuenta `WORKER` existente en el escenario 3, ninguna sesión en el escenario 7 y recuento de sesiones por cuenta (no global) en `LoginTest`.
+
+  Con las correcciones, 74 tests en verde. CP-01 y CP-02 de la memoria quedan pendientes de la app.
 - **Commit**: `docs: marcar la spec 002 como validada`
