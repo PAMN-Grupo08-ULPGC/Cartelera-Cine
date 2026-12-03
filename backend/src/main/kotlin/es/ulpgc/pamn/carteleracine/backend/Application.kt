@@ -2,6 +2,7 @@ package es.ulpgc.pamn.carteleracine.backend
 
 import es.ulpgc.pamn.carteleracine.backend.auth.SessionRepository
 import es.ulpgc.pamn.carteleracine.backend.auth.configureAuthentication
+import es.ulpgc.pamn.carteleracine.backend.auth.createInitialAdminIfMissing
 import es.ulpgc.pamn.carteleracine.backend.config.toAppConfig
 import es.ulpgc.pamn.carteleracine.backend.database.connectDatabase
 import es.ulpgc.pamn.carteleracine.backend.errors.AppJson
@@ -24,6 +25,7 @@ fun Application.module() = configureApplication(Clock.systemUTC())
 fun Application.configureApplication(clock: Clock) {
     val config = environment.config.toAppConfig()
     val database = connectDatabase(config.database, config.isSeedDataEnabled)
+    createInitialAdminIfMissing(database, config.initialAdmin)   // después de Flyway: la tabla ya existe
 
     configureErrorHandling()             // antes que las rutas: así cubre todos los errores
     val sessions = SessionRepository(database, clock)

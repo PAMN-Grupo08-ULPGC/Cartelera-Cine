@@ -1,6 +1,7 @@
 package es.ulpgc.pamn.carteleracine.backend.support
 
 import es.ulpgc.pamn.carteleracine.backend.API_PREFIX
+import es.ulpgc.pamn.carteleracine.backend.config.AdminCredentials
 import es.ulpgc.pamn.carteleracine.backend.configureApplication
 import io.ktor.server.config.MapApplicationConfig
 import io.ktor.server.routing.Route
@@ -14,6 +15,7 @@ fun testApp(
     clock: TestClock = TestClock(),
     databaseUrl: String = TestDatabase.url,
     isSeedDataEnabled: Boolean = true,
+    initialAdmin: AdminCredentials? = null,   // ADMIN_EMAIL y ADMIN_PASSWORD; null = sin definir
     testRoutes: Route.() -> Unit = {},   // rutas que solo existen en los tests
     block: suspend ApplicationTestBuilder.() -> Unit,
 ) = testApplication {
@@ -24,7 +26,9 @@ fun testApp(
             "database.password" to TestDatabase.password,
             "database.poolSize" to "2",
             "seedData.enabled" to isSeedDataEnabled.toString(),
-        )
+        ).apply {
+            initialAdmin?.let { put("admin.email", it.email); put("admin.password", it.password) }
+        }
     }
     application {
         configureApplication(clock)
