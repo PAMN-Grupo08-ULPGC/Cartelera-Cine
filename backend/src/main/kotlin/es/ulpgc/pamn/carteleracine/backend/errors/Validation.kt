@@ -43,6 +43,14 @@ class FieldRules {
     fun uuid(field: String, value: String?) {
         if (value != null && !UUID_FORMAT.matches(value)) errors += FieldError(field, "Must be a valid UUID")
     }
+
+    fun itemCount(field: String, value: List<*>?, min: Int, max: Int) {
+        if (value != null && value.size !in min..max) errors += FieldError(field, "Must have between $min and $max items")
+    }
+
+    fun noDuplicates(field: String, value: List<*>?) {
+        if (value != null && value.toSet().size != value.size) errors += FieldError(field, "Must not contain duplicates")
+    }
 }
 
 fun fieldRules(block: FieldRules.() -> Unit): List<FieldError> = FieldRules().apply(block).errors
