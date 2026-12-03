@@ -55,6 +55,18 @@ class SessionRepositoryTest {
     }
 
     @Test
+    fun `deleting a session keeps the other sessions of the same user`() = runBlocking<Unit> {
+        val repository = SessionRepository(database, TestClock())
+        val closed = repository.create(CUSTOMER_ID)
+        val stillOpen = repository.create(CUSTOMER_ID)
+
+        repository.delete(SessionTokens.fingerprintOf(closed))
+
+        assertNull(repository.findUserByToken(closed))
+        assertNotNull(repository.findUserByToken(stillOpen))
+    }
+
+    @Test
     fun `deactivated user is no longer authenticated`() = runBlocking<Unit> {
         val repository = SessionRepository(database, TestClock())
         val token = repository.create(WORKER_ID)
