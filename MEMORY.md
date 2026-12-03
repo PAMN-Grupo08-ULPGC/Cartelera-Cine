@@ -14,7 +14,7 @@
   - Prototipos de Figma en `docs/memoria/figuras/mockups/`.
   - Pendiente de reflejar en la memoria por el contrato: CU-02 3b pasa a «entrada fuera de horario» (se acepta desde 30 minutos antes del inicio hasta el final de la película) y el registro no verifica el correo (limitación conocida).
 - **Próximo hito**: Continuar la spec `backend/Joel/001-infraestructura-base` por T2.2; en paralelo, crear las specs de `app` y `admin` que falten.
-- **Última actualización**: 2026-12-02
+- **Última actualización**: 2026-12-03
 
 ---
 
@@ -102,3 +102,9 @@ Fases posibles: Borrador / Gate 1 / Plan / Implementación / Validada.
 - **Contrato**: `docs/spec/openapi.yaml` es la frontera común; sus cambios van en un PR propio aprobado por los dos.
 - **Reglas de capa**: `backend/AGENTS.md`, `app/AGENTS.md` y `admin/AGENTS.md`.
 - **Detalle de la estructura**: `specs/README.md`.
+
+### Reparto de historias (acordado el 2026-12-03)
+Cada persona lleva sus historias de punta a punta (backend, app o panel y tests). Las issues están asignadas en GitHub.
+- **Joel**: cuentas y compra. HU-01 Registro (#12), HU-03 Inicio y cierre de sesión (#14), HU-06 Reserva de asientos (#17), HU-07 Pago (#18), HU-12 Recuperación de contraseña (#51) y HU-02 Panel de administración (#13). También diseña en la app el menú de cuenta y las pantallas de inicio de sesión y registro, y termina la spec `backend/Joel/001-infraestructura-base` (#58).
+- **Alejandro**: cartelera, entradas y trabajador. Estructura base y navegación de la app (#10), HU-04 Cartelera (#15), RF-13 Cine más cercano (#23), HU-05 Detalle de película (#16), HU-08 Mis entradas (#19), HU-09 Validación por QR (#20), HU-11 Aforo (#50), HU-10 Aviso previo (#21) y HU-13 Compartir entrada (#52).
+- **Puntos de unión**: Alejandro deja en la navegación (#10) el sitio de las pantallas de cuenta, inicio de sesión y registro, que hace Joel. Hasta que HU-03 esté en `develop`, la app usa el servidor simulado del contrato (`app/AGENTS.md`). Cada uno revisa los PR del otro para poder defender todo el sistema.
