@@ -50,7 +50,7 @@ Prototipos diseñados en Figma (todavía no son capturas de la app implementada)
 | :--- | :--- | :--- |
 | App | Android nativo con Kotlin | *Pendiente* |
 | Backend | Kotlin con Ktor | Ktor 3.6.2, Kotlin 2.4.21, JDK 25 |
-| Base de datos | PostgreSQL | *Pendiente* |
+| Base de datos | PostgreSQL | 18 |
 | Panel de administración | Angular (CRUD de trabajadores) | *Pendiente* |
 | Envío de correo | SMTP de una cuenta de Gmail | — |
 
@@ -67,14 +67,22 @@ Más detalle en el apartado 4 de la memoria.
 
 ### Backend
 
-Solo hace falta un JDK 17 o superior para ejecutar Gradle. El JDK 25 que usa el backend lo descarga Gradle automáticamente si no está instalado. Desde la carpeta `backend/`:
+Necesitas un JDK 17 o superior para ejecutar Gradle (el JDK 25 del backend lo descarga Gradle) y Docker Desktop para la base de datos local y los tests. Desde la carpeta `backend/`:
+
+1. Copia la configuración de ejemplo: `cp .env.example .env` (en PowerShell, `Copy-Item .env.example .env`). Sus valores son ficticios y sirven tal cual en local; `.env` no se sube a Git.
+2. Levanta PostgreSQL: `docker compose up -d`. Está listo cuando `docker compose ps` lo muestra como `healthy`.
+3. Arranca el servidor: `./gradlew run` (en Windows, `gradlew.bat run`). Al arrancar aplica las migraciones, carga los datos de prueba si `SEED_DATA_ENABLED=true` y crea el administrador inicial con `ADMIN_EMAIL` y `ADMIN_PASSWORD` si todavía no hay ninguno.
+4. Comprueba que funciona: `http://localhost:8080/api/v1/health` responde `{"status":"UP"}`.
 
 | Acción | Comando |
 | :--- | :--- |
-| Arrancar el servidor | `./gradlew run` (en Windows, `gradlew.bat run`) |
-| Ejecutar los tests | `./gradlew test` |
+| Ejecutar los tests (con Docker Desktop abierto) | `./gradlew test` |
+| Parar la base de datos | `docker compose stop` |
+| Borrar la base de datos y empezar de cero | `docker compose down -v` |
 
-El servidor escucha en el puerto 8080; para usar otro, define la variable de entorno `PORT`. Para comprobar que funciona, abre `http://localhost:8080/api/v1/health`, que responde `{"status":"UP"}`.
+**Cuentas de prueba** (solo con `SEED_DATA_ENABLED=true`): `cliente@cartelera.test` y `trabajador@cartelera.test`. Sus contraseñas, ficticias, están en `backend/.env.example`. El administrador es el de `ADMIN_EMAIL` en tu `.env`.
+
+El servidor escucha en el puerto 8080; para usar otro, cambia `PORT` en `.env`. Cada variable está explicada en `.env.example`.
 
 ### App y panel de administración
 

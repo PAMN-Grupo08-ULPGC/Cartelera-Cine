@@ -11,12 +11,14 @@ Este documento concreta para `backend/` las reglas generales de `AGENTS.md`. Se 
 
 ## Comandos
 
-Ejecuta los comandos desde `backend/` (es un proyecto Gradle independiente, ADR-009):
+Ejecuta los comandos desde `backend/` (es un proyecto Gradle independiente, ADR-009), con `.env` copiado de `.env.example` y Docker Desktop abierto:
 
 ```powershell
-.\gradlew.bat build          # compila y empaqueta
-.\gradlew.bat test           # tests; necesita Docker Desktop para Testcontainers
+docker compose up -d         # PostgreSQL local
 .\gradlew.bat run            # arranca el servidor con backend/.env si existe
+.\gradlew.bat test           # tests; necesita Docker Desktop para Testcontainers
+.\gradlew.bat build          # compila y empaqueta
+docker compose down -v       # borra la base de datos local y empieza de cero
 ```
 
 El proyecto usa JDK 25 mediante toolchain; Gradle lo descarga si hace falta. Los tests de integración usan PostgreSQL real con Testcontainers (ADR-019), así que Docker Desktop debe estar abierto.
@@ -24,8 +26,35 @@ El proyecto usa JDK 25 mediante toolchain; Gradle lo descarga si hace falta. Los
 ## Código
 
 - Paquetes por funcionalidad bajo `es.ulpgc.pamn.carteleracine.backend` y rutas bajo `/api/v1` (ADR-010).
+- Código, tablas y columnas en inglés; comentarios, mensajes del registro y documentación en español.
 - Solo el backend accede a PostgreSQL. No expongas entidades de base de datos: usa DTOs inmutables.
-- Errores 4xx/5xx en `application/problem+json` (`ProblemDetail`, ADR-020).
-- Migraciones Flyway en `src/main/resources/db/migration/`: se añade una nueva `V<n>__<descripcion>.sql`; nunca se edita una ya aplicada.
+- Inyección de dependencias a mano (ADR-020): `configureApplication(clock)` crea configuración → base de datos → repositorios → plugins → rutas y las pasa por constructor.
+- Todo acceso a la base de datos va dentro de `database.dbQuery { }`, que no bloquea el hilo de la petición (RNF-02).
+- La hora sale siempre del `Clock` inyectado, nunca de `Instant.now()` ni de `now()` de PostgreSQL, para poder probarla.
+- Migraciones Flyway en `src/main/resources/db/migration/`: se añade una nueva `V<n>__<descripcion>.sql`; **nunca se edita una ya aplicada**. Las tablas de Exposed solo describen el esquema.
+- Errores 4xx/5xx en `application/problem+json` (`ProblemDetail`, ADR-020): los de negocio son una subclase de `ApiException` con su `status` y su `type` en `ProblemTypes`; no se responde un error a mano.
+- Nada sensible en el registro (RNF-05): ni contraseñas, ni tokens, ni correos.
 - No subas secretos ni `backend/.env`; solo se versiona `.env.example` (RNF-10).
 - Las tareas se entregan en bloques de ~50 líneas, con explicación previa y tests.
+
+## Estructura
+
+```
+es.ulpgc.pamn.carteleracine.backend
+├── Application.kt        configureApplication(clock): montaje del servidor y registro de peticiones
+├── config/               AppConfig: variables de entorno validadas
+├── database/             conexión, Flyway y dbQuery
+├── errors/               ProblemDetail, ApiException, Validatable y StatusPages
+├── auth/                 contraseñas, sesiones, autenticación por rol y ADMIN inicial
+└── health/               /health
+```
+
+Cada HU añade su paquete (`movies/`, `bookings/`…) con sus rutas, su repositorio y sus DTO.
+
+## Cómo se añade una ruta
+
+1. **Contrato primero**: la ruta y sus DTO tienen que estar en `docs/spec/openapi.yaml`.
+2. **DTO**: `@Serializable` con los mismos nombres que el JSON. Si tiene límites, implementa `Validatable` con `fieldRules { maxLength(…); minimum(…) }`.
+3. **Repositorio**: recibe `Database` (y `Clock` si lo necesita) por constructor y usa `dbQuery`.
+4. **Ruta**: pública, o dentro de `authorizedFor(Role.…) { }`; el usuario está en `call.principal<UserPrincipal>()`.
+5. **Tests**: con `testApp { }` contra PostgreSQL real (`TestDatabase`), un `TestClock` si hay horas, y las cuentas del seed (`cliente@` y `trabajador@cartelera.test`).
