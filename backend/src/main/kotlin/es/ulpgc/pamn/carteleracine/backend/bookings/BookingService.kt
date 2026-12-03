@@ -47,4 +47,18 @@ class BookingService(
             )
         }
     }
+
+    /** Cancelar dos veces, o una reserva caducada, no es un error (escenario 9). */
+    suspend fun cancel(customerId: UUID, bookingId: String) {
+        val id = parseUuid(bookingId) ?: throw NotFoundException()
+        val now = clock.instant()
+        database.dbQuery {
+            val booking = bookings.findOwnBookingForUpdate(id, customerId) ?: throw NotFoundException()
+            when (booking.status) {
+                BookingStatus.PAID -> throw BookingAlreadyPaidException()
+                BookingStatus.PENDING -> bookings.closePending(id, booking.expiresAt, now)
+                BookingStatus.CANCELLED, BookingStatus.EXPIRED -> Unit
+            }
+        }
+    }
 }

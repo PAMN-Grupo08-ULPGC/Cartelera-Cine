@@ -1,5 +1,8 @@
 package es.ulpgc.pamn.carteleracine.backend.support
 
+import es.ulpgc.pamn.carteleracine.backend.auth.Role
+import es.ulpgc.pamn.carteleracine.backend.auth.SessionRepository
+import es.ulpgc.pamn.carteleracine.backend.auth.UsersTable
 import es.ulpgc.pamn.carteleracine.backend.bookings.BOOKING_HOLD
 import es.ulpgc.pamn.carteleracine.backend.bookings.BookingSeatsTable
 import es.ulpgc.pamn.carteleracine.backend.bookings.BookingStatus
@@ -22,6 +25,7 @@ import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
@@ -115,5 +119,21 @@ object BookingFixtures {
         BookingSeatsTable.select(BookingSeatsTable.bookingId)
             .where { (BookingSeatsTable.showtimeId eq showtimeId) and (BookingSeatsTable.seatId eq seatId) }
             .map { it[BookingSeatsTable.bookingId] }
+    }
+
+    /** Token de una cuenta nueva con [role], con el mismo reloj que la app (el seed no tiene administrador). */
+    suspend fun sessionFor(role: Role, clock: Clock): String {
+        val userId = UUID.randomUUID()
+        transaction(database) {
+            UsersTable.insert {
+                it[id] = userId
+                it[name] = role.name
+                it[email] = "${role.name.lowercase()}-$userId@example.com"
+                it[passwordHash] = "hash-de-prueba"   // la sesión se crea directamente: no se usa
+                it[UsersTable.role] = role
+                it[isActive] = true
+            }
+        }
+        return SessionRepository(database, clock).create(userId)
     }
 }

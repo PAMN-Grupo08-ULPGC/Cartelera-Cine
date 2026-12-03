@@ -8,6 +8,7 @@ import io.ktor.server.auth.principal
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
+import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 
@@ -18,6 +19,10 @@ fun Route.bookingRoutes(bookings: BookingService) {
         post("/bookings") {
             val request = call.receive<CreateBookingRequest>()
             call.respond(HttpStatusCode.Created, bookings.create(call.principal<UserPrincipal>()!!.userId, request))
+        }
+        delete("/bookings/{bookingId}") {
+            bookings.cancel(call.principal<UserPrincipal>()!!.userId, call.parameters["bookingId"]!!)
+            call.respond(HttpStatusCode.NoContent)
         }
     }
 }

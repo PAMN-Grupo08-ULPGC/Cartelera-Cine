@@ -25,6 +25,8 @@ data class ShowtimeInfo(
     val priceCents: Int, val gridRows: Int, val gridColumns: Int,
 )
 
+data class BookingState(val status: BookingStatus, val expiresAt: Instant)
+
 /** Consultas de las reservas: se llaman dentro de la transacción que abre BookingService (ADR-016). */
 class BookingRepository {
 
@@ -74,8 +76,20 @@ class BookingRepository {
         BookingsTable.select(BookingsTable.id, BookingsTable.expiresAt)
             .where { (BookingsTable.customerId eq customerId) and (BookingsTable.status eq BookingStatus.PENDING) }
             .singleOrNull()
-            ?.let { release(it[BookingsTable.id], closedStatus(it[BookingsTable.expiresAt].toInstant(), now)) }
+            ?.let { closePending(it[BookingsTable.id], it[BookingsTable.expiresAt].toInstant(), now) }
     }
+
+    /** La reserva del cliente, bloqueada hasta el final de la transacción; null si no existe o es de otro. */
+    fun findOwnBookingForUpdate(bookingId: UUID, customerId: UUID): BookingState? =
+        BookingsTable.select(BookingsTable.status, BookingsTable.expiresAt)
+            .where { (BookingsTable.id eq bookingId) and (BookingsTable.customerId eq customerId) }
+            .forUpdate()
+            .singleOrNull()
+            ?.let { BookingState(it[BookingsTable.status], it[BookingsTable.expiresAt].toInstant()) }
+
+    /** Cierra una reserva sin pagar: CANCELLED, o EXPIRED si ya había caducado, y suelta sus asientos. */
+    fun closePending(bookingId: UUID, expiresAt: Instant, now: Instant) =
+        release(bookingId, closedStatus(expiresAt, now))
 
     /** Paso 5: las reservas caducadas que tienen alguno de estos asientos se dan por caducadas ya. */
     fun releaseExpiredSeats(showtimeId: UUID, seatIds: List<UUID>, now: Instant) {
