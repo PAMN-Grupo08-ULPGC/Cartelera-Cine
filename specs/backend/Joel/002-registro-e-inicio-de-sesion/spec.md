@@ -1,6 +1,6 @@
 # Spec 002: Registro, inicio y cierre de sesión (backend)
 
-> **Estado**: Gates 1 y 2 aprobados (2026-12-03). Pendiente del desglose de tareas (Gate 3).  
+> **Estado**: Gates 1, 2 y 3 aprobados (2026-12-03). En implementación.  
 > **Fecha**: 2026-12-03  
 > **Trazabilidad**: HU-01 · HU-03 · RF-01 · RF-02 · RF-03 · RNF-03 · RNF-05 · RNF-07 (según `docs/memoria/memoria.tex`) · ADR-014, ADR-015 (`MEMORY.md`)  
 > **Capa**: backend · **Persona**: Joel Morera Apaza  

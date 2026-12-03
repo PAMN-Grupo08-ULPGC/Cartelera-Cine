@@ -1,6 +1,6 @@
 # Plan 002: Registro, inicio y cierre de sesión (backend)
 
-> **Estado**: Aprobado en Gate 2 (2026-12-03). Pendiente del desglose de tareas (Gate 3).  
+> **Estado**: Aprobado en Gate 2 (2026-12-03). Tareas aprobadas en Gate 3 (2026-12-03).  
 > **Fecha**: 2026-12-03  
 > **Spec**: [`spec.md`](spec.md) (aprobada en Gate 1) · **Issues**: #12 y #14  
 > **Capa**: backend · **Persona**: Joel Morera Apaza  
