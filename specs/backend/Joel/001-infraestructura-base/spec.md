@@ -1,6 +1,6 @@
 # Spec 001: Infraestructura base del backend
 
-> **Estado**: Gates 1, 2 y 3 aprobados (2026-12-01). En implementación: T1.1–T2.1 hechas; siguiente T2.2.  
+> **Estado**: Gates 1, 2 y 3 aprobados (2026-12-01). Implementada: T1.1–T4.1 hechas; spec validada por el Revisor (2026-12-03); pendiente el PR final.  
 > **Fecha**: 2026-12-01  
 > **Trazabilidad**: RNF-01 · RNF-03 · RNF-04 · RNF-05 · RNF-07 · RNF-10 (según `docs/memoria/memoria.tex`) · ADR-013 a ADR-021 (`MEMORY.md`)  
 > **Capa**: backend · **Persona**: Joel Morera Apaza  

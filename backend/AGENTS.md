@@ -30,7 +30,7 @@ El proyecto usa JDK 25 mediante toolchain; Gradle lo descarga si hace falta. Los
 - Solo el backend accede a PostgreSQL. No expongas entidades de base de datos: usa DTOs inmutables.
 - Inyección de dependencias a mano (ADR-020): `configureApplication(clock)` crea configuración → base de datos → repositorios → plugins → rutas y las pasa por constructor.
 - Todo acceso a la base de datos va dentro de `database.dbQuery { }`, que no bloquea el hilo de la petición (RNF-02).
-- La hora sale siempre del `Clock` inyectado, nunca de `Instant.now()` ni de `now()` de PostgreSQL, para poder probarla.
+- La hora sale siempre del `Clock` inyectado, nunca de `Instant.now()` ni de `now()` de PostgreSQL, para poder probarla. Excepción: el seed (`db/seed/afterMigrate.sql`) usa `now()` de PostgreSQL, porque INF-10 pide sesiones con fechas relativas al momento de cargarlo; el código de la aplicación no lo usa.
 - Migraciones Flyway en `src/main/resources/db/migration/`: se añade una nueva `V<n>__<descripcion>.sql`; **nunca se edita una ya aplicada**. Las tablas de Exposed solo describen el esquema.
 - Errores 4xx/5xx en `application/problem+json` (`ProblemDetail`, ADR-020): los de negocio son una subclase de `ApiException` con su `status` y su `type` en `ProblemTypes`; no se responde un error a mano.
 - Nada sensible en el registro (RNF-05): ni contraseñas, ni tokens, ni correos.

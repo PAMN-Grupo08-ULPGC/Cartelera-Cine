@@ -1,10 +1,10 @@
 # Tareas 001: Infraestructura base del backend
 
-> **Estado**: Aprobado en Gate 3 (2026-12-01). En implementación: T1.1–T2.6 hechas (T1.1–T2.1 en `develop`; T2.2–T2.6 en PR); siguiente T2.7.  
+> **Estado**: Aprobado en Gate 3 (2026-12-01). Implementada: T1.1–T4.1 hechas; spec validada por el Revisor (T4.2, 2026-12-03); pendiente el PR final.  
 > **Fecha**: 2026-12-01  
 > **Spec**: [`spec.md`](spec.md) (Gate 1) · **Plan**: [`plan.md`](plan.md) (Gate 2) · **Issue**: #58  
 > **Capa**: backend · **Persona**: Joel Morera Apaza  
-> **Rama**: `feature/58-infraestructura-base` → PR a `develop`
+> **Ramas**: `feature/58-infraestructura-base` (T1.1–T2.6; T2.2–T2.6 en el PR #64) y `feature/58-admin-health-registro` (T2.7–T4.2) → PR a `develop`
 
 Reglas para todas las tareas:
 - Van en orden, porque cada una depende de las anteriores.
@@ -12,7 +12,7 @@ Reglas para todas las tareas:
 - Una tarea está terminada cuando `./gradlew test` pasa completo y se ha cumplido su criterio de «Hecho». Entonces se commitea por separado, con Conventional Commits y «Relacionado con #58».
 - Para los tests con base de datos, Docker Desktop tiene que estar abierto.
 
-> **Progreso**: T1.1–T2.1 completadas y en `develop`; T2.2–T2.6 completadas, en revisión. Pendientes: T2.7–T4.2.
+> **Progreso**: T1.1–T2.1 completadas y en `develop`; T2.2–T2.6 completadas, en revisión (PR #64); T2.7–T4.2 completadas. Pendiente: el PR final de T2.7–T4.2.
 
 ---
 
@@ -66,7 +66,7 @@ Reglas para todas las tareas:
 ### T2.1 Errores uniformes
 - **Archivos**: `errors/ProblemDetail.kt` (DTO y `ProblemTypes`), `errors/ApiException.kt`, `errors/ErrorHandling.kt`, ruta de prueba `/test/boom`, `ErrorHandlingTest`.
 - **Qué**: `StatusPages` con las correspondencias de la tabla del plan y la respuesta en `application/problem+json`.
-- **Hecho**: pasan los escenarios 4 (`404`), 5 (JSON mal formado, campo que falta y campo desconocido → `400` con `errors`), 5b (`405`) y 6 (`500` sin detalles internos y con la traza en el registro).
+- **Hecho**: pasan los escenarios 4 (`404`), 5 (JSON mal formado, campo que falta y campo desconocido → `400` con `errors`), 5b (`405`) y 6 (`500` sin detalles internos y con la traza en el registro). El 5b se prueba con `DELETE /api/v1/health` hasta que exista `/cinemas` (HU-04); entonces se cambiará a esa ruta.
 - **Spec**: INF-05.
 - **Commit**: `feat: responder todos los errores en formato ProblemDetail`
 
