@@ -12,7 +12,7 @@ Reglas para todas las tareas:
 - Una tarea está terminada cuando `./gradlew test` pasa completo y se ha cumplido su criterio de «Hecho». Entonces se commitea por separado, con Conventional Commits y «Relacionado con #12» o «Relacionado con #14».
 - Para los tests con base de datos, Docker Desktop tiene que estar abierto.
 
-> **Progreso**: ninguna tarea empezada.
+> **Progreso**: T2.1–T2.3 completadas.
 
 ---
 
@@ -39,7 +39,7 @@ Sin tareas: el esquema de la V1 ya tiene `users` y `sessions` tal como los neces
 
 ### T2.3 Repositorio de usuarios y errores de autenticación
 - **Archivos**: `auth/UserRepository.kt`, `auth/AuthErrors.kt`, `auth/SessionRepository.kt` (crear la sesión dentro de una transacción ya abierta y `delete`), `UserRepositoryTest`.
-- **Qué**: crear un cliente (convirtiendo el `23505` en `EmailAlreadyRegisteredException`), buscar por correo y por id. `InvalidCredentialsException` (`401`) y `EmailAlreadyRegisteredException` (`409` con `errors` en `email`).
+- **Qué**: crear un cliente con `ON CONFLICT DO NOTHING` (devuelve `null` si el correo ya existe), buscar por correo y por id. `InvalidCredentialsException` (`401`) y `EmailAlreadyRegisteredException` (`409` con `errors` en `email`).
 - **Hecho**: los tests contra PostgreSQL real crean un cliente, lo encuentran por correo y por id, y un segundo alta con el mismo correo lanza `EmailAlreadyRegisteredException`.
 - **Commit**: `feat: añadir el repositorio de usuarios y los errores de autenticación`
 

@@ -57,7 +57,7 @@ Siguiendo el ADR-020, `configureApplication` crea `UserRepository(database)` y `
 ### RF-01 · Registro (`AuthService.register`)
 1. Calcula el hash de la contraseña **antes** de abrir la transacción: Argon2id tarda decenas de milisegundos y no debe tener una conexión del pool ocupada mientras tanto. Se calcula en `Dispatchers.Default`, porque es trabajo de CPU, no de espera (RNF-02).
 2. En una sola transacción: inserta el usuario con rol `CUSTOMER` y crea su sesión. Si algo falla, no queda una cuenta sin sesión ni una sesión sin cuenta.
-3. No se comprueba antes si el correo existe: se inserta directamente y, si PostgreSQL rechaza la fila por el `UNIQUE (email)` (código SQL `23505`), se lanza `EmailAlreadyRegisteredException`. Así, dos registros simultáneos con el mismo correo dan un `201` y un `409`, nunca un `500` (escenario 11, RNF-03). Comprobar primero y después insertar dejaría un hueco entre las dos operaciones.
+3. No se comprueba antes si el correo existe: se inserta directamente con `INSERT … ON CONFLICT DO NOTHING`. Si el `UNIQUE (email)` impide la fila, se insertan 0 filas y se lanza `EmailAlreadyRegisteredException`. No se captura el error `23505` de PostgreSQL porque Exposed reintenta las transacciones que fallan con una excepción SQL (cambio aprobado en T2.3). Así, dos registros simultáneos con el mismo correo dan un `201` y un `409`, nunca un `500` (escenario 11, RNF-03). Comprobar primero y después insertar dejaría un hueco entre las dos operaciones.
 4. Responde `201` con `AuthSession`.
 
 `EmailAlreadyRegisteredException` es una `ApiException` con `409`, `type` `/problems/email-already-registered` y `errors = [FieldError("email", …)]`, como pide el contrato, para que la app marque el campo.
@@ -117,4 +117,4 @@ No hay migración nueva. La V1 ya tiene `users` (con `UNIQUE (email)` y el corre
 |---|---|
 | Muchos inicios de sesión a la vez saturan la CPU con Argon2id | Los parámetros son los mínimos de OWASP (19 MiB, 2 iteraciones). Si la prueba de carga de RNF-04 lo muestra, se limita el número de hash simultáneos |
 | El test de tiempo falla de forma intermitente en la CI | Margen amplio y media de varios intentos; si aun así falla, se sustituye por un test que cuente las verificaciones |
-| La detección del correo repetido depende del código `23505` de PostgreSQL | Es estándar en PostgreSQL y el escenario 11 lo comprueba contra PostgreSQL real |
+| La detección del correo repetido depende de `ON CONFLICT DO NOTHING` | Es estándar en PostgreSQL y el escenario 11 lo comprueba contra PostgreSQL real |
