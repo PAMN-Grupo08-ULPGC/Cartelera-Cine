@@ -15,6 +15,7 @@ fun testApp(
     clock: TestClock = TestClock(),
     databaseUrl: String = TestDatabase.url,
     databasePassword: String = TestDatabase.password,
+    databasePoolSize: Int = 2,   // la prueba de concurrencia usa más, para que haya transacciones a la vez
     isSeedDataEnabled: Boolean = true,
     initialAdmin: AdminCredentials? = null,   // ADMIN_EMAIL y ADMIN_PASSWORD; null = sin definir
     testRoutes: Route.() -> Unit = {},   // rutas que solo existen en los tests
@@ -25,7 +26,7 @@ fun testApp(
             "database.url" to databaseUrl,
             "database.user" to TestDatabase.user,
             "database.password" to databasePassword,
-            "database.poolSize" to "2",
+            "database.poolSize" to databasePoolSize.toString(),
             "seedData.enabled" to isSeedDataEnabled.toString(),
         ).apply {
             initialAdmin?.let { put("admin.email", it.email); put("admin.password", it.password) }

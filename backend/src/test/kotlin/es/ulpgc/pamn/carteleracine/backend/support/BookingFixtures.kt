@@ -109,4 +109,11 @@ object BookingFixtures {
             .where { (BookingsTable.customerId eq customerId) and (BookingsTable.status eq BookingStatus.PENDING) }
             .count()
     }
+
+    /** Reservas que tienen el asiento en booking_seats: nunca debe haber más de una (RNF-03). */
+    fun bookingsHoldingSeat(showtimeId: UUID, seatId: UUID): List<UUID> = transaction(database) {
+        BookingSeatsTable.select(BookingSeatsTable.bookingId)
+            .where { (BookingSeatsTable.showtimeId eq showtimeId) and (BookingSeatsTable.seatId eq seatId) }
+            .map { it[BookingSeatsTable.bookingId] }
+    }
 }
