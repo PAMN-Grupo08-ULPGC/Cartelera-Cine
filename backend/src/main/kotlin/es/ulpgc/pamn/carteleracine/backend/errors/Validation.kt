@@ -5,6 +5,9 @@ interface Validatable {
     fun validate(): List<FieldError>
 }
 
+// texto@dominio.algo sin espacios: que el correo exista no se comprueba (spec 002, plan)
+private val EMAIL_FORMAT = Regex("""^[^\s@]+@[^\s@]+\.[^\s@]+$""")
+
 /** Reglas de límites para usar dentro de validate(): `fieldRules { maxLength("name", name, MAX_NAME) }`. */
 class FieldRules {
     val errors = mutableListOf<FieldError>()
@@ -15,6 +18,18 @@ class FieldRules {
 
     fun minimum(field: String, value: Int?, min: Int) {
         if (value != null && value < min) errors += FieldError(field, "Must be at least $min")
+    }
+
+    fun minLength(field: String, value: String?, min: Int) {
+        if (value != null && value.length < min) errors += FieldError(field, "Must be at least $min characters")
+    }
+
+    fun notBlank(field: String, value: String?) {
+        if (value != null && value.isBlank()) errors += FieldError(field, "Must not be blank")
+    }
+
+    fun email(field: String, value: String?) {
+        if (value != null && !EMAIL_FORMAT.matches(value)) errors += FieldError(field, "Must be a valid email address")
     }
 }
 
