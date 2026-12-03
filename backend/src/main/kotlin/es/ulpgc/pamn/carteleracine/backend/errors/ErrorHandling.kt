@@ -10,6 +10,9 @@ import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.install
 import io.ktor.server.plugins.BadRequestException
+import io.ktor.server.plugins.requestvalidation.RequestValidation
+import io.ktor.server.plugins.requestvalidation.RequestValidationException
+import io.ktor.server.plugins.requestvalidation.ValidationResult
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.request.httpMethod
 import io.ktor.server.request.path
@@ -22,6 +25,7 @@ import org.slf4j.LoggerFactory
 private val logger = LoggerFactory.getLogger("ErrorHandling")
 private val ProblemJsonType = ContentType("application", "problem+json")
 private val UNKNOWN_KEY = Regex("unknown key '([^']+)'")
+private const val FIELD_SEPARATOR = ": "   // los motivos de RequestValidation van como "campo: mensaje"
 
 /** JSON de la API: estricto (sin modo permisivo, campos desconocidos = error) y sin enviar nulos. */
 val AppJson = Json { explicitNulls = false }
@@ -35,8 +39,21 @@ private fun ApplicationCall.problem(type: String, title: String, status: HttpSta
 
 /** Traduce cualquier error a application/problem+json (INF-05). */
 fun Application.configureErrorHandling() {
+    install(RequestValidation) {
+        validate<Validatable> { body ->   // se aplica a todo DTO que implemente Validatable
+            val errors = body.validate()
+            if (errors.isEmpty()) ValidationResult.Valid
+            else ValidationResult.Invalid(errors.map { "${it.field}$FIELD_SEPARATOR${it.message}" })
+        }
+    }
     install(StatusPages) {
         exception<ApiException> { call, cause -> call.respondProblem(cause.toProblemDetail(call.request.path())) }
+        exception<RequestValidationException> { call, cause ->   // límites de los DTO
+            val errors = cause.reasons.map {
+                FieldError(it.substringBefore(FIELD_SEPARATOR), it.substringAfter(FIELD_SEPARATOR))
+            }
+            call.respondProblem(call.problem(VALIDATION_FAILED, "Invalid request body", HttpStatusCode.BadRequest, errors))
+        }
         exception<BadRequestException> { call, cause ->   // JSON mal formado, campo que falta o que sobra
             call.respondProblem(
                 call.problem(VALIDATION_FAILED, "Invalid request body", HttpStatusCode.BadRequest, fieldErrorsOf(cause)),
