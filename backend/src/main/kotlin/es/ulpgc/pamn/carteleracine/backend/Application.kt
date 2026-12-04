@@ -67,7 +67,8 @@ fun Application.configureApplication(clock: Clock, emailSender: EmailSender? = n
     val sender = emailSender ?: config.email?.let(::SmtpEmailSender) ?: LogEmailSender
     val passwordResets = PasswordResetService(database, PasswordResetRepository(), sender, config.passwordResetUrl, clock)
     val resetRequests = EmailQueue<String>(this) { passwordResets.sendResetEmail(it) }   // RF-15
-    // Al parar, se espera a que acaben la pasada de limpieza y el correo en curso antes de cerrar el pool
+    // Al parar, se espera a que acaben la pasada de limpieza y el correo en curso antes de cerrar el pool. Lo que
+    // quede en la cola se pierde: es aceptable, porque quien no reciba el correo puede volver a pedirlo
     monitor.subscribe(ApplicationStopping) {
         runBlocking {
             expiredBookingsJob.cancelAndJoin()
