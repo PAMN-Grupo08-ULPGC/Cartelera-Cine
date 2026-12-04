@@ -13,7 +13,7 @@ Reglas para todas las tareas:
 - Para los tests con base de datos, Docker Desktop tiene que estar abierto.
 - Cada test usa `BookingFixtures`: su propio reloj, su propia sesión de cine y sus propios clientes. Las reservas se crean con `POST /bookings`.
 
-> **Progreso**: T2.1–T3.1 completadas (129 tests en verde). Siguiente: T4.1 (recorrido de punta a punta y documentación).
+> **Progreso**: T2.1–T4.1 completadas (129 tests en verde). Siguiente: T4.2 (validación).
 
 ---
 
@@ -80,6 +80,7 @@ Sin tareas: la V1 ya tiene `bookings.paid_at` y la tabla `tickets` con sus restr
 - **Qué**: con el servidor arrancado en local, recorrer a mano registro → reserva → pago (`201`) → pago repetido (`200`, mismos QR) → mapa (`SOLD`) → cancelar la pagada (`409`) → reserva nueva con el reloj real y pago pasados los 8 minutos (`410`, CP-06). Anotar el resultado y actualizar la documentación.
 - **Hecho**: el recorrido funciona contra el servidor real, el registro no muestra la clave del QR ni los QR, y la documentación refleja la ruta y la variable nuevas. CP-06 completo queda pendiente de la app.
 - **Commit**: `docs: actualizar el estado tras la spec 004`
+- **Resultado (2026-12-04)**: con el servidor local y la base de datos de Docker, sobre una sesión del seed («Cars (20 Aniversario)» en OCINE Premium 7 Palmas): reserva de A1 y A2 → `201` (1500); pago → `201` con el id de la reserva y dos entradas `VALID` con QR `v1.<id>.<firma de 43 caracteres>`; pago repetido → `200` con exactamente la misma respuesta; mapa → A1 y A2 `SOLD`; cancelar la pagada → `409` `booking-already-paid`; otro cliente paga la reserva ajena → `404`; sin token → `401`. CP-06 con el reloj real: reserva de A4, espera de 8 minutos y 5 segundos y pago → `410` `booking-expired`, con A4 `AVAILABLE` en el mapa. El registro del servidor no muestra la clave del QR, ningún QR, correos ni tokens.
 
 ### T4.2 Validación
 - **Qué**: `/sdd-validate`: el Revisor comprueba cada escenario de la spec contra los tests y el código, y cada par de transacciones que se pueden cruzar (pago, reserva, cancelación y limpieza).
