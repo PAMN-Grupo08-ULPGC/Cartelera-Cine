@@ -1,6 +1,6 @@
 # Spec 004: Pago de la reserva (backend)
 
-> **Estado**: Gate 1 aprobado (2026-12-04). Pendiente del plan (Gate 2).  
+> **Estado**: Gate 1 aprobado (2026-12-04). Plan aprobado en Gate 2; pendiente de las tareas (Gate 3).  
 > **Fecha**: 2026-12-04  
 > **Trazabilidad**: HU-07 · RF-08 · RNF-03 · RNF-05 · RNF-07 · CU-01 (pasos 6–7 y flujos 6a y 6b) (según `docs/memoria/memoria.tex`) · ADR-016, ADR-017, ADR-021 (`MEMORY.md`)  
 > **Capa**: backend · **Persona**: Joel Morera Apaza  
