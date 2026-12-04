@@ -1,6 +1,6 @@
 # Plan 005: Recuperación de contraseña (backend)
 
-> **Estado**: Borrador (Fase `/sdd-plan` — Pendiente de aprobación en Gate 2)  
+> **Estado**: Aprobado en Gate 2 (2026-12-04). Pendiente de las tareas (Gate 3).  
 > **Fecha**: 2026-12-04  
 > **Spec**: [`spec.md`](spec.md) (aprobada en Gate 1) · **Issue**: #51  
 > **Capa**: backend · **Persona**: Joel Morera Apaza  
