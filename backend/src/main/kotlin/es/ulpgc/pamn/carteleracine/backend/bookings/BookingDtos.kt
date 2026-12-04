@@ -16,7 +16,7 @@ data class CreateBookingRequest(val showtimeId: String, val seatIds: List<String
     override fun validate() = fieldRules {
         uuid("showtimeId", showtimeId)
         itemCount("seatIds", seatIds, 1, MAX_SEATS_PER_BOOKING)
-        noDuplicates("seatIds", seatIds)
+        noDuplicates("seatIds", seatIds.map { it.lowercase() })   // un UUID en mayúsculas es el mismo asiento
         seatIds.forEachIndexed { index, seatId -> uuid("seatIds[$index]", seatId) }
     }
 }

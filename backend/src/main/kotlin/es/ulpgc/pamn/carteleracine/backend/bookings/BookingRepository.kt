@@ -11,6 +11,7 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.lessEq
 import org.jetbrains.exposed.v1.core.or
+import org.jetbrains.exposed.v1.core.vendors.ForUpdateOption
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.insertIgnore
@@ -65,9 +66,14 @@ class BookingRepository {
             }
     }
 
-    /** Bloquea la fila del cliente hasta el final de la transacción: sus reservas simultáneas van en fila. */
+    /**
+     * Bloquea la fila del cliente hasta el final de la transacción: sus reservas simultáneas van en fila.
+     * FOR NO KEY UPDATE basta para eso y no frena lo que solo referencia al usuario (abrir una sesión).
+     */
     fun lockCustomer(customerId: UUID) {
-        UsersTable.select(UsersTable.id).where { UsersTable.id eq customerId }.forUpdate().single()
+        UsersTable.select(UsersTable.id).where { UsersTable.id eq customerId }
+            .forUpdate(ForUpdateOption.PostgreSQL.ForNoKeyUpdate)
+            .single()
     }
 
     fun countSeatsInHall(hallId: UUID, seatIds: List<UUID>): Int =
@@ -121,15 +127,18 @@ class BookingRepository {
         return id
     }
 
-    /** Paso 7: ON CONFLICT DO NOTHING; devuelve false si algún asiento ya era de otra reserva (RNF-03). */
+    /**
+     * Paso 7: ON CONFLICT DO NOTHING; devuelve false en cuanto un asiento ya es de otra reserva (RNF-03),
+     * sin intentar los siguientes: la transacción se va a deshacer igualmente.
+     */
     fun insertSeats(bookingId: UUID, showtimeId: UUID, sortedSeatIds: List<UUID>): Boolean =
-        sortedSeatIds.sumOf { seat ->
+        sortedSeatIds.all { seat ->
             BookingSeatsTable.insertIgnore {
                 it[BookingSeatsTable.showtimeId] = showtimeId
                 it[seatId] = seat
                 it[BookingSeatsTable.bookingId] = bookingId
-            }.insertedCount
-        } == sortedSeatIds.size
+            }.insertedCount == 1
+        }
 
     fun seatLabels(seatIds: List<UUID>): List<SeatLabel> =
         SeatsTable.select(SeatsTable.id, SeatsTable.rowLabel, SeatsTable.number)

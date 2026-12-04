@@ -18,6 +18,7 @@ import es.ulpgc.pamn.carteleracine.backend.errors.configureErrorHandling
 import es.ulpgc.pamn.carteleracine.backend.health.healthRoutes
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
+import io.ktor.server.application.ApplicationStopping
 import io.ktor.server.application.install
 import io.ktor.server.plugins.calllogging.CallLogging
 import io.ktor.server.plugins.calllogging.processingTimeMillis
@@ -26,6 +27,8 @@ import io.ktor.server.request.httpMethod
 import io.ktor.server.request.path
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.runBlocking
 import org.slf4j.LoggerFactory
 import org.slf4j.event.Level
 import java.time.Clock
@@ -49,7 +52,9 @@ fun Application.configureApplication(clock: Clock) {
     val users = UserRepository(database)
     val auth = AuthService(database, users, sessions)
     val bookings = BookingService(database, BookingRepository(), clock)
-    launchExpiredBookingsJob(RELEASE_INTERVAL) { bookings.releaseExpired() }   // se para con el servidor (RF-11)
+    val expiredBookingsJob = launchExpiredBookingsJob(RELEASE_INTERVAL) { bookings.releaseExpired() }   // RF-11
+    // Al parar, se espera a que acabe la pasada en curso antes de que se cierre el pool de conexiones
+    monitor.subscribe(ApplicationStopping) { runBlocking { expiredBookingsJob.cancelAndJoin() } }
     configureAuthentication(sessions)
     install(ContentNegotiation) {
         json(AppJson)                    // el mismo JSON estricto en toda la API

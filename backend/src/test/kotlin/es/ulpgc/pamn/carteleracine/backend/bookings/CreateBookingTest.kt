@@ -45,6 +45,13 @@ class CreateBookingTest {
             setBody("""{"showtimeId":"$showtime","seatIds":[${seats.joinToString { "\"$it\"" }}]}""")
         }
 
+    private suspend fun ApplicationTestBuilder.bookRaw(customer: Customer, body: String): HttpResponse =
+        client.post("/api/v1/bookings") {
+            bearerAuth(customer.token)
+            contentType(ContentType.Application.Json)
+            setBody(body)
+        }
+
     private suspend fun HttpResponse.json(): JsonObject = Json.parseToJsonElement(bodyAsText()).jsonObject
 
     private suspend fun ApplicationTestBuilder.statusOf(customer: Customer, showtime: UUID, seats: List<UUID>): List<String> {
@@ -110,12 +117,23 @@ class CreateBookingTest {
         val customer = registerCustomer(client)
         val otherHallSeat = seatId("A", 1, BookingFixtures.OTHER_HALL_ID)
 
-        listOf(listOf(seatId("A", 1), otherHallSeat), emptyList()).forEach { seats ->
-            val response = book(customer, showtime, seats)
-            assertEquals(HttpStatusCode.BadRequest, response.status)
+        val a1 = seatId("A", 1).toString()
+        val nineSeats = (1..MAX_SEATS_PER_BOOKING + 1).map { seatId("B", it).toString() }
+        val invalidSeatLists = mapOf(
+            listOf(a1, otherHallSeat.toString()) to "\"seatIds\"",
+            emptyList<String>() to "\"seatIds\"",
+            nineSeats to "\"seatIds\"",
+            listOf(a1, a1.uppercase()) to "\"seatIds\"",   // el mismo asiento, aunque cambien las mayúsculas
+            listOf("A7") to "\"seatIds[0]\"",
+        )
+        invalidSeatLists.forEach { (seats, field) ->
+            val response = bookRaw(customer, """{"showtimeId":"$showtime","seatIds":[${seats.joinToString { "\"$it\"" }}]}""")
+            assertEquals(HttpStatusCode.BadRequest, response.status, "asientos $seats")
             assertContains(response.bodyAsText(), ProblemTypes.VALIDATION_FAILED)
-            assertContains(response.bodyAsText(), "\"seatIds\"")
+            assertContains(response.bodyAsText(), field)
         }
+        val duplicated = bookRaw(customer, """{"showtimeId":"$showtime","seatIds":["$a1","${a1.uppercase()}"]}""")
+        assertContains(duplicated.bodyAsText(), "Must not contain duplicates")
         assertEquals(0, pendingBookingsOf(customer.id))
     }
 
@@ -127,10 +145,13 @@ class CreateBookingTest {
             val customer = registerCustomer(client)
             val seat = listOf(seatId("A", 1))
 
-            assertEquals(HttpStatusCode.NotFound, book(customer, UUID.randomUUID(), seat).status)
+            val unknown = book(customer, UUID.randomUUID(), seat)
+            assertEquals(HttpStatusCode.NotFound, unknown.status)
+            assertContains(unknown.bodyAsText(), ProblemTypes.NOT_FOUND)
             val startsNow = book(customer, createShowtime(clock.instant()), seat)
             assertEquals(HttpStatusCode.Conflict, startsNow.status)
             assertContains(startsNow.bodyAsText(), SHOWTIME_CLOSED)
+            assertEquals(0, pendingBookingsOf(customer.id))   // nada reservado
             assertEquals(HttpStatusCode.Created, book(customer, createShowtime(clock.instant().plusSeconds(1)), seat).status)
         }
     }
@@ -146,6 +167,20 @@ class CreateBookingTest {
         assertEquals(BookingStatus.CANCELLED, bookingStatus(first))
         assertEquals(listOf("AVAILABLE", "AVAILABLE", "HELD"), statusOf(customer, showtime, listOf(a1, a2, a3)))
         assertEquals(HttpStatusCode.Created, book(customer, showtime, listOf(a3)).status)   // su propio asiento: sin 409
+        assertEquals(1, pendingBookingsOf(customer.id))
+    }
+
+    @Test
+    fun `a booking in another showtime also cancels the previous one`() = withShowtime { clock, showtime ->
+        val customer = registerCustomer(client)
+        val a1 = seatId("A", 1)
+        val first = book(customer, showtime, listOf(a1)).json().getValue("id").jsonPrimitive.content
+        val laterShowtime = createShowtime(clock.instant().plus(Duration.ofHours(4)))
+
+        assertEquals(HttpStatusCode.Created, book(customer, laterShowtime, listOf(a1)).status)
+
+        assertEquals(BookingStatus.CANCELLED, bookingStatus(UUID.fromString(first)))
+        assertEquals(listOf("AVAILABLE"), statusOf(customer, showtime, listOf(a1)))
         assertEquals(1, pendingBookingsOf(customer.id))
     }
 
