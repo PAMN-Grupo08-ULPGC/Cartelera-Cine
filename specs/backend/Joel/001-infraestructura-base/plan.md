@@ -1,6 +1,6 @@
 # Plan 001: Infraestructura base del backend
 
-> **Estado**: Aprobado en Gate 2 (2026-12-01). Tareas aprobadas en Gate 3 (2026-12-01); en implementación.  
+> **Estado**: Aprobado en Gate 2 (2026-12-01). Tareas aprobadas en Gate 3 (2026-12-01); implementado y validado (2026-12-03).  
 > **Fecha**: 2026-12-01  
 > **Spec**: [`spec.md`](spec.md) (aprobada en Gate 1) · **Issue**: #58  
 > **Capa**: backend · **Persona**: Joel Morera Apaza  

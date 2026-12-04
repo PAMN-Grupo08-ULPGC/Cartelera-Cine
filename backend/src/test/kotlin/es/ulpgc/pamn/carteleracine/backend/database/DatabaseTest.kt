@@ -41,6 +41,8 @@ class DatabaseTest {
         val withSeed = TestDatabase.createEmptyDatabase("seed_on_${System.nanoTime()}")
         testApp(databaseUrl = withSeed, isSeedDataEnabled = true) { startApplication() }
         assertEquals(3, count(withSeed, "cinemas"))
+        assertEquals(6, count(withSeed, "halls"))
+        assertEquals(2, count(withSeed, "users"))      // cliente y trabajador de prueba (sin ADMIN: no hay variables)
         assertEquals(708, count(withSeed, "seats"))                   // 3 × (8×12 + 10×14)
         assertEquals(6, count(withSeed, "movies"))
         assertEquals("t", TestDatabase.queryOne(withSeed,
@@ -48,7 +50,7 @@ class DatabaseTest {
 
         val withoutSeed = TestDatabase.createEmptyDatabase("seed_off_${System.nanoTime()}")
         testApp(databaseUrl = withoutSeed, isSeedDataEnabled = false) { startApplication() }
-        for (table in listOf("cinemas", "halls", "seats", "movies", "showtimes")) {
+        for (table in listOf("cinemas", "halls", "seats", "movies", "showtimes", "users")) {
             assertEquals(0, count(withoutSeed, table), table)
         }
     }
