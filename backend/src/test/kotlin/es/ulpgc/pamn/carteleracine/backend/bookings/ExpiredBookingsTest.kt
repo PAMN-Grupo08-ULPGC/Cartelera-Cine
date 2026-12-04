@@ -7,9 +7,11 @@ import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.bookingStatus
 import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.bookingsHoldingSeat
 import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.createShowtime
 import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.insertBooking
+import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.quickCustomer
 import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.registerCustomer
 import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.seatId
 import es.ulpgc.pamn.carteleracine.backend.support.TestClock
+import es.ulpgc.pamn.carteleracine.backend.support.TestDatabase
 import es.ulpgc.pamn.carteleracine.backend.support.captureLogs
 import es.ulpgc.pamn.carteleracine.backend.support.failedTransactionAttempts
 import es.ulpgc.pamn.carteleracine.backend.support.testApp
@@ -34,6 +36,8 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import java.sql.Connection
+import java.sql.DriverManager
 import java.time.Duration
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
@@ -51,6 +55,13 @@ class ExpiredBookingsTest {
             bearerAuth(customer.token)
             contentType(ContentType.Application.Json)
             setBody("""{"showtimeId":"$showtime","seatIds":["$seat"]}""")
+        }
+
+    private suspend fun ApplicationTestBuilder.bookSeats(customer: Customer, showtime: UUID, seats: List<UUID>): HttpResponse =
+        client.post("/api/v1/bookings") {
+            bearerAuth(customer.token)
+            contentType(ContentType.Application.Json)
+            setBody("""{"showtimeId":"$showtime","seatIds":[${seats.joinToString { "\"$it\"" }}]}""")
         }
 
     private suspend fun HttpResponse.id(): UUID =
@@ -131,6 +142,54 @@ class ExpiredBookingsTest {
         assertEquals(emptyList(), failedAttempts)   // ni bloqueos mutuos ni reintentos de Exposed
     }
 
+    /** Transacción aparte que bloquea la reserva hasta que se confirma, para fijar quién espera a quién. */
+    private fun lockBooking(bookingId: UUID): Connection =
+        DriverManager.getConnection(TestDatabase.url, TestDatabase.user, TestDatabase.password).apply {
+            autoCommit = false
+            prepareStatement("SELECT id FROM bookings WHERE id = ? FOR UPDATE").use {
+                it.setObject(1, bookingId)
+                it.executeQuery().close()
+            }
+        }
+
+    /** Espera a que haya [count] transacciones esperando un bloqueo en PostgreSQL. */
+    private suspend fun waitForLockWaiters(count: Int) = withTimeout(10.seconds) {
+        while (TestDatabase.queryOne(TestDatabase.url, LOCK_WAITERS_SQL).toInt() < count) delay(10.milliseconds)
+    }
+
+    /**
+     * El cruce que señaló el Revisor, forzado paso a paso: una transacción auxiliar bloquea la reserva anterior del
+     * cliente; la reserva nueva se pone en cola por ella y después la limpieza, que ya tiene bloqueada la reserva
+     * caducada ajena. Al soltar la auxiliar, la reserva nueva necesita la ajena y la limpieza la anterior.
+     */
+    @Test
+    fun `a booking that closes several bookings never deadlocks with the cleanup`() {
+        val failedAttempts = failedTransactionAttempts {
+            withShowtime(poolSize = POOL_SIZE) { clock, showtime ->
+                val now = clock.instant()
+                val requested = seatId("E", 1)
+                // La ajena se crea antes: la limpieza la recorre (y bloquea) antes que la anterior del cliente
+                insertBooking(quickCustomer(clock).id, showtime, listOf(requested), BookingStatus.PENDING, now)
+                val customer = quickCustomer(clock)
+                val previous = insertBooking(customer.id, showtime, listOf(seatId("D", 1)), BookingStatus.PENDING, now)
+
+                val lockHolder = lockBooking(previous)
+                coroutineScope {
+                    val booking = async { bookSeats(customer, showtime, listOf(requested)).status }
+                    waitForLockWaiters(1)
+                    val cleanupPass = async { bookingService(clock).releaseExpired() }
+                    waitForLockWaiters(2)
+                    lockHolder.use { it.commit() }
+
+                    assertEquals(HttpStatusCode.Created, booking.await())
+                    cleanupPass.await()
+                }
+                assertEquals(1, bookingsHoldingSeat(showtime, requested).size)
+            }
+        }
+        assertEquals(emptyList(), failedAttempts)   // ni bloqueos mutuos ni reintentos de Exposed
+    }
+
     @Test
     fun `the periodic job keeps running after a failed pass`() {
         val passes = AtomicInteger()
@@ -150,5 +209,7 @@ class ExpiredBookingsTest {
     private companion object {
         const val POOL_SIZE = 10
         const val SIMULTANEOUS_SEATS = 10
+        const val LOCK_WAITERS_SQL =
+            "SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND datname = current_database()"
     }
 }

@@ -124,7 +124,12 @@ object BookingFixtures {
     }
 
     /** Token de una cuenta nueva con [role], con el mismo reloj que la app (el seed no tiene administrador). */
-    suspend fun sessionFor(role: Role, clock: Clock): String {
+    suspend fun sessionFor(role: Role, clock: Clock): String = accountWithSession(role, clock).token
+
+    /** Cliente con sesión sin pasar por el registro: sin calcular el hash, para crear muchos deprisa. */
+    suspend fun quickCustomer(clock: Clock): Customer = accountWithSession(Role.CUSTOMER, clock)
+
+    private suspend fun accountWithSession(role: Role, clock: Clock): Customer {
         val userId = UUID.randomUUID()
         transaction(database) {
             UsersTable.insert {
@@ -136,7 +141,7 @@ object BookingFixtures {
                 it[isActive] = true
             }
         }
-        return SessionRepository(database, clock).create(userId)
+        return Customer(userId, SessionRepository(database, clock).create(userId))
     }
 
     /** Para llamar a releaseExpired() directamente, sin esperar a la tarea periódica. */

@@ -4,18 +4,19 @@ import es.ulpgc.pamn.carteleracine.backend.auth.UsersTable
 import es.ulpgc.pamn.carteleracine.backend.catalog.HallsTable
 import es.ulpgc.pamn.carteleracine.backend.catalog.SeatsTable
 import es.ulpgc.pamn.carteleracine.backend.catalog.ShowtimesTable
+import org.jetbrains.exposed.v1.core.Op
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.lessEq
+import org.jetbrains.exposed.v1.core.or
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.insertIgnore
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.update
-import org.jetbrains.exposed.v1.jdbc.updateReturning
 import java.time.Instant
 import java.time.ZoneOffset.UTC
 import java.util.UUID
@@ -27,6 +28,8 @@ data class ShowtimeInfo(
 )
 
 data class BookingState(val status: BookingStatus, val expiresAt: Instant)
+
+private data class PendingBooking(val id: UUID, val expiresAt: Instant)
 
 /** Consultas de las reservas: se llaman dentro de la transacción que abre BookingService (ADR-016). */
 class BookingRepository {
@@ -72,12 +75,24 @@ class BookingRepository {
             .where { (SeatsTable.hallId eq hallId) and (SeatsTable.id inList seatIds) }
             .count().toInt()
 
-    /** Paso 4: la reserva sin pagar anterior del cliente, si la hay, se cierra y suelta sus asientos. */
-    fun releasePendingBookingOf(customerId: UUID, now: Instant) {
-        BookingsTable.select(BookingsTable.id, BookingsTable.expiresAt)
-            .where { (BookingsTable.customerId eq customerId) and (BookingsTable.status eq BookingStatus.PENDING) }
-            .singleOrNull()
-            ?.let { closePending(it[BookingsTable.id], it[BookingsTable.expiresAt].toInstant(), now) }
+    /**
+     * Pasos 4 y 5: cierra la reserva sin pagar anterior del cliente y las caducadas que tienen alguno de los
+     * asientos pedidos. Todas se bloquean juntas y por id, como en releaseExpired: sin bloqueos mutuos.
+     */
+    fun closeBlockingBookings(customerId: UUID, showtimeId: UUID, seatIds: List<UUID>, now: Instant) {
+        val expiredHoldingSeats = (BookingSeatsTable innerJoin BookingsTable).select(BookingsTable.id)
+            .where {
+                (BookingSeatsTable.showtimeId eq showtimeId) and (BookingSeatsTable.seatId inList seatIds) and
+                    (BookingsTable.status eq BookingStatus.PENDING) and
+                    (BookingsTable.expiresAt lessEq now.atOffset(UTC))
+            }
+            .map { it[BookingsTable.id] }
+        val blocking = if (expiredHoldingSeats.isEmpty()) {
+            BookingsTable.customerId eq customerId
+        } else {
+            (BookingsTable.customerId eq customerId) or (BookingsTable.id inList expiredHoldingSeats)
+        }
+        lockPendingInOrder(blocking).forEach { release(it.id, closedStatus(it.expiresAt, now)) }
     }
 
     /** La reserva del cliente, bloqueada hasta el final de la transacción; null si no existe o es de otro. */
@@ -91,19 +106,6 @@ class BookingRepository {
     /** Cierra una reserva sin pagar: CANCELLED, o EXPIRED si ya había caducado, y suelta sus asientos. */
     fun closePending(bookingId: UUID, expiresAt: Instant, now: Instant) =
         release(bookingId, closedStatus(expiresAt, now))
-
-    /** Paso 5: las reservas caducadas que tienen alguno de estos asientos se dan por caducadas ya. */
-    fun releaseExpiredSeats(showtimeId: UUID, seatIds: List<UUID>, now: Instant) {
-        (BookingSeatsTable innerJoin BookingsTable).select(BookingsTable.id)
-            .where {
-                (BookingSeatsTable.showtimeId eq showtimeId) and (BookingSeatsTable.seatId inList seatIds) and
-                    (BookingsTable.status eq BookingStatus.PENDING) and
-                    (BookingsTable.expiresAt lessEq now.atOffset(UTC))
-            }
-            .withDistinct()
-            .map { it[BookingsTable.id] }
-            .forEach { release(it, BookingStatus.EXPIRED) }
-    }
 
     fun insertBooking(customerId: UUID, showtime: ShowtimeInfo, seatCount: Int, now: Instant, expiresAt: Instant): UUID {
         val id = UUID.randomUUID()
@@ -135,21 +137,31 @@ class BookingRepository {
             .orderBy(SeatsTable.gridRow to SortOrder.ASC, SeatsTable.gridColumn to SortOrder.ASC)
             .map { SeatLabel(it[SeatsTable.id].toString(), it[SeatsTable.rowLabel], it[SeatsTable.number]) }
 
-    /** RF-11: caduca de una vez las reservas sin pagar vencidas y suelta sus asientos; devuelve cuántas. */
+    /** RF-11: caduca las reservas sin pagar vencidas y suelta sus asientos; devuelve cuántas. */
     fun releaseExpired(now: Instant): Int {
-        val expiredIds = BookingsTable.updateReturning(
-            returning = listOf(BookingsTable.id),
-            where = {
-                (BookingsTable.status eq BookingStatus.PENDING) and (BookingsTable.expiresAt lessEq now.atOffset(UTC))
-            },
-        ) { it[status] = BookingStatus.EXPIRED }.map { it[BookingsTable.id] }
-        if (expiredIds.isNotEmpty()) BookingSeatsTable.deleteWhere { BookingSeatsTable.bookingId inList expiredIds }
-        return expiredIds.size
+        val expired = lockPendingInOrder(BookingsTable.expiresAt lessEq now.atOffset(UTC))
+        if (expired.isEmpty()) return 0
+        val expiredIds = expired.map { it.id }
+        BookingsTable.update({ BookingsTable.id inList expiredIds }) { it[status] = BookingStatus.EXPIRED }
+        BookingSeatsTable.deleteWhere { BookingSeatsTable.bookingId inList expiredIds }
+        return expired.size
     }
 
     /**
+     * Bloquea las reservas sin pagar que cumplen [condition] en orden de id (ORDER BY id FOR UPDATE). Todas las
+     * transacciones que cierran reservas pasan por aquí, así nunca se esperan en círculo. Si otra ya cerró una
+     * mientras se esperaba, PostgreSQL vuelve a comprobar status = PENDING y la descarta.
+     */
+    private fun lockPendingInOrder(condition: Op<Boolean>): List<PendingBooking> =
+        BookingsTable.select(BookingsTable.id, BookingsTable.expiresAt)
+            .where { (BookingsTable.status eq BookingStatus.PENDING) and condition }
+            .orderBy(BookingsTable.id to SortOrder.ASC)
+            .forUpdate()
+            .map { PendingBooking(it[BookingsTable.id], it[BookingsTable.expiresAt].toInstant()) }
+
+    /**
      * Solo cierra reservas aún PENDING: si otra transacción ya la cerró, no cambia nada ni da error.
-     * Primero la reserva y después sus asientos, el mismo orden que releaseExpired: sin bloqueos mutuos.
+     * Primero la reserva y después sus asientos; quien llama ya tiene la reserva bloqueada.
      */
     private fun release(bookingId: UUID, newStatus: BookingStatus) {
         val updated = BookingsTable.update({

@@ -37,8 +37,7 @@ class BookingService(
             val showtime = bookings.findShowtime(showtimeId) ?: throw NotFoundException()
             if (!now.isBefore(showtime.startsAt)) throw ShowtimeClosedException()   // desde la hora de inicio, incluida
             if (bookings.countSeatsInHall(showtime.hallId, seatIds) != seatIds.size) throw SeatsNotInHallException()
-            bookings.releasePendingBookingOf(customerId, now)
-            bookings.releaseExpiredSeats(showtime.id, seatIds, now)
+            bookings.closeBlockingBookings(customerId, showtime.id, seatIds, now)
             val expiresAt = now.plus(BOOKING_HOLD)
             val bookingId = bookings.insertBooking(customerId, showtime, seatIds.size, now, expiresAt)
             // Cualquier excepción deshace la transacción entera, también los pasos 4 a 6: todo o nada
