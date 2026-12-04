@@ -83,6 +83,15 @@ class CreateBookingTest {
     }
 
     @Test
+    fun `expiresAt is rounded to milliseconds`() = withShowtime { clock, showtime ->
+        clock.advance(Duration.ofNanos(SUB_MILLISECOND_NANOS))   // el reloj real da más precisión que PostgreSQL
+
+        val booking = book(registerCustomer(client), showtime, listOf(seatId("A", 1))).json()
+
+        assertEquals(".123Z", booking.getValue("expiresAt").jsonPrimitive.content.takeLast(5))
+    }
+
+    @Test
     fun `a seat held by another customer rejects the whole booking`() = withShowtime { _, showtime ->
         val (a1, a2) = listOf(seatId("A", 1), seatId("A", 2))
         book(registerCustomer(client), showtime, listOf(a1))
@@ -172,5 +181,6 @@ class CreateBookingTest {
 
     private companion object {
         const val SIMULTANEOUS_ROUNDS = 5
+        const val SUB_MILLISECOND_NANOS = 123_456_789L
     }
 }

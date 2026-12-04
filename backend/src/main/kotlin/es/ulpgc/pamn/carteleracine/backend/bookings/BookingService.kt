@@ -5,6 +5,7 @@ import es.ulpgc.pamn.carteleracine.backend.errors.NotFoundException
 import es.ulpgc.pamn.carteleracine.backend.errors.parseUuid
 import org.jetbrains.exposed.v1.jdbc.Database
 import java.time.Clock
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 class BookingService(
@@ -29,7 +30,8 @@ class BookingService(
     suspend fun create(customerId: UUID, request: CreateBookingRequest): BookingResponse {
         val showtimeId = UUID.fromString(request.showtimeId)             // ya validado como UUID
         val seatIds = request.seatIds.map(UUID::fromString).sorted()     // mismo orden siempre: sin bloqueos mutuos
-        val now = clock.instant()
+        // PostgreSQL guarda microsegundos: en milisegundos, expiresAt de la respuesta coincide con lo guardado
+        val now = clock.instant().truncatedTo(ChronoUnit.MILLIS)
         return database.dbQuery {
             bookings.lockCustomer(customerId)
             val showtime = bookings.findShowtime(showtimeId) ?: throw NotFoundException()
