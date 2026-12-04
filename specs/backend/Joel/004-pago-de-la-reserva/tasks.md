@@ -13,7 +13,7 @@ Reglas para todas las tareas:
 - Para los tests con base de datos, Docker Desktop tiene que estar abierto.
 - Cada test usa `BookingFixtures`: su propio reloj, su propia sesión de cine y sus propios clientes. Las reservas se crean con `POST /bookings`.
 
-> **Progreso**: T2.1–T2.5 completadas (129 tests en verde). Siguiente: T3.1 (PR del contrato).
+> **Progreso**: T2.1–T3.1 completadas (129 tests en verde). Siguiente: T4.1 (recorrido de punta a punta y documentación).
 
 ---
 
@@ -69,6 +69,7 @@ Sin tareas: la V1 ya tiene `bookings.paid_at` y la tabla `tickets` con sus restr
 - **Qué**: añadir `'403': { $ref: '#/components/responses/Forbidden' }` a `POST /bookings/{bookingId}/payment` y subir la versión.
 - **Hecho**: el YAML se carga sin errores y el PR está abierto. Push y PR, con vuestro permiso.
 - **Commit**: `docs: añadir el 403 al pagar una reserva en el contrato`
+- **Resultado (2026-12-04)**: rama `docs/contrato-pago` y PR #69 a `develop`, pendiente de la revisión de Alejandro. El YAML se carga sin errores y la ruta del pago tiene `200`, `201`, `401`, `403`, `404` y `410`; el mock de Prism no se arrancó porque habría que descargarlo.
 
 ---
 
