@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Cartelera de Cine API
-  version: 1.1.0
+  version: 1.2.0
   description: |
     Contrato único entre la app Android, el panel de administración y el backend.
     Convenciones comunes a todos los endpoints:
@@ -258,6 +258,8 @@ paths:
         Todo o nada: si algún asiento no está libre no se reserva ninguno. Si dos
         clientes piden el mismo asiento a la vez, solo uno lo consigue. Cada
         cliente tiene como máximo una reserva sin pagar: crear otra cancela la anterior.
+        Responde `400` en `seatIds` si hay 0 o más de 8 asientos, alguno repetido
+        o alguno que no es de la sala de la sesión.
       requestBody:
         required: true
         content:
@@ -291,6 +293,7 @@ paths:
       responses:
         '204': { description: Reserva cancelada; los asientos vuelven a estar libres. }
         '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
           description: La reserva ya está pagada (`/problems/booking-already-paid`).
