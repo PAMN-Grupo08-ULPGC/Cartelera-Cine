@@ -3,6 +3,7 @@ package es.ulpgc.pamn.carteleracine.backend.support
 import es.ulpgc.pamn.carteleracine.backend.API_PREFIX
 import es.ulpgc.pamn.carteleracine.backend.config.AdminCredentials
 import es.ulpgc.pamn.carteleracine.backend.configureApplication
+import es.ulpgc.pamn.carteleracine.backend.email.EmailSender
 import io.ktor.server.config.MapApplicationConfig
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.route
@@ -24,6 +25,7 @@ fun testApp(
     databasePoolSize: Int = 2,   // la prueba de concurrencia usa más, para que haya transacciones a la vez
     isSeedDataEnabled: Boolean = true,
     initialAdmin: AdminCredentials? = null,   // ADMIN_EMAIL y ADMIN_PASSWORD; null = sin definir
+    emailSender: EmailSender = RecordingEmailSender(),   // nunca Gmail; el test pasa el suyo para leer los correos
     testRoutes: Route.() -> Unit = {},   // rutas que solo existen en los tests
     block: suspend ApplicationTestBuilder.() -> Unit,
 ) = testApplication {
@@ -41,7 +43,7 @@ fun testApp(
         }
     }
     application {
-        configureApplication(clock)
+        configureApplication(clock, emailSender)
         routing { route(API_PREFIX) { testRoutes() } }
     }
     block()
