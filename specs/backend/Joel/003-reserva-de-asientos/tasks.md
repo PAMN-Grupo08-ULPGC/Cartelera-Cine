@@ -100,4 +100,14 @@ Sin tareas: la V1 ya tiene `halls`, `seats`, `showtimes`, `bookings` y `booking_
 ### T4.2 Validación
 - **Qué**: `/sdd-validate`: el Revisor comprueba cada escenario de la spec contra los tests y el código.
 - **Hecho**: dictamen «Aprobado» y la spec marcada como validada.
+- **Primera validación (2026-12-04)**: RECHAZADO por un Revisor independiente, con 104 tests en verde y una sola observación bloqueante. Se corrigió todo (commits `51770e7` y `e6ebd05`):
+  1. **Bloqueante**: una reserva nueva podía cerrar varias reservas (la anterior del cliente y las caducadas de sus asientos) en un orden distinto al de la limpieza, y las dos podían esperarse en círculo. Ahora todas se bloquean juntas y por id (`ORDER BY id FOR UPDATE`). Un test fuerza el cruce con una transacción auxiliar: con el código anterior daba `deadlock detected` en todas las rondas.
+  2. El cliente se bloquea con `FOR NO KEY UPDATE`, que no frena abrir una sesión.
+  3. Los asientos repetidos se comparan sin distinguir mayúsculas.
+  4. La inserción de asientos para en el primer conflicto.
+  5. Más tests por HTTP: 9 asientos, repetidos, id no UUID, `404` con su `type`, nada reservado tras `showtime-closed` y reserva anterior en otra sesión.
+  6. Al parar el servidor, se espera a la pasada de limpieza en curso antes de cerrar el pool.
+
+  No se cambió: las claves foráneas compuestas entre `booking_seats` y `bookings` (lo garantiza el código; sería una V2) ni un test de que `configureApplication` arranca la tarea (es una línea y probarla exigiría esperar un minuto o configurar el intervalo).
+- **Avisos para la spec 004 (pago)**: bloquear la reserva con `FOR UPDATE` y comprobar `PENDING` y `expiresAt` con el `Clock`; no bloquear `users` después de `bookings` (la reserva bloquea `users` → `bookings`); crear las entradas en la misma transacción que marca la reserva como `PAID`.
 - **Commit**: `docs: marcar la spec 003 como validada`
