@@ -6,8 +6,10 @@ import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.neq
 import org.jetbrains.exposed.v1.jdbc.insertIgnore
 import org.jetbrains.exposed.v1.jdbc.select
+import org.jetbrains.exposed.v1.jdbc.update
 import java.time.Instant
 import java.time.ZoneOffset
 import java.util.UUID
@@ -54,6 +56,26 @@ class WorkerRepository {
     fun findById(id: UUID): Worker? =
         UsersTable.select(columns).where { (UsersTable.id eq id) and (UsersTable.role eq Role.WORKER) }
             .singleOrNull()?.toWorker()
+
+    /** Cualquier otra cuenta, sea del rol que sea: el correo es único en toda la tabla. */
+    fun isEmailTakenByOther(email: String, id: UUID): Boolean =
+        UsersTable.select(UsersTable.id).where { (UsersTable.email eq email) and (UsersTable.id neq id) }.any()
+
+    /** Solo los campos enviados; [reactivate] pone is_active = true. false si no es un trabajador. */
+    fun update(id: UUID, name: String?, email: String?, reactivate: Boolean, now: Instant): Boolean =
+        UsersTable.update({ (UsersTable.id eq id) and (UsersTable.role eq Role.WORKER) }) {
+            name?.let { newName -> it[UsersTable.name] = newName }
+            email?.let { newEmail -> it[UsersTable.email] = newEmail }
+            if (reactivate) it[isActive] = true
+            it[updatedAt] = now.atOffset(ZoneOffset.UTC)
+        } == 1
+
+    /** false si no es un trabajador. Si ya estaba de baja, la deja igual y devuelve true (DELETE idempotente). */
+    fun deactivate(id: UUID, now: Instant): Boolean =
+        UsersTable.update({ (UsersTable.id eq id) and (UsersTable.role eq Role.WORKER) }) {
+            it[isActive] = false
+            it[updatedAt] = now.atOffset(ZoneOffset.UTC)
+        } == 1
 
     private fun ResultRow.toWorker() = Worker(
         this[UsersTable.id], this[UsersTable.name], this[UsersTable.email], this[UsersTable.isActive],

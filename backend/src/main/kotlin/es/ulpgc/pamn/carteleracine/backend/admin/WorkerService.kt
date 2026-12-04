@@ -25,7 +25,7 @@ class WorkerService(
     suspend fun list(): List<WorkerResponse> = database.dbQuery { workers.findAll() }.map(Worker::toResponse)
 
     suspend fun get(workerId: String): WorkerResponse {
-        val id = parseUuid(workerId) ?: throw NotFoundException()
+        val id = idOf(workerId)
         return (database.dbQuery { workers.findById(id) } ?: throw NotFoundException()).toResponse()
     }
 
@@ -43,8 +43,52 @@ class WorkerService(
         return worker.toResponse()
     }
 
+    /**
+     * Orden de bloqueo: códigos → users (plan, sección 3). Si cambia el correo, los códigos sin usar se borran: el
+     * enlace iba a la dirección equivocada (decisión 3). Si además aún no tiene contraseña y queda activo, recibe un
+     * correo de bienvenida nuevo en la dirección corregida.
+     */
+    suspend fun update(workerId: String, request: UpdateWorkerRequest): WorkerResponse {
+        val id = idOf(workerId)
+        val code = SessionTokens.generate()
+        val (worker, isWelcomeNeeded) = database.dbQuery {
+            val current = workers.findById(id) ?: throw NotFoundException()
+            val now = clock.instant().truncatedTo(ChronoUnit.MILLIS)
+            val newEmail = request.normalizedEmail?.takeIf { it != current.email }   // el mismo correo no cuenta
+            if (newEmail != null) {
+                if (workers.isEmailTakenByOther(newEmail, id)) throw EmailAlreadyRegisteredException()
+                resets.deleteUnusedCodes(id)
+            }
+            val reactivate = request.isActive == true
+            if (!workers.update(id, request.trimmedName, newEmail, reactivate, now)) throw NotFoundException()
+            val updated = current.copy(
+                name = request.trimmedName ?: current.name, email = newEmail ?: current.email,
+                isActive = current.isActive || reactivate,
+            )
+            val isWelcomeNeeded = newEmail != null && !updated.hasPassword && updated.isActive
+            if (isWelcomeNeeded) resets.insertCode(id, SessionTokens.fingerprintOf(code), now)
+            updated to isWelcomeNeeded
+        }
+        if (isWelcomeNeeded) sendWelcome(worker, code)
+        return worker.toResponse()
+    }
+
+    /**
+     * Baja (RF-16): una transacción con el orden códigos → users → sessions, el mismo que el cambio de contraseña,
+     * para que las dos no se bloqueen en ciclo (escenario 11). Sus enlaces pendientes dejan de servir (decisión 4).
+     */
+    suspend fun deactivate(workerId: String) {
+        val id = idOf(workerId)
+        database.dbQuery {
+            resets.deleteUnusedCodes(id)   // si el id no es de un trabajador, la excepción lo deshace
+            if (!workers.deactivate(id, clock.instant().truncatedTo(ChronoUnit.MILLIS))) throw NotFoundException()
+            resets.closeAllSessions(id)
+        }
+    }
+
     private fun sendWelcome(worker: Worker, code: String) =
         outgoingEmails.offer(WorkerWelcomeEmail.compose(worker.email, worker.name, passwordResetUrl, code))
 
+    /** Un id que no es UUID es como uno que no existe: 404. */
     private fun idOf(workerId: String): UUID = parseUuid(workerId) ?: throw NotFoundException()
 }
