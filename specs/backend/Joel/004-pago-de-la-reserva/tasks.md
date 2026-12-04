@@ -1,6 +1,6 @@
 # Tareas 004: Pago de la reserva (backend)
 
-> **Estado**: Aprobado en Gate 3 (2026-12-04). En implementación.  
+> **Estado**: Aprobado en Gate 3 (2026-12-04). Implementada y validada (T2.1–T4.2, 2026-12-04).  
 > **Fecha**: 2026-12-04  
 > **Spec**: [`spec.md`](spec.md) (Gate 1) · **Plan**: [`plan.md`](plan.md) (Gate 2) · **Issue**: #18  
 > **Capa**: backend · **Persona**: Joel Morera Apaza  
@@ -13,7 +13,7 @@ Reglas para todas las tareas:
 - Para los tests con base de datos, Docker Desktop tiene que estar abierto.
 - Cada test usa `BookingFixtures`: su propio reloj, su propia sesión de cine y sus propios clientes. Las reservas se crean con `POST /bookings`.
 
-> **Progreso**: T2.1–T4.1 completadas (129 tests en verde). Siguiente: T4.2 (validación).
+> **Progreso**: T2.1–T4.2 completadas (133 tests en verde). Pendiente: el PR a `develop`, cuando las specs 002 y 003 estén fusionadas (PR #67 y #68), y el del contrato (PR #69).
 
 ---
 
@@ -85,4 +85,12 @@ Sin tareas: la V1 ya tiene `bookings.paid_at` y la tabla `tickets` con sus restr
 ### T4.2 Validación
 - **Qué**: `/sdd-validate`: el Revisor comprueba cada escenario de la spec contra los tests y el código, y cada par de transacciones que se pueden cruzar (pago, reserva, cancelación y limpieza).
 - **Hecho**: el Revisor aprueba la spec, o se corrigen sus observaciones y se vuelve a validar.
+- **Resultado (2026-12-04)**: APROBADO por un Revisor independiente a la primera, con 129 tests en verde y sin observaciones bloqueantes. Recorrió con el orden real de sus sentencias el pago contra otro pago, la cancelación, la limpieza y una reserva nueva del mismo cliente o de otro sobre los asientos caducados, y lo confirmó con dos tests exploratorios de 20 rondas: sin bloqueos mutuos, ventas dobles, entradas duplicadas ni reintentos. Sus observaciones no bloqueantes:
+  1. El test del pago correcto no comprobaba la película, el cartel y la hora de la compra y de las entradas: ahora sí.
+  2. El test de acceso pagaba un id aleatorio: un test nuevo usa una reserva real y comprueba que sigue `PENDING` y sin entradas.
+  3. Faltaban como regresión el pago a la vez que una reserva nueva del mismo cliente y que la de otro cliente sobre los mismos asientos (con un reloj ya en `expiresAt`): añadidos a `ConcurrentPaymentTest`.
+  4. El aislamiento READ COMMITTED, del que depende que el segundo pago vea la reserva ya pagada, no está fijado en la configuración: queda para una spec de infraestructura, como en la spec 003.
+  5. Que la clave no aparece en el registro solo se probaba de forma indirecta: un test captura todo el registro durante un pago y comprueba que no están la clave, los QR ni el token.
+
+  Con los tests nuevos (commit `test: completar los tests de la validación de la spec 004`), 133 tests en verde. CP-06 queda cubierto en el servidor (escenario 3 y recorrido de la T4.1); en la memoria sigue «Pendiente» hasta ejecutarlo desde la app.
 - **Commit**: `docs: marcar la spec 004 como validada`
