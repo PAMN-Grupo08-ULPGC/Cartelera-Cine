@@ -1,9 +1,12 @@
 package es.ulpgc.pamn.carteleracine.backend.auth
 
 import es.ulpgc.pamn.carteleracine.backend.errors.ProblemTypes
+import es.ulpgc.pamn.carteleracine.backend.support.PasswordResetFixtures.NEW_PASSWORD
 import es.ulpgc.pamn.carteleracine.backend.support.PasswordResetFixtures.createAccount
 import es.ulpgc.pamn.carteleracine.backend.support.PasswordResetFixtures.deactivate
+import es.ulpgc.pamn.carteleracine.backend.support.PasswordResetFixtures.login
 import es.ulpgc.pamn.carteleracine.backend.support.PasswordResetFixtures.requestReset
+import es.ulpgc.pamn.carteleracine.backend.support.PasswordResetFixtures.resetPassword
 import es.ulpgc.pamn.carteleracine.backend.support.RecordingEmailSender
 import es.ulpgc.pamn.carteleracine.backend.support.TEST_PASSWORD_RESET_URL
 import es.ulpgc.pamn.carteleracine.backend.support.TestClock
@@ -90,7 +93,7 @@ class PasswordResetRequestTest {
     }
 
     @Test
-    fun `a worker without a password yet receives the email`() = testApp(emailSender = emails) {
+    fun `a worker without a password yet receives the email and sets the first one`() = testApp(emailSender = emails) {
         startApplication()   // crea las tablas antes de insertar cuentas directamente
         val worker = createAccount(Role.WORKER, password = null, name = "Luis")
 
@@ -99,5 +102,7 @@ class PasswordResetRequestTest {
         val message = emails.next()
         assertEquals(worker, message.to)
         assertContains(message.body, "Hola, Luis:")
+        assertEquals(HttpStatusCode.NoContent, resetPassword(message.resetCode(), NEW_PASSWORD).status)
+        assertEquals(HttpStatusCode.OK, login(worker, NEW_PASSWORD).status)
     }
 }
