@@ -8,6 +8,7 @@ object HallsTable : Table("halls") {
     private const val NAME_MAX_LENGTH = 50
 
     val id = javaUUID("id")
+    val cinemaId = javaUUID("cinema_id").references(CinemasTable.id)
     val name = varchar("name", NAME_MAX_LENGTH)
     val gridRows = integer("grid_rows")         // filas de la cuadrícula, contando pasillos
     val gridColumns = integer("grid_columns")
