@@ -29,9 +29,22 @@ class PasswordResetRepository {
 
     /** Solo sirve el último correo (decisión 2): borra los códigos sin usar de la cuenta y guarda la huella del nuevo. */
     fun replaceUnusedCodes(userId: UUID, codeFingerprint: String, now: Instant) {
+        deleteUnusedCodes(userId)
+        insertCode(userId, codeFingerprint, now)
+    }
+
+    /**
+     * Los enlaces pendientes de la cuenta dejan de valer. Va antes de tocar su fila de users: el orden de bloqueo es
+     * códigos → users → sesiones, el mismo que el cambio de contraseña (spec 006, plan sección 3).
+     */
+    fun deleteUnusedCodes(userId: UUID) {
         PasswordResetTokensTable.deleteWhere {
             (PasswordResetTokensTable.userId eq userId) and PasswordResetTokensTable.usedAt.isNull()
         }
+    }
+
+    /** Un código nuevo de 30 minutos; solo se guarda su huella. */
+    fun insertCode(userId: UUID, codeFingerprint: String, now: Instant) {
         PasswordResetTokensTable.insert {
             it[tokenHash] = codeFingerprint
             it[PasswordResetTokensTable.userId] = userId
