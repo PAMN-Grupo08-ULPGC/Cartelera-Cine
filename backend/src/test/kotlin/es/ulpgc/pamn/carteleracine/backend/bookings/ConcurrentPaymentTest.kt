@@ -15,9 +15,12 @@ import es.ulpgc.pamn.carteleracine.backend.support.testApp
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.delete
 import io.ktor.client.request.post
+import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -138,6 +141,92 @@ class ConcurrentPaymentTest {
                             assertTrue(pending.seatsAreFree())
                         }
                         else -> error("estado inesperado: pago $payStatus")
+                    }
+                }
+            }
+        }
+        assertEquals(emptyList(), failedAttempts)
+    }
+
+    /** Mientras paga la reserva X, el mismo cliente reserva otro asiento: la reserva nueva cancela X si gana. */
+    @Test
+    fun `paying and a new booking of the same customer at once leave a coherent booking`() {
+        val clock = BookingFixtures.newClock()
+        val failedAttempts = failedTransactionAttempts {
+            testApp(clock, databasePoolSize = POOL_SIZE) {
+                startApplication()
+                repeat(ROUNDS * 2) { round ->
+                    val pending = pendingBooking(clock, round)
+                    val (customer, booking) = pending
+                    val otherSeat = seatId("B", 1)
+
+                    val (payStatus, newBookingStatus) = coroutineScope {
+                        val payment = async { pay(customer, booking).status }
+                        val newBooking = async {
+                            client.post("/api/v1/bookings") {
+                                bearerAuth(customer.token)
+                                contentType(ContentType.Application.Json)
+                                setBody("""{"showtimeId":"${pending.showtime}","seatIds":["$otherSeat"]}""")
+                            }.status
+                        }
+                        payment.await() to newBooking.await()
+                    }
+
+                    assertEquals(HttpStatusCode.Created, newBookingStatus)
+                    when (bookingStatus(booking)) {
+                        BookingStatus.PAID -> {
+                            assertEquals(HttpStatusCode.Created, payStatus)
+                            assertEquals(2, ticketsOf(booking))
+                        }
+                        BookingStatus.CANCELLED -> {
+                            assertEquals(HttpStatusCode.Gone, payStatus)
+                            assertEquals(0, ticketsOf(booking))
+                            assertTrue(pending.seatsAreFree())
+                        }
+                        else -> error("estado inesperado: pago $payStatus")
+                    }
+                }
+            }
+        }
+        assertEquals(emptyList(), failedAttempts)
+    }
+
+    /**
+     * Otro cliente reserva los mismos asientos con un reloj ya en expiresAt, como si llegara un instante después de
+     * que el dueño pulse «Pagar»: o el pago gana y el otro no consigue los asientos, o X caduca y el pago da 410.
+     */
+    @Test
+    fun `paying and another customer booking the same seats at once never sell a seat twice`() {
+        val clock = BookingFixtures.newClock()
+        val laterBookings = BookingFixtures.bookingService(TestClock(clock.instant().plus(BOOKING_HOLD)))
+        val failedAttempts = failedTransactionAttempts {
+            testApp(clock, databasePoolSize = POOL_SIZE) {
+                startApplication()
+                repeat(ROUNDS * 2) { round ->
+                    val pending = pendingBooking(clock, round)
+                    val (customer, booking) = pending
+                    val other = quickCustomer(clock)
+                    val request = CreateBookingRequest(pending.showtime.toString(), pending.seats.map { it.toString() })
+
+                    val (payStatus, otherBooking) = coroutineScope {
+                        val payment = async { pay(customer, booking).status }
+                        val newBooking = async { runCatching { laterBookings.create(other.id, request) } }
+                        payment.await() to newBooking.await()
+                    }
+
+                    when (bookingStatus(booking)) {
+                        BookingStatus.PAID -> {
+                            assertEquals(HttpStatusCode.Created, payStatus)
+                            assertTrue(otherBooking.exceptionOrNull() is SeatsUnavailableException, "$otherBooking")
+                            assertEquals(2, ticketsOf(booking))
+                        }
+                        BookingStatus.EXPIRED -> {
+                            assertEquals(HttpStatusCode.Gone, payStatus)
+                            assertEquals(0, ticketsOf(booking))
+                            val winner = UUID.fromString(otherBooking.getOrThrow().id)
+                            assertTrue(pending.seats.all { bookingsHoldingSeat(pending.showtime, it) == listOf(winner) })
+                        }
+                        else -> error("estado inesperado: pago $payStatus, otro cliente $otherBooking")
                     }
                 }
             }

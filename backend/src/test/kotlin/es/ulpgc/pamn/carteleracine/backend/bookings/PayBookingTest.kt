@@ -3,6 +3,8 @@ package es.ulpgc.pamn.carteleracine.backend.bookings
 import es.ulpgc.pamn.carteleracine.backend.errors.ProblemTypes
 import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures
 import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.Customer
+import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.MOVIE_POSTER_URL
+import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.MOVIE_TITLE
 import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.bookingStatus
 import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.createShowtime
 import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.markTicketUsed
@@ -11,6 +13,7 @@ import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.seatId
 import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.ticketsOf
 import es.ulpgc.pamn.carteleracine.backend.support.TEST_QR_SECRET
 import es.ulpgc.pamn.carteleracine.backend.support.TestClock
+import es.ulpgc.pamn.carteleracine.backend.support.captureLogs
 import es.ulpgc.pamn.carteleracine.backend.support.testApp
 import es.ulpgc.pamn.carteleracine.backend.tickets.QrCodeSigner
 import io.ktor.client.request.bearerAuth
@@ -29,6 +32,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.slf4j.Logger
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
@@ -36,6 +40,7 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /** Escenarios 1 a 5 de la spec 004 y sus casos límite; la concurrencia está en ConcurrentPaymentTest. */
 class PayBookingTest {
@@ -95,11 +100,18 @@ class PayBookingTest {
         assertEquals(clock.instant(), Instant.parse(purchase.text("purchasedAt")))
         assertEquals("1500", purchase.text("totalCents"))
         assertEquals("OCINE Premium 7 Palmas", purchase.text("cinemaName"))
+        val startsAt = clock.instant().plus(Duration.ofHours(2)).toString()   // la hora con la que withShowtime crea la sesión
+        assertEquals(MOVIE_TITLE, purchase.text("movieTitle"))
+        assertEquals(startsAt, purchase.text("startsAt"))
         val tickets = purchase.getValue("tickets").jsonArray.map { it.jsonObject }
         assertEquals(listOf("A1", "A2"), tickets.map { it.getValue("seat").jsonObject.let { s -> s.text("row") + s.text("number") } })
         tickets.forEach { ticket ->
             assertEquals("VALID", ticket.text("status"))
             assertEquals("Sala 1", ticket.text("hallName"))
+            assertEquals(MOVIE_TITLE, ticket.text("movieTitle"))
+            assertEquals(MOVIE_POSTER_URL, ticket.text("posterUrl"))
+            assertEquals("OCINE Premium 7 Palmas", ticket.text("cinemaName"))
+            assertEquals(startsAt, ticket.text("startsAt"))
             assertFalse("usedAt" in ticket)
             assertEquals(UUID.fromString(ticket.text("id")), qrCodes.verify(ticket.text("qrCode")))
         }
@@ -193,5 +205,26 @@ class PayBookingTest {
 
         assertEquals(HttpStatusCode.OK, again.status)
         assertEquals(first, again.bodyAsText())
+    }
+
+    /** Escenario 8 y RNF-05: ni la clave, ni los QR, ni el token aparecen en el registro durante un pago. */
+    @Test
+    fun `paying writes neither the QR key, nor the QR codes, nor the token to the log`() {
+        lateinit var customer: Customer
+        lateinit var qrCodesInResponse: List<String>
+        val logs = captureLogs(Logger.ROOT_LOGGER_NAME) {
+            withShowtime { _, showtime ->
+                customer = registerCustomer(client)
+                val booking = book(customer, showtime, listOf(seatId("A", 1), seatId("A", 2)))
+                val purchase = pay(customer, booking).json()
+                pay(customer, booking)
+                qrCodesInResponse = purchase.getValue("tickets").jsonArray.map { it.jsonObject.text("qrCode") }
+            }
+        }.flatMap { listOfNotNull(it.formattedMessage, it.throwableProxy?.message) }
+
+        assertTrue(logs.isNotEmpty(), "el registro de peticiones tiene que haber escrito algo")
+        for (secret in listOf(TEST_QR_SECRET, customer.token) + qrCodesInResponse) {
+            assertTrue(logs.none { secret in it }, "aparece en el registro: $secret")
+        }
     }
 }

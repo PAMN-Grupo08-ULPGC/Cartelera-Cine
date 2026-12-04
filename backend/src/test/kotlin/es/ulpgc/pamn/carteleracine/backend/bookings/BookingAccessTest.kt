@@ -3,9 +3,13 @@ package es.ulpgc.pamn.carteleracine.backend.bookings
 import es.ulpgc.pamn.carteleracine.backend.auth.Role
 import es.ulpgc.pamn.carteleracine.backend.errors.ProblemTypes
 import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures
+import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.bookingStatus
 import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.createShowtime
+import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.insertBooking
+import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.quickCustomer
 import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.seatId
 import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.sessionFor
+import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.ticketsOf
 import es.ulpgc.pamn.carteleracine.backend.support.testApp
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.delete
@@ -24,7 +28,7 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
-/** Escenario 12: solo los clientes usan el mapa, la reserva y la cancelación. */
+/** Escenario 12 de la spec 003 y 9 de la 004: solo los clientes usan el mapa, la reserva, la cancelación y el pago. */
 class BookingAccessTest {
 
     @Test
@@ -58,6 +62,30 @@ class BookingAccessTest {
                     assertContains(response.bodyAsText(), outcome.second)
                 }
             }
+        }
+    }
+
+    @Test
+    fun `a real booking stays unpaid when guests or other roles try to pay it`() {
+        val clock = BookingFixtures.newClock()
+        testApp(clock) {
+            startApplication()
+            val showtime = createShowtime(clock.instant().plus(Duration.ofHours(2)))
+            val owner = quickCustomer(clock)
+            val booking = insertBooking(owner.id, showtime, listOf(seatId("A", 1)), BookingStatus.PENDING, clock.instant().plus(BOOKING_HOLD))
+            val attempts = listOf(
+                null to HttpStatusCode.Unauthorized,
+                sessionFor(Role.WORKER, clock) to HttpStatusCode.Forbidden,
+                sessionFor(Role.ADMIN, clock) to HttpStatusCode.Forbidden,
+            )
+
+            attempts.forEach { (token, expected) ->
+                val response = client.post("/api/v1/bookings/$booking/payment") { token?.let { bearerAuth(it) } }
+                assertEquals(expected, response.status)
+            }
+
+            assertEquals(BookingStatus.PENDING, bookingStatus(booking))
+            assertEquals(0, ticketsOf(booking))
         }
     }
 }
