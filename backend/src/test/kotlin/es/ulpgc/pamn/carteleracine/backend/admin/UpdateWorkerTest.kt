@@ -7,10 +7,13 @@ import es.ulpgc.pamn.carteleracine.backend.support.PasswordResetFixtures.PASSWOR
 import es.ulpgc.pamn.carteleracine.backend.support.PasswordResetFixtures.createAccount
 import es.ulpgc.pamn.carteleracine.backend.support.PasswordResetFixtures.deactivate
 import es.ulpgc.pamn.carteleracine.backend.support.PasswordResetFixtures.login
+import es.ulpgc.pamn.carteleracine.backend.support.PasswordResetFixtures.resetCodeFor
 import es.ulpgc.pamn.carteleracine.backend.support.PasswordResetFixtures.resetPassword
 import es.ulpgc.pamn.carteleracine.backend.support.RecordingEmailSender
 import es.ulpgc.pamn.carteleracine.backend.support.TestClock
+import es.ulpgc.pamn.carteleracine.backend.support.TestDatabase
 import es.ulpgc.pamn.carteleracine.backend.support.WorkerFixtures.createWorker
+import es.ulpgc.pamn.carteleracine.backend.support.WorkerFixtures.deleteWorker
 import es.ulpgc.pamn.carteleracine.backend.support.WorkerFixtures.getWorker
 import es.ulpgc.pamn.carteleracine.backend.support.WorkerFixtures.idOfAccount
 import es.ulpgc.pamn.carteleracine.backend.support.WorkerFixtures.json
@@ -60,6 +63,49 @@ class UpdateWorkerTest {
         }
     }
 
+    /** Decisión 3: con contraseña sigue entrando con ella; los enlaces pendientes iban a la dirección anterior. */
+    @Test
+    fun `changing the email of a worker with a password sends nothing and voids pending links`() {
+        val clock = TestClock()
+        testApp(clock, emailSender = emails) {
+            startApplication()
+            val admin = sessionFor(Role.ADMIN, clock)
+            val email = createAccount(Role.WORKER)
+            val id = idOfAccount(email)
+            val pendingCode = resetCodeFor(email, emails)
+            val newEmail = uniqueEmail()
+
+            val response = updateWorker(admin, id, """{"email":"$newEmail"}""")
+
+            assertEquals(HttpStatusCode.OK, response.status)
+            assertEquals("true", response.json().text("hasPassword"))
+            assertEquals("0", unusedCodesOf(id))
+            assertEquals(HttpStatusCode.Gone, resetPassword(pendingCode).status)
+            assertEquals(HttpStatusCode.OK, login(newEmail, PASSWORD).status)
+            assertTrue(emails.isEmpty)
+        }
+    }
+
+    /** Decisión 7: un código para una cuenta de baja serviría si se reactiva antes de 30 minutos. */
+    @Test
+    fun `changing the email of a deactivated worker without password sends no welcome`() {
+        val clock = TestClock()
+        testApp(clock, emailSender = emails) {
+            startApplication()
+            val admin = sessionFor(Role.ADMIN, clock)
+            val id = createWorker(admin, "Luis", uniqueEmail()).json().text("id")
+            emails.next()
+            deleteWorker(admin, id)
+
+            val response = updateWorker(admin, id, """{"email":"${uniqueEmail()}"}""")
+
+            assertEquals(HttpStatusCode.OK, response.status)
+            assertEquals("false", response.json().text("isActive"))
+            assertEquals("0", unusedCodesOf(id))
+            assertTrue(emails.isEmpty)
+        }
+    }
+
     @Test
     fun `changing the email to one already used is a conflict and changes nothing`() {
         val clock = TestClock()
@@ -101,6 +147,9 @@ class UpdateWorkerTest {
             assertEquals(HttpStatusCode.NoContent, resetPassword(code).status)
         }
     }
+
+    private fun unusedCodesOf(id: String) = TestDatabase.queryOne(TestDatabase.url,
+        "SELECT count(*) FROM password_reset_tokens WHERE user_id = '$id' AND used_at IS NULL")
 
     @Test
     fun `a deactivated worker is reactivated and can log in again`() {

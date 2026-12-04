@@ -13,6 +13,7 @@ import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.util.UUID
@@ -46,6 +47,9 @@ object WorkerFixtures {
         client.delete("$WORKERS/$id") { bearerAuth(token) }
 
     suspend fun HttpResponse.json(): JsonObject = Json.parseToJsonElement(bodyAsText()).jsonObject
+
+    suspend fun HttpResponse.jsonList(): List<JsonObject> =
+        Json.parseToJsonElement(bodyAsText()).jsonArray.map { it.jsonObject }
 
     fun JsonObject.text(key: String): String = getValue(key).jsonPrimitive.content
 

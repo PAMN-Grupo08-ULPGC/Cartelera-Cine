@@ -15,16 +15,13 @@ import es.ulpgc.pamn.carteleracine.backend.support.WorkerFixtures.deleteWorker
 import es.ulpgc.pamn.carteleracine.backend.support.WorkerFixtures.getWorker
 import es.ulpgc.pamn.carteleracine.backend.support.WorkerFixtures.idOfAccount
 import es.ulpgc.pamn.carteleracine.backend.support.WorkerFixtures.json
+import es.ulpgc.pamn.carteleracine.backend.support.WorkerFixtures.jsonList
 import es.ulpgc.pamn.carteleracine.backend.support.WorkerFixtures.listWorkers
 import es.ulpgc.pamn.carteleracine.backend.support.WorkerFixtures.text
 import es.ulpgc.pamn.carteleracine.backend.support.testApp
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.get
-import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -55,8 +52,7 @@ class DeactivateWorkerTest {
             assertEquals("0", TestDatabase.queryOne(TestDatabase.url,
                 "SELECT count(*) FROM password_reset_tokens WHERE user_id = '$id' AND used_at IS NULL"))
             assertEquals(HttpStatusCode.Gone, resetPassword(pendingCode).status)
-            val listed = Json.parseToJsonElement(listWorkers(admin).bodyAsText()).jsonArray
-                .map { it.jsonObject }.single { it.text("id") == id }
+            val listed = listWorkers(admin).jsonList().single { it.text("id") == id }
             assertEquals("false", listed.text("isActive"))
             assertEquals("false", getWorker(admin, id).json().text("isActive"))
         }

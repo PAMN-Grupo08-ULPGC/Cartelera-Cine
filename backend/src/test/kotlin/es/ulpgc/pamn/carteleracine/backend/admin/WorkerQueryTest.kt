@@ -9,16 +9,13 @@ import es.ulpgc.pamn.carteleracine.backend.support.TestDatabase
 import es.ulpgc.pamn.carteleracine.backend.support.WorkerFixtures.getWorker
 import es.ulpgc.pamn.carteleracine.backend.support.WorkerFixtures.idOfAccount
 import es.ulpgc.pamn.carteleracine.backend.support.WorkerFixtures.json
+import es.ulpgc.pamn.carteleracine.backend.support.WorkerFixtures.jsonList
 import es.ulpgc.pamn.carteleracine.backend.support.WorkerFixtures.listWorkers
 import es.ulpgc.pamn.carteleracine.backend.support.WorkerFixtures.newWorker
 import es.ulpgc.pamn.carteleracine.backend.support.WorkerFixtures.text
 import es.ulpgc.pamn.carteleracine.backend.support.WorkerFixtures.uniqueEmail
 import es.ulpgc.pamn.carteleracine.backend.support.testApp
-import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -42,7 +39,7 @@ class WorkerQueryTest {
             val response = listWorkers(admin)
 
             assertEquals(HttpStatusCode.OK, response.status)
-            val workers = Json.parseToJsonElement(response.bodyAsText()).jsonArray.map { it.jsonObject }
+            val workers = response.jsonList()
             val ids = workers.map { it.text("id") }
             val deactivated = idOfAccount(deactivatedEmail)
             // La base de datos es compartida: se comprueba el orden relativo de las cuentas de este test
@@ -65,8 +62,7 @@ class WorkerQueryTest {
             val response = getWorker(admin, id)
 
             assertEquals(HttpStatusCode.OK, response.status)
-            val fromList = Json.parseToJsonElement(listWorkers(admin).bodyAsText()).jsonArray
-                .map { it.jsonObject }.single { it.text("id") == id }
+            val fromList = listWorkers(admin).jsonList().single { it.text("id") == id }
             assertEquals(fromList, response.json())
             for (otherId in listOf(idOfAccount(createAccount(Role.CUSTOMER)), UUID.randomUUID().toString(), "no-es-uuid")) {
                 val notFound = getWorker(admin, otherId)
