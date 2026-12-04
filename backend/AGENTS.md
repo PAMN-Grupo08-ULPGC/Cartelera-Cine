@@ -29,7 +29,9 @@ El proyecto usa JDK 25 mediante toolchain; Gradle lo descarga si hace falta. Los
 - Código, tablas y columnas en inglés; comentarios, mensajes del registro y documentación en español.
 - Solo el backend accede a PostgreSQL. No expongas entidades de base de datos: usa DTOs inmutables.
 - Inyección de dependencias a mano (ADR-020): `configureApplication(clock)` crea configuración → base de datos → repositorios → plugins → rutas y las pasa por constructor.
-- Todo acceso a la base de datos va dentro de `database.dbQuery { }`, que no bloquea el hilo de la petición (RNF-02). Excepción: las funciones que forman parte de una transacción mayor (`UserRepository.insertCustomer`, `SessionRepository.insertSession`) no abren la suya; quien las llama las mete en un único `dbQuery` para que todo se guarde o nada.
+- Todo acceso a la base de datos va dentro de `database.dbQuery { }`, que no bloquea el hilo de la petición (RNF-02). Excepción: las funciones que forman parte de una transacción mayor (`UserRepository.insertCustomer`, `SessionRepository.insertSession`) no abren la suya; quien las llama las mete en un único `dbQuery` para que todo se guarde o nada. `BookingRepository` entero sigue esta regla: sus funciones se ejecutan dentro de la transacción que abre `BookingService`.
+- Un conflicto esperado no se resuelve con una excepción SQL: Exposed reintenta en silencio la transacción que la lanza. Se usa `ON CONFLICT DO NOTHING` (`insertIgnore`) o se bloquea antes la fila con `FOR UPDATE`. En los tests, `failedTransactionAttempts { }` comprueba que no hubo reintentos.
+- Las transacciones que bloquean varias filas lo hacen siempre en el mismo orden, para evitar bloqueos mutuos: primero la fila de `bookings` y después las de `booking_seats`, y los asientos ordenados por id.
 - La hora sale siempre del `Clock` inyectado, nunca de `Instant.now()` ni de `now()` de PostgreSQL, para poder probarla. Excepción: el seed (`db/seed/afterMigrate.sql`) usa `now()` de PostgreSQL, porque INF-10 pide sesiones con fechas relativas al momento de cargarlo; el código de la aplicación no lo usa.
 - Migraciones Flyway en `src/main/resources/db/migration/`: se añade una nueva `V<n>__<descripcion>.sql`; **nunca se edita una ya aplicada**. Las tablas de Exposed solo describen el esquema.
 - Errores 4xx/5xx en `application/problem+json` (`ProblemDetail`, ADR-020): los de negocio son una subclase de `ApiException` con su `status` y su `type` en `ProblemTypes`; no se responde un error a mano.
@@ -46,7 +48,9 @@ es.ulpgc.pamn.carteleracine.backend
 ├── database/             conexión, Flyway y dbQuery
 ├── errors/               ProblemDetail, ApiException, Validatable y StatusPages
 ├── auth/                 contraseñas, sesiones, autenticación por rol, ADMIN inicial, registro, inicio y cierre de sesión y perfil (`/auth/*`, `/me`)
-└── health/               /health
+├── health/               /health
+├── catalog/              tablas de salas, asientos y sesiones (las amplía la cartelera)
+└── bookings/             mapa de asientos, reserva, cancelación y liberación de reservas caducadas (`/showtimes/{id}/seats`, `/bookings`)
 ```
 
 Cada HU añade su paquete (`movies/`, `bookings/`…) con sus rutas, su repositorio y sus DTO.
@@ -57,4 +61,4 @@ Cada HU añade su paquete (`movies/`, `bookings/`…) con sus rutas, su reposito
 2. **DTO**: `@Serializable` con los mismos nombres que el JSON. Si tiene límites, implementa `Validatable` con `fieldRules { maxLength(…); minimum(…) }`.
 3. **Repositorio**: recibe `Database` (y `Clock` si lo necesita) por constructor y usa `dbQuery`.
 4. **Ruta**: pública, o dentro de `authorizedFor(Role.…) { }`; el usuario está en `call.principal<UserPrincipal>()`.
-5. **Tests**: con `testApp { }` contra PostgreSQL real (`TestDatabase`), un `TestClock` si hay horas, y las cuentas del seed (`cliente@` y `trabajador@cartelera.test`).
+5. **Tests**: con `testApp { }` contra PostgreSQL real (`TestDatabase`), un `TestClock` si hay horas, y las cuentas del seed (`cliente@` y `trabajador@cartelera.test`). Para reservas, `BookingFixtures` da a cada test su propio reloj y su propia sesión, para que no choquen entre sí ni con el seed.

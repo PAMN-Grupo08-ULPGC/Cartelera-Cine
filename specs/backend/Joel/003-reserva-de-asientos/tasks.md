@@ -1,6 +1,6 @@
 # Tareas 003: Selección y reserva de asientos (backend)
 
-> **Estado**: Aprobado en Gate 3 (2026-12-03). En implementación.  
+> **Estado**: Aprobado en Gate 3 (2026-12-03). Implementada: T2.1–T4.1 hechas; pendiente de la validación (T4.2).  
 > **Fecha**: 2026-12-03  
 > **Spec**: [`spec.md`](spec.md) (Gate 1) · **Plan**: [`plan.md`](plan.md) (Gate 2) · **Issues**: #17 y #22  
 > **Capa**: backend · **Persona**: Joel Morera Apaza  
@@ -13,7 +13,7 @@ Reglas para todas las tareas:
 - Para los tests con base de datos, Docker Desktop tiene que estar abierto.
 - Cada test crea su propia sesión de cine en una sala del seed, con una hora futura respecto al `TestClock`, y sus propios clientes con el registro de la spec 002.
 
-> **Progreso**: ninguna tarea empezada.
+> **Progreso**: T2.1–T4.1 completadas (104 tests en verde). Pendiente: T4.2 y el PR a `develop`, cuando las specs 001 y 002 estén fusionadas.
 
 ---
 
@@ -72,6 +72,7 @@ Sin tareas: la V1 ya tiene `halls`, `seats`, `showtimes`, `bookings` y `booking_
 - **Hecho**: pasa el escenario 8 y `releaseExpired()` no toca reservas vigentes, pagadas ni canceladas; un test de la tarea con un intervalo corto comprueba que un fallo en una pasada no detiene las siguientes.
 - **Spec**: RF-11, escenario 8.
 - **Commit**: `feat: liberar las reservas caducadas cada minuto` (con «Relacionado con #22»)
+- **Resultado**: además del plan, `release()` actualiza primero la reserva y después borra sus asientos, el mismo orden que la limpieza. Con el orden contrario, el test de limpieza y reservas a la vez dio `deadlock detected` en 4 de 5 rondas (prueba de mutación).
 
 ---
 
@@ -82,6 +83,7 @@ Sin tareas: la V1 ya tiene `halls`, `seats`, `showtimes`, `bookings` y `booking_
 - **Qué**: añadir el `403` a `DELETE /bookings/{bookingId}` y precisar en el `400` de `POST /bookings` que incluye un asiento de otra sala.
 - **Hecho**: el mock de Prism arranca con el contrato nuevo y el PR está abierto. Push y PR, con vuestro permiso.
 - **Commit**: `docs: añadir el 403 al cancelar una reserva en el contrato`
+- **Resultado (2026-12-04)**: rama `docs/contrato-reservas` y PR #66 a `develop`, pendiente de la revisión de Alejandro. El YAML se carga sin errores; el mock de Prism no se arrancó porque habría que descargarlo.
 
 ---
 
@@ -91,6 +93,8 @@ Sin tareas: la V1 ya tiene `halls`, `seats`, `showtimes`, `bookings` y `booking_
 - **Archivos**: `backend/AGENTS.md` (paquetes `catalog/` y `bookings/`), `README.md` (estado), `specs/backend/Joel/README.md`.
 - **Qué**: con el servidor arrancado en local, recorrer a mano registro → mapa → reserva → mapa (`HELD`) → otra reserva del mismo asiento con otro cliente (`409`) → cancelación → mapa (`AVAILABLE`). Anotar el resultado y actualizar la documentación.
 - **Hecho**: el recorrido funciona contra el servidor real y la documentación refleja las rutas nuevas. CP-05 completo queda pendiente de la app.
+- **Resultado (2026-12-04)**: con el servidor local y la base de datos de Docker, sobre una sesión del seed: mapa → `200` (Sala 1, 8 × 13, 96 asientos); reserva de A1 y A2 → `201` con total 1500 y caducidad a los 8 minutos; mapa → `HELD`; otro cliente pide A1 → `409` `seats-unavailable`; reserva en una sesión empezada → `409` `showtime-closed`; otro cliente cancela la reserva → `404`; la dueña cancela → `204` y los asientos vuelven a `AVAILABLE`; cancelar otra vez → `204`; el otro cliente reserva el asiento liberado → `201`; mapa sin token → `401`. El registro del servidor no muestra correos, contraseñas ni tokens.
+  El recorrido destapó que, con el reloj real, `expiresAt` salía con nanosegundos y PostgreSQL guarda microsegundos: se redondea a milisegundos (commit `fix: redondear a milisegundos la hora de las reservas`, con su test).
 - **Commit**: `docs: actualizar el estado tras la spec 003`
 
 ### T4.2 Validación
