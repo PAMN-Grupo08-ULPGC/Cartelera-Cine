@@ -36,12 +36,18 @@ class AuthService(
             throw InvalidCredentialsException()
         }
         val credentials = users.findCredentialsByEmail(email)
-        val hashToCheck = credentials?.passwordHash ?: DUMMY_PASSWORD_HASH
-        val passwordMatches = withContext(Dispatchers.Default) { PasswordHasher.verify(request.password, hashToCheck) }
-        if (credentials?.passwordHash == null || !credentials.isActive || !passwordMatches) {
+        val storedHash = credentials?.passwordHash
+        val passwordMatches =
+            withContext(Dispatchers.Default) { PasswordHasher.verify(request.password, storedHash ?: DUMMY_PASSWORD_HASH) }
+        if (storedHash == null || !credentials.isActive || !passwordMatches) {
             throw InvalidCredentialsException()
         }
-        return AuthSession(sessions.create(credentials.user.id), credentials.user.toResponse())
+        // La contraseña se verificó fuera de la transacción: antes de crear la sesión se comprueba que no ha cambiado
+        val token = database.dbQuery {
+            if (!users.lockIfCredentialsUnchanged(credentials.user.id, storedHash)) throw InvalidCredentialsException()
+            sessions.insertSession(credentials.user.id)
+        }
+        return AuthSession(token, credentials.user.toResponse())
     }
 
     /** RF-03: borra solo la sesión de esta petición; las de otros dispositivos siguen. */
