@@ -10,6 +10,9 @@ import io.ktor.server.routing.routing
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 
+/** Clave de los QR en los tests: ficticia y con más de 32 caracteres (QR_SECRET). */
+const val TEST_QR_SECRET = "clave-de-los-tests-para-firmar-los-qr"
+
 /** Arranca la aplicación completa contra la base de datos de los tests (ADR-019). */
 fun testApp(
     clock: TestClock = TestClock(),
@@ -28,6 +31,7 @@ fun testApp(
             "database.password" to databasePassword,
             "database.poolSize" to databasePoolSize.toString(),
             "seedData.enabled" to isSeedDataEnabled.toString(),
+            "qr.secret" to TEST_QR_SECRET,
         ).apply {
             initialAdmin?.let { put("admin.email", it.email); put("admin.password", it.password) }
         }
