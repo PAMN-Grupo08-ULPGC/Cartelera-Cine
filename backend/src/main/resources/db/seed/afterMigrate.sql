@@ -1,6 +1,15 @@
 -- Datos de prueba (INF-10). Flyway lo ejecuta tras cada migración, solo si SEED_DATA_ENABLED=true.
 -- Es idempotente: UUID fijos y ON CONFLICT DO NOTHING, así que se puede ejecutar en cada arranque.
 
+-- Cuentas de prueba (dominio .test, reservado: nunca es un correo real).
+-- Contraseñas en .env.example; PasswordHasherTest comprueba que coinciden con estos hashes
+INSERT INTO users (id, name, email, password_hash, role) VALUES
+  ('e0000000-0000-0000-0000-000000000001', 'Cliente de Prueba', 'cliente@cartelera.test',
+   '$argon2id$v=19$m=19456,t=2,p=1$Arfk7uz5H4zK0gznTmJuEw$0wKQPoUGikTe5MEVHnuCxnekCcGZ4RoLqJ8XVvmCM/4', 'CUSTOMER'),
+  ('e0000000-0000-0000-0000-000000000002', 'Trabajador de Prueba', 'trabajador@cartelera.test',
+   '$argon2id$v=19$m=19456,t=2,p=1$XPTQZZzFRok12OkiiJItTA$YCJXweSiAQ6MlOisamohbX7e04EumLt1w6pjcjMtp+Q', 'WORKER')
+ON CONFLICT DO NOTHING;
+
 -- Cines reales de Las Palmas de Gran Canaria (dirección pública; coordenadas de OpenStreetMap)
 INSERT INTO cinemas (id, name, address, latitude, longitude) VALUES
   ('c0000000-0000-0000-0000-000000000001', 'OCINE Premium 7 Palmas',

@@ -19,6 +19,7 @@ import io.ktor.server.testing.ApplicationTestBuilder
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
@@ -31,8 +32,18 @@ class ErrorHandlingTest {
     @Serializable
     data class EchoRequest(val name: String)
 
+    @Serializable
+    data class LimitsRequest(val name: String) : Validatable {
+        override fun validate() = fieldRules { maxLength("name", name, MAX_NAME_LENGTH) }
+    }
+
+    companion object {
+        const val MAX_NAME_LENGTH = 100
+    }
+
     private fun Route.errorTestRoutes() {
         post("/test/echo") { call.respond(call.receive<EchoRequest>()) }
+        post("/test/limits") { call.respond(call.receive<LimitsRequest>()) }
         get("/test/boom") { error("detalle interno que no debe salir") }
     }
 
@@ -44,8 +55,8 @@ class ErrorHandlingTest {
         runBlocking { assertEquals(type, response.problem()["type"]?.jsonPrimitive?.content) }
     }
 
-    private suspend fun ApplicationTestBuilder.postEcho(body: String) =
-        client.post("/api/v1/test/echo") { contentType(ContentType.Application.Json); setBody(body) }
+    private suspend fun ApplicationTestBuilder.postJson(path: String, body: String) =
+        client.post("/api/v1$path") { contentType(ContentType.Application.Json); setBody(body) }
 
     @Test
     fun `unknown route returns 404 problem`() = testApp {                       // escenario 4
@@ -56,15 +67,26 @@ class ErrorHandlingTest {
 
     @Test
     fun `malformed or incomplete body returns 400 problem`() = testApp(testRoutes = { errorTestRoutes() }) { // 5
-        assertProblem(postEcho("{no es json"), HttpStatusCode.BadRequest, ProblemTypes.VALIDATION_FAILED)
+        assertProblem(postJson("/test/echo", "{no es json"), HttpStatusCode.BadRequest, ProblemTypes.VALIDATION_FAILED)
 
-        val missing = postEcho("{}")
+        val missing = postJson("/test/echo", "{}")
         assertProblem(missing, HttpStatusCode.BadRequest, ProblemTypes.VALIDATION_FAILED)
         assertContains(missing.bodyAsText(), "\"field\":\"name\"")
 
-        val unknown = postEcho("""{"name":"Ana","extra":1}""")
+        val unknown = postJson("/test/echo", """{"name":"Ana","extra":1}""")
         assertProblem(unknown, HttpStatusCode.BadRequest, ProblemTypes.VALIDATION_FAILED)
         assertContains(unknown.bodyAsText(), "\"field\":\"extra\"")
+    }
+
+    @Test
+    fun `body over its limits returns 400 with the field`() = testApp(testRoutes = { errorTestRoutes() }) {
+        val tooLong = postJson("/test/limits", """{"name":"${"a".repeat(MAX_NAME_LENGTH + 1)}"}""")
+        assertProblem(tooLong, HttpStatusCode.BadRequest, ProblemTypes.VALIDATION_FAILED)
+        val error = tooLong.problem()["errors"]!!.jsonArray.single().jsonObject
+        assertEquals("name", error["field"]?.jsonPrimitive?.content)
+
+        val atLimit = postJson("/test/limits", """{"name":"${"a".repeat(MAX_NAME_LENGTH)}"}""")
+        assertEquals(HttpStatusCode.OK, atLimit.status)
     }
 
     @Test
