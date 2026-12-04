@@ -7,13 +7,13 @@
 ---
 
 ## 1. Estado Actual y Fases
-- **Fase actual**: Implementación (milestone `M2 - Implementación`). El análisis está cerrado en `docs/memoria/memoria.tex` (actores, RF, RNF, HU y casos de uso CU-01/CU-02); proyecto Android base en `app/` y esqueleto del backend en `backend/` con `GET /api/v1/health` (issue #11). Contrato de la API v1 acordado en `docs/spec/openapi.yaml` para todas las HU (ADR-012). La spec `backend/Joel/001-infraestructura-base` está fusionada en `develop` (PR #64 y #65, `Closes #58`), igual que el contrato 1.2.0 (PR #66). Las specs `backend/Joel/002-registro-e-inicio-de-sesion` y `backend/Joel/003-reserva-de-asientos` están implementadas y validadas, a la espera de revisión en los PR #67 y #68 (el #68 va encadenado sobre el #67). La spec `backend/Joel/004-pago-de-la-reserva` también está implementada y validada, en el PR #70 (encadenado sobre el #68), y su ajuste del contrato (1.3.0, `403` al pagar) está en el PR #69.
+- **Fase actual**: Implementación (milestone `M2 - Implementación`). El análisis está cerrado en `docs/memoria/memoria.tex` (actores, RF, RNF, HU y casos de uso CU-01/CU-02); proyecto Android base en `app/` y esqueleto del backend en `backend/` con `GET /api/v1/health` (issue #11). Contrato de la API v1 acordado en `docs/spec/openapi.yaml` para todas las HU (ADR-012). La spec `backend/Joel/001-infraestructura-base` está fusionada en `develop` (PR #64 y #65, `Closes #58`), igual que el contrato 1.2.0 (PR #66). Las specs `backend/Joel/002-registro-e-inicio-de-sesion` y `backend/Joel/003-reserva-de-asientos` están implementadas y validadas, a la espera de revisión en los PR #67 y #68 (el #68 va encadenado sobre el #67). La spec `backend/Joel/004-pago-de-la-reserva` también está implementada y validada, en el PR #70 (encadenado sobre el #68), y su ajuste del contrato (1.3.0, `403` al pagar) está en el PR #69. Las specs `backend/Joel/005-recuperacion-de-contrasena` (rama `feature/51-recuperacion-contrasena`, encadenada sobre la 004) y `backend/Joel/006-cuentas-de-trabajador` (rama `feature/13-cuentas-trabajador`, encadenada sobre la 005) están implementadas y validadas, todavía sin PR. Con ellas termina la parte de backend de Joel.
   - Actores: Invitado (ACT-01), Cliente (ACT-02), Trabajador (ACT-03), Servicio externo (ACT-04) y Administrador (ACT-05).
   - Requisitos RF-01 a RF-17, RNF-01 a RNF-10, historias HU-01 a HU-13 y casos de prueba CP-01 a CP-15.
   - Cifras fijadas: aviso previo 1 hora antes (RF-12), enlace de recuperación de contraseña de 30 minutos y un solo uso (RF-15), prueba de carga con 100 usuarios (RNF-04).
   - Prototipos de Figma en `docs/memoria/figuras/mockups/`.
   - Pendiente de reflejar en la memoria por el contrato: CU-02 3b pasa a «entrada fuera de horario» (se acepta desde 30 minutos antes del inicio hasta el final de la película) y el registro no verifica el correo (limitación conocida).
-- **Próximo hito**: Fusionar los PR #67, #68 y #70, por ese orden, y el #69 del contrato; después, la siguiente spec del backend según el reparto y las specs de `app` y `admin` que falten. Pendiente para una spec de infraestructura: fijar el aislamiento READ COMMITTED en la configuración (observación de las validaciones de las specs 003 y 004).
+- **Próximo hito**: Fusionar los PR #67, #68 y #70, por ese orden, y el #69 del contrato; abrir los PR de las specs 005 y 006, encadenados sobre el #70; después, las specs de `app` y `admin` que falten (entre ellas, el panel de HU-02 sobre `/admin/workers`). Pendiente para una spec de infraestructura: fijar el aislamiento READ COMMITTED en la configuración (observación de las validaciones de las specs 003 y 004).
 - **Última actualización**: 2026-12-04
 
 ---
@@ -74,10 +74,12 @@ Especificaciones en curso:
 - [ ] **backend/Joel/002-registro-e-inicio-de-sesion**: registro, inicio y cierre de sesión y perfil (HU-01, HU-03; RF-01, 02, 03; issues #12 y #14) — *Fase: Validada (PR #67 en revisión)*
 - [ ] **backend/Joel/003-reserva-de-asientos**: mapa de asientos, reserva todo o nada, cancelación y liberación de reservas caducadas (HU-06; RF-07, RF-11, RNF-03; issues #17 y #22) — *Fase: Validada (PR #68 en revisión, encadenado sobre el #67)*
 - [ ] **backend/Joel/004-pago-de-la-reserva**: pago simulado, una entrada por asiento con QR firmado, pago repetido sin duplicados y 410 si caducó (HU-07; RF-08, RNF-03, RNF-05; issue #18) — *Fase: Validada (PR #70 en revisión, encadenado sobre el #68; contrato en el PR #69)*
+- [ ] **backend/Joel/005-recuperacion-de-contrasena**: correo de recuperación con la misma respuesta exista o no la cuenta, código de 30 minutos y un solo uso, contraseña nueva que cierra todas las sesiones, envío por Gmail o al registro en desarrollo (HU-12; RF-15, RNF-05; issue #51) — *Fase: Validada (sin PR todavía, encadenada sobre la 004)*
+- [ ] **backend/Joel/006-cuentas-de-trabajador**: alta de trabajadores con correo de bienvenida, lista, consulta, modificación, baja y reactivación desde el panel (HU-02; RF-16, CP-15; issue #13) — *Fase: Validada (sin PR todavía, encadenada sobre la 005)*
 
 Candidatas a spec a partir de las historias de usuario de la memoria (numeración y orden por confirmar):
 - [ ] **HU-01**: Registro de cliente (RF-01) — *Fase: Backend validado (spec 002); falta la app*
-- [ ] **HU-02**: Cuentas de trabajador creadas por el administrador desde el panel (RF-16) — *Fase: Pendiente*
+- [ ] **HU-02**: Cuentas de trabajador creadas por el administrador desde el panel (RF-16) — *Fase: Backend validado (spec 006); falta el panel*
 - [ ] **HU-03**: Inicio y cierre de sesión (RF-02, RF-03) — *Fase: Backend validado (spec 002); falta la app*
 - [ ] **HU-04**: Consulta y búsqueda en cartelera, también sin sesión (RF-04, RF-05) — *Fase: Pendiente*
 - [ ] **HU-05**: Detalle de película y sesiones (RF-06) — *Fase: Pendiente*
@@ -87,7 +89,7 @@ Candidatas a spec a partir de las historias de usuario de la memoria (numeració
 - [ ] **HU-09**: Validación de entradas por QR (RF-10, CU-02) — *Fase: Pendiente*
 - [ ] **HU-10**: Aviso una hora antes de la película, activable por entrada (RF-12) — *Fase: Pendiente*
 - [ ] **HU-11**: Consulta de aforo (RF-14) — *Fase: Pendiente*
-- [ ] **HU-12**: Recuperación de contraseña por correo (RF-15) — *Fase: Pendiente*
+- [ ] **HU-12**: Recuperación de contraseña por correo (RF-15) — *Fase: Backend validado (spec 005); falta la app*
 - [ ] **HU-13**: Compartir entrada como imagen (RF-17) — *Fase: Pendiente*
 - RF-13 (cine más cercano y cambio de cine) no tiene historia propia todavía.
 
