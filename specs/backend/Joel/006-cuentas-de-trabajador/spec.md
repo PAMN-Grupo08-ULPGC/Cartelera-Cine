@@ -1,6 +1,6 @@
 # Spec 006: Cuentas de trabajador (backend)
 
-> **Estado**: Gate 1 aprobado (2026-12-04): las dudas las resolvió el implementador con el permiso del usuario para avanzar sin preguntar; están en la sección 7 para su revisión. Plan (Gate 2) y tareas (Gate 3) aprobados; implementada (2026-12-04).  
+> **Estado**: Gate 1 aprobado (2026-12-04): las dudas las resolvió el implementador con el permiso del usuario para avanzar sin preguntar; están en la sección 7 para su revisión. Plan (Gate 2) y tareas (Gate 3) aprobados; implementada y validada (2026-12-04).  
 > **Fecha**: 2026-12-04  
 > **Trazabilidad**: HU-02 · RF-16 · RF-02 (inicio de sesión del trabajador) · RNF-05 · RNF-07 · CP-15 (según `docs/memoria/memoria.tex`) · ADR-012, ADR-014, ADR-018, ADR-021 (`MEMORY.md`)  
 > **Capa**: backend · **Persona**: Joel Morera Apaza  

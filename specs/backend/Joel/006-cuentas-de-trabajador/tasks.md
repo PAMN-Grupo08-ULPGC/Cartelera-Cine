@@ -1,6 +1,6 @@
 # Tareas 006: Cuentas de trabajador (backend)
 
-> **Estado**: Aprobado en Gate 3 (2026-12-04) por el implementador, con el permiso del usuario para avanzar sin preguntar. Implementadas T2.1–T4.1 (2026-12-04); falta la validación (T4.2).  
+> **Estado**: Aprobado en Gate 3 (2026-12-04) por el implementador, con el permiso del usuario para avanzar sin preguntar. Implementada y validada (T2.1–T4.2, 2026-12-04).  
 > **Fecha**: 2026-12-04  
 > **Spec**: [`spec.md`](spec.md) (Gate 1) · **Plan**: [`plan.md`](plan.md) (Gate 2) · **Issue**: #13  
 > **Capa**: backend · **Persona**: Joel Morera Apaza  
@@ -60,3 +60,4 @@ Sin tareas: no cambia (plan, sección 5).
 ### T4.2 Validación
 - **Qué**: `/sdd-validate` con un Revisor independiente; se corrigen sus observaciones.
 - **Commit**: `docs: marcar la spec 006 como validada`
+- **Resultado**: la primera revisión la rechazó por una observación bloqueante (B1: las decisiones 3 y 7 no tenían test; el mutante «enviar siempre la bienvenida al cambiar el correo» sobrevivía), con cinco no bloqueantes. Corregidas: dos tests nuevos (B1); el `PATCH` relee la fila con `FOR NO KEY UPDATE` tras borrar los códigos y decide con ella (N1); riesgo del `UNIQUE` anotado en el plan (N2); un solo `PasswordResetRepository` (N3); código generado solo si hace falta (N4); `jsonList()` en los tests (N5). N6 aceptada. Segunda revisión: **APROBADA**, con 194 tests en verde. CP-15 queda cubierto en el servidor por los escenarios 1, 2 y 7.
