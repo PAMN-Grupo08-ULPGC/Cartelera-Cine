@@ -30,10 +30,14 @@ class BookingService(
     suspend fun create(customerId: UUID, request: CreateBookingRequest): BookingResponse {
         val showtimeId = UUID.fromString(request.showtimeId)             // ya validado como UUID
         val seatIds = request.seatIds.map(UUID::fromString).sorted()     // mismo orden siempre: sin bloqueos mutuos
-        // PostgreSQL guarda microsegundos: en milisegundos, expiresAt de la respuesta coincide con lo guardado
-        val now = clock.instant().truncatedTo(ChronoUnit.MILLIS)
         return database.dbQuery {
+            // Orden de bloqueo global: users → showtimes → bookings → booking_seats (backend/AGENTS.md)
             bookings.lockCustomer(customerId)
+            // La sesión pedida y la de su reserva anterior, que también borra asientos si es de otra sesión
+            bookings.lockShowtimes(setOfNotNull(showtimeId, bookings.pendingShowtimeOf(customerId)))
+            // Después de esperar los bloqueos, para que los 8 minutos cuenten desde que se reserva de verdad.
+            // En milisegundos, porque PostgreSQL guarda microsegundos: así expiresAt coincide con lo guardado
+            val now = clock.instant().truncatedTo(ChronoUnit.MILLIS)
             val showtime = bookings.findShowtime(showtimeId) ?: throw NotFoundException()
             if (!now.isBefore(showtime.startsAt)) throw ShowtimeClosedException()   // desde la hora de inicio, incluida
             if (bookings.countSeatsInHall(showtime.hallId, seatIds) != seatIds.size) throw SeatsNotInHallException()

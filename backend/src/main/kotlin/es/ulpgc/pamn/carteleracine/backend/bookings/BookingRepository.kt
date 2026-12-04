@@ -76,6 +76,25 @@ class BookingRepository {
             .single()
     }
 
+    /**
+     * Pone en fila las reservas que tocan asientos de estas sesiones: borrar e insertar en booking_seats sin ese
+     * orden podía dejar a dos reservas esperándose. FOR NO KEY UPDATE no frena las claves foráneas a showtimes.
+     */
+    fun lockShowtimes(showtimeIds: Set<UUID>) {
+        ShowtimesTable.select(ShowtimesTable.id)
+            .where { ShowtimesTable.id inList showtimeIds }
+            .orderBy(ShowtimesTable.id to SortOrder.ASC)
+            .forUpdate(ForUpdateOption.PostgreSQL.ForNoKeyUpdate)
+            .toList()
+    }
+
+    /** Sesión de la reserva sin pagar del cliente, si la tiene; estable mientras su fila está bloqueada. */
+    fun pendingShowtimeOf(customerId: UUID): UUID? =
+        BookingsTable.select(BookingsTable.showtimeId)
+            .where { (BookingsTable.customerId eq customerId) and (BookingsTable.status eq BookingStatus.PENDING) }
+            .singleOrNull()
+            ?.get(BookingsTable.showtimeId)
+
     fun countSeatsInHall(hallId: UUID, seatIds: List<UUID>): Int =
         SeatsTable.select(SeatsTable.id)
             .where { (SeatsTable.hallId eq hallId) and (SeatsTable.id inList seatIds) }
