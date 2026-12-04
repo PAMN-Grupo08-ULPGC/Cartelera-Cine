@@ -26,6 +26,7 @@ class PasswordResetRequestTest {
     fun `a registered account receives a link valid for 30 minutes`() {
         val clock = TestClock()
         testApp(clock, emailSender = emails) {
+            startApplication()   // crea las tablas antes de insertar cuentas directamente
             val email = createAccount(name = "Ana")
 
             val response = requestReset("  ${email.uppercase()} ")   // mismo correo con espacios y mayúsculas
@@ -51,6 +52,7 @@ class PasswordResetRequestTest {
     /** Como la cola trabaja en orden, si el siguiente correo es el de la cuenta que existe, el anterior no salió. */
     @Test
     fun `an unknown email gets the same answer and no email`() = testApp(emailSender = emails) {
+        startApplication()   // crea las tablas antes de insertar cuentas directamente
         val registered = createAccount()
 
         val unknown = requestReset("nadie-${System.nanoTime()}@correo.es")
@@ -65,6 +67,7 @@ class PasswordResetRequestTest {
 
     @Test
     fun `a malformed email is rejected without sending anything`() = testApp(emailSender = emails) {
+        startApplication()   // crea las tablas antes de insertar cuentas directamente
         val response = requestReset("ana@correo")
 
         assertEquals(HttpStatusCode.BadRequest, response.status)
@@ -75,6 +78,7 @@ class PasswordResetRequestTest {
 
     @Test
     fun `a deactivated account gets the same answer and no email`() = testApp(emailSender = emails) {
+        startApplication()   // crea las tablas antes de insertar cuentas directamente
         val deactivated = createAccount(Role.WORKER).also(::deactivate)
         val active = createAccount()
 
@@ -87,6 +91,7 @@ class PasswordResetRequestTest {
 
     @Test
     fun `a worker without a password yet receives the email`() = testApp(emailSender = emails) {
+        startApplication()   // crea las tablas antes de insertar cuentas directamente
         val worker = createAccount(Role.WORKER, password = null, name = "Luis")
 
         assertEquals(HttpStatusCode.Accepted, requestReset(worker).status)

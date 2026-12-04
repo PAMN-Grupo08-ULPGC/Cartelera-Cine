@@ -15,7 +15,10 @@ object PasswordResetFixtures {
     const val PASSWORD = "contrasena-de-prueba"
     const val NEW_PASSWORD = "contrasena-nueva-1"
 
-    /** Cuenta creada directamente en la base de datos; devuelve su correo. password null = trabajador sin contraseña. */
+    /**
+     * Cuenta creada directamente en la base de datos; devuelve su correo. password null = trabajador sin contraseña.
+     * Necesita las tablas: llamar después de startApplication().
+     */
     fun createAccount(
         role: Role = Role.CUSTOMER, password: String? = PASSWORD, isActive: Boolean = true, name: String = "Ana",
     ): String {

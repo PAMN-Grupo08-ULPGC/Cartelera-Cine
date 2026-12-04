@@ -41,6 +41,7 @@ class PasswordResetTest {
 
     @Test
     fun `a valid code changes the password and closes every session`() = testApp(emailSender = emails) {
+        startApplication()   // crea las tablas antes de insertar cuentas directamente
         val email = createAccount()
         val sessions = List(2) {
             Json.parseToJsonElement(login(email, PASSWORD).bodyAsText()).jsonObject.getValue("token").jsonPrimitive.content
@@ -59,6 +60,7 @@ class PasswordResetTest {
 
     @Test
     fun `a used code is rejected and the first change stays`() = testApp(emailSender = emails) {
+        startApplication()   // crea las tablas antes de insertar cuentas directamente
         val email = createAccount()
         val code = resetCodeFor(email, emails)
 
@@ -73,6 +75,7 @@ class PasswordResetTest {
     fun `a code expires exactly 30 minutes after the request`() {
         val clock = TestClock()
         testApp(clock, emailSender = emails) {
+            startApplication()   // crea las tablas antes de insertar cuentas directamente
             val lastMoment = createAccount()
             val lastMomentCode = resetCodeFor(lastMoment, emails)
             clock.advance(Duration.ofMinutes(30).minusMillis(1))
@@ -89,11 +92,13 @@ class PasswordResetTest {
 
     @Test
     fun `an invented code is rejected`() = testApp(emailSender = emails) {
+        startApplication()   // crea las tablas antes de insertar cuentas directamente
         assertLinkInvalid(resetPassword(SessionTokens.generate()))
     }
 
     @Test
     fun `invalid data is rejected without spending the code`() = testApp(emailSender = emails) {
+        startApplication()   // crea las tablas antes de insertar cuentas directamente
         val email = createAccount()
         val code = resetCodeFor(email, emails)
 
@@ -110,6 +115,7 @@ class PasswordResetTest {
 
     @Test
     fun `a code issued before the account was deactivated is rejected`() = testApp(emailSender = emails) {
+        startApplication()   // crea las tablas antes de insertar cuentas directamente
         val email = createAccount(Role.WORKER)
         val code = resetCodeFor(email, emails)
         val hashBefore = passwordHashOf(email)
@@ -125,6 +131,7 @@ class PasswordResetTest {
 
     @Test
     fun `only the code of the last email works`() = testApp(emailSender = emails) {
+        startApplication()   // crea las tablas antes de insertar cuentas directamente
         val email = createAccount()
         val firstCode = resetCodeFor(email, emails)
         val secondCode = resetCodeFor(email, emails)
