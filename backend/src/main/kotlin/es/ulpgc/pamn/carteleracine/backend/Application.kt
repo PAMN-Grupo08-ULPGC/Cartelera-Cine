@@ -82,7 +82,7 @@ fun Application.configureApplication(clock: Clock, emailSender: EmailSender? = n
         route(API_PREFIX) {
             healthRoutes(database)
             authRoutes(auth)
-            passwordResetRoutes(resetRequests)
+            passwordResetRoutes(resetRequests, passwordResets)
             bookingRoutes(bookings)
         }
     }

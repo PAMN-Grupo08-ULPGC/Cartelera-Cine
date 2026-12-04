@@ -6,9 +6,13 @@ import org.jetbrains.exposed.v1.core.isNull
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.select
+import org.jetbrains.exposed.v1.jdbc.update
 import java.time.Instant
 import java.time.ZoneOffset
 import java.util.UUID
+
+/** Un código sin usar: de quién es y hasta cuándo vale. */
+data class UnusedCode(val userId: UUID, val expiresAt: Instant)
 
 /** A quién va el correo de recuperación. */
 data class ResetRecipient(val userId: UUID, val name: String, val email: String)
@@ -34,5 +38,34 @@ class PasswordResetRepository {
             it[createdAt] = now.atOffset(ZoneOffset.UTC)
             it[expiresAt] = now.plus(PASSWORD_RESET_VALIDITY).atOffset(ZoneOffset.UTC)
         }
+    }
+
+    /**
+     * El código sin usar con esta huella, bloqueado hasta el final de la transacción: otra petición con el mismo
+     * código espera aquí y, cuando esta confirma, ya lo ve usado (escenario 9). La caducidad la mira el servicio.
+     */
+    fun lockUnusedCode(codeFingerprint: String): UnusedCode? =
+        PasswordResetTokensTable.select(PasswordResetTokensTable.userId, PasswordResetTokensTable.expiresAt)
+            .where { (PasswordResetTokensTable.tokenHash eq codeFingerprint) and PasswordResetTokensTable.usedAt.isNull() }
+            .forUpdate()
+            .singleOrNull()
+            ?.let { UnusedCode(it[PasswordResetTokensTable.userId], it[PasswordResetTokensTable.expiresAt].toInstant()) }
+
+    fun markUsed(codeFingerprint: String, now: Instant) {
+        PasswordResetTokensTable.update({ PasswordResetTokensTable.tokenHash eq codeFingerprint }) {
+            it[usedAt] = now.atOffset(ZoneOffset.UTC)
+        }
+    }
+
+    /** Cambia la contraseña solo si la cuenta sigue activa; false si está de baja (escenario 8). */
+    fun changePassword(userId: UUID, passwordHash: String, now: Instant): Boolean =
+        UsersTable.update({ (UsersTable.id eq userId) and UsersTable.isActive }) {
+            it[UsersTable.passwordHash] = passwordHash
+            it[updatedAt] = now.atOffset(ZoneOffset.UTC)
+        } == 1
+
+    /** Cambiar la contraseña cierra todas las sesiones de la cuenta, también la de quien la robó (ADR-021). */
+    fun closeAllSessions(userId: UUID) {
+        SessionsTable.deleteWhere { SessionsTable.userId eq userId }
     }
 }
