@@ -15,6 +15,7 @@ import org.jetbrains.exposed.v1.jdbc.insertIgnore
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.update
+import org.jetbrains.exposed.v1.jdbc.updateReturning
 import java.time.Instant
 import java.time.ZoneOffset.UTC
 import java.util.UUID
@@ -134,12 +135,27 @@ class BookingRepository {
             .orderBy(SeatsTable.gridRow to SortOrder.ASC, SeatsTable.gridColumn to SortOrder.ASC)
             .map { SeatLabel(it[SeatsTable.id].toString(), it[SeatsTable.rowLabel], it[SeatsTable.number]) }
 
-    /** Solo cierra reservas aún PENDING: si otra transacción ya la cerró, no cambia nada ni da error. */
+    /** RF-11: caduca de una vez las reservas sin pagar vencidas y suelta sus asientos; devuelve cuántas. */
+    fun releaseExpired(now: Instant): Int {
+        val expiredIds = BookingsTable.updateReturning(
+            returning = listOf(BookingsTable.id),
+            where = {
+                (BookingsTable.status eq BookingStatus.PENDING) and (BookingsTable.expiresAt lessEq now.atOffset(UTC))
+            },
+        ) { it[status] = BookingStatus.EXPIRED }.map { it[BookingsTable.id] }
+        if (expiredIds.isNotEmpty()) BookingSeatsTable.deleteWhere { BookingSeatsTable.bookingId inList expiredIds }
+        return expiredIds.size
+    }
+
+    /**
+     * Solo cierra reservas aún PENDING: si otra transacción ya la cerró, no cambia nada ni da error.
+     * Primero la reserva y después sus asientos, el mismo orden que releaseExpired: sin bloqueos mutuos.
+     */
     private fun release(bookingId: UUID, newStatus: BookingStatus) {
-        BookingSeatsTable.deleteWhere { BookingSeatsTable.bookingId eq bookingId }
-        BookingsTable.update({ (BookingsTable.id eq bookingId) and (BookingsTable.status eq BookingStatus.PENDING) }) {
-            it[status] = newStatus
-        }
+        val updated = BookingsTable.update({
+            (BookingsTable.id eq bookingId) and (BookingsTable.status eq BookingStatus.PENDING)
+        }) { it[status] = newStatus }
+        if (updated > 0) BookingSeatsTable.deleteWhere { BookingSeatsTable.bookingId eq bookingId }
     }
 }
 

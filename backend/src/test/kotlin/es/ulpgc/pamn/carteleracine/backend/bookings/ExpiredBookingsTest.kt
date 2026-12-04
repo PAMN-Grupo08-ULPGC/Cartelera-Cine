@@ -1,0 +1,154 @@
+package es.ulpgc.pamn.carteleracine.backend.bookings
+
+import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures
+import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.Customer
+import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.bookingService
+import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.bookingStatus
+import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.bookingsHoldingSeat
+import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.createShowtime
+import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.insertBooking
+import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.registerCustomer
+import es.ulpgc.pamn.carteleracine.backend.support.BookingFixtures.seatId
+import es.ulpgc.pamn.carteleracine.backend.support.TestClock
+import es.ulpgc.pamn.carteleracine.backend.support.captureLogs
+import es.ulpgc.pamn.carteleracine.backend.support.failedTransactionAttempts
+import es.ulpgc.pamn.carteleracine.backend.support.testApp
+import io.ktor.client.request.bearerAuth
+import io.ktor.client.request.get
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
+import io.ktor.server.testing.ApplicationTestBuilder
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import java.time.Duration
+import java.util.UUID
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+
+/** Escenario 8 y RF-11: las reservas sin pagar caducan a los 8 minutos y la limpieza suelta sus asientos. */
+class ExpiredBookingsTest {
+
+    private suspend fun ApplicationTestBuilder.book(customer: Customer, showtime: UUID, seat: UUID): HttpResponse =
+        client.post("/api/v1/bookings") {
+            bearerAuth(customer.token)
+            contentType(ContentType.Application.Json)
+            setBody("""{"showtimeId":"$showtime","seatIds":["$seat"]}""")
+        }
+
+    private suspend fun HttpResponse.id(): UUID =
+        UUID.fromString(Json.parseToJsonElement(bodyAsText()).jsonObject.getValue("id").jsonPrimitive.content)
+
+    private suspend fun ApplicationTestBuilder.statusOf(customer: Customer, showtime: UUID, seat: UUID): String =
+        Json.parseToJsonElement(client.get("/api/v1/showtimes/$showtime/seats") { bearerAuth(customer.token) }.bodyAsText())
+            .jsonObject.getValue("seats").jsonArray.map { it.jsonObject }
+            .single { it.getValue("id").jsonPrimitive.content == seat.toString() }
+            .getValue("status").jsonPrimitive.content
+
+    private fun withShowtime(poolSize: Int = 2, block: suspend ApplicationTestBuilder.(TestClock, UUID) -> Unit) {
+        val clock = BookingFixtures.newClock()
+        testApp(clock, databasePoolSize = poolSize) {
+            startApplication()
+            block(clock, createShowtime(clock.instant().plus(Duration.ofHours(2))))
+        }
+    }
+
+    @Test
+    fun `after 8 minutes the seat is free and the cleanup expires the booking`() = withShowtime { clock, showtime ->
+        val (a1, a2) = listOf(seatId("A", 1), seatId("A", 2))
+        val first = book(registerCustomer(client), showtime, a1).id()
+        val second = book(registerCustomer(client), showtime, a2).id()
+
+        clock.advance(BOOKING_HOLD)
+        val other = registerCustomer(client)
+
+        assertEquals("AVAILABLE", statusOf(other, showtime, a1))   // sin esperar a la limpieza
+        assertEquals(HttpStatusCode.Created, book(other, showtime, a1).status)
+        assertEquals(BookingStatus.EXPIRED, bookingStatus(first))
+
+        bookingService(clock).releaseExpired()
+        assertEquals(BookingStatus.EXPIRED, bookingStatus(second))
+        assertEquals(emptyList(), bookingsHoldingSeat(showtime, a2))
+    }
+
+    @Test
+    fun `the cleanup only touches unpaid bookings that have expired`() = withShowtime { clock, showtime ->
+        val now = clock.instant()
+        val seats = (1..4).map { seatId("B", it) }
+        val customers = List(4) { registerCustomer(client).id }
+        val valid = insertBooking(customers[0], showtime, listOf(seats[0]), BookingStatus.PENDING, now.plusSeconds(1))
+        val expired = insertBooking(customers[1], showtime, listOf(seats[1]), BookingStatus.PENDING, now)
+        val paid = insertBooking(customers[2], showtime, listOf(seats[2]), BookingStatus.PAID, now.minusSeconds(60))
+        val cancelled = insertBooking(customers[3], showtime, emptyList(), BookingStatus.CANCELLED, now.minusSeconds(60))
+
+        bookingService(clock).releaseExpired()
+
+        assertEquals(
+            listOf(BookingStatus.PENDING, BookingStatus.EXPIRED, BookingStatus.PAID, BookingStatus.CANCELLED),
+            listOf(valid, expired, paid, cancelled).map { bookingStatus(it) },
+        )
+        assertEquals(listOf(listOf(valid), emptyList(), listOf(paid)), seats.take(3).map { bookingsHoldingSeat(showtime, it) })
+    }
+
+    @Test
+    fun `cleanup and new bookings of the same seats at once never fail`() {
+        val failedAttempts = failedTransactionAttempts {
+            withShowtime(poolSize = POOL_SIZE) { clock, showtime ->
+                val seats = (1..SIMULTANEOUS_SEATS).map { seatId("C", it) }
+                seats.forEach { seat ->
+                    insertBooking(registerCustomer(client).id, showtime, listOf(seat), BookingStatus.PENDING, clock.instant())
+                }
+                val newCustomers = List(SIMULTANEOUS_SEATS) { registerCustomer(client) }
+                val cleanup = bookingService(clock)
+
+                val statuses = coroutineScope {
+                    val cleanupPass = async { cleanup.releaseExpired(); HttpStatusCode.OK }
+                    val bookings = newCustomers.zip(seats).map { (customer, seat) -> async { book(customer, showtime, seat).status } }
+                    (bookings + cleanupPass).awaitAll()
+                }
+
+                assertEquals(List(SIMULTANEOUS_SEATS) { HttpStatusCode.Created } + HttpStatusCode.OK, statuses)
+                seats.forEach { assertEquals(1, bookingsHoldingSeat(showtime, it).size) }
+            }
+        }
+        assertEquals(emptyList(), failedAttempts)   // ni bloqueos mutuos ni reintentos de Exposed
+    }
+
+    @Test
+    fun `the periodic job keeps running after a failed pass`() {
+        val passes = AtomicInteger()
+        val logs = captureLogs("ExpiredBookingsJob") {
+            runBlocking {
+                val job = launchExpiredBookingsJob(10.milliseconds) {
+                    if (passes.incrementAndGet() == 1) error("fallo simulado") else 0
+                }
+                withTimeout(5.seconds) { while (passes.get() < 3) delay(5.milliseconds) }
+                job.cancelAndJoin()
+            }
+        }
+        assertTrue(passes.get() >= 3)
+        assertTrue(logs.any { it.level.toString() == "ERROR" && it.throwableProxy?.message == "fallo simulado" })
+    }
+
+    private companion object {
+        const val POOL_SIZE = 10
+        const val SIMULTANEOUS_SEATS = 10
+    }
+}

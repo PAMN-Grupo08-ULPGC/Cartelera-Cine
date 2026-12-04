@@ -61,4 +61,6 @@ class BookingService(
             }
         }
     }
+
+    suspend fun releaseExpired(): Int = database.dbQuery { bookings.releaseExpired(clock.instant()) }
 }

@@ -5,7 +5,9 @@ import es.ulpgc.pamn.carteleracine.backend.auth.SessionRepository
 import es.ulpgc.pamn.carteleracine.backend.auth.UserRepository
 import es.ulpgc.pamn.carteleracine.backend.bookings.BookingRepository
 import es.ulpgc.pamn.carteleracine.backend.bookings.BookingService
+import es.ulpgc.pamn.carteleracine.backend.bookings.RELEASE_INTERVAL
 import es.ulpgc.pamn.carteleracine.backend.bookings.bookingRoutes
+import es.ulpgc.pamn.carteleracine.backend.bookings.launchExpiredBookingsJob
 import es.ulpgc.pamn.carteleracine.backend.auth.authRoutes
 import es.ulpgc.pamn.carteleracine.backend.auth.configureAuthentication
 import es.ulpgc.pamn.carteleracine.backend.auth.createInitialAdminIfMissing
@@ -47,6 +49,7 @@ fun Application.configureApplication(clock: Clock) {
     val users = UserRepository(database)
     val auth = AuthService(database, users, sessions)
     val bookings = BookingService(database, BookingRepository(), clock)
+    launchExpiredBookingsJob(RELEASE_INTERVAL) { bookings.releaseExpired() }   // se para con el servidor (RF-11)
     configureAuthentication(sessions)
     install(ContentNegotiation) {
         json(AppJson)                    // el mismo JSON estricto en toda la API

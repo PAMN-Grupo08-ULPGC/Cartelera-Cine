@@ -4,6 +4,8 @@ import es.ulpgc.pamn.carteleracine.backend.auth.Role
 import es.ulpgc.pamn.carteleracine.backend.auth.SessionRepository
 import es.ulpgc.pamn.carteleracine.backend.auth.UsersTable
 import es.ulpgc.pamn.carteleracine.backend.bookings.BOOKING_HOLD
+import es.ulpgc.pamn.carteleracine.backend.bookings.BookingRepository
+import es.ulpgc.pamn.carteleracine.backend.bookings.BookingService
 import es.ulpgc.pamn.carteleracine.backend.bookings.BookingSeatsTable
 import es.ulpgc.pamn.carteleracine.backend.bookings.BookingStatus
 import es.ulpgc.pamn.carteleracine.backend.bookings.BookingsTable
@@ -136,4 +138,7 @@ object BookingFixtures {
         }
         return SessionRepository(database, clock).create(userId)
     }
+
+    /** Para llamar a releaseExpired() directamente, sin esperar a la tarea periódica. */
+    fun bookingService(clock: Clock) = BookingService(database, BookingRepository(), clock)
 }
