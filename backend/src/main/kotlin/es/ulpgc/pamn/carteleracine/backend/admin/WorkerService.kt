@@ -46,30 +46,32 @@ class WorkerService(
     /**
      * Orden de bloqueo: códigos → users (plan, sección 3). Si cambia el correo, los códigos sin usar se borran: el
      * enlace iba a la dirección equivocada (decisión 3). Si además aún no tiene contraseña y queda activo, recibe un
-     * correo de bienvenida nuevo en la dirección corregida.
+     * correo de bienvenida nuevo en la dirección corregida (decisión 7).
      */
     suspend fun update(workerId: String, request: UpdateWorkerRequest): WorkerResponse {
         val id = idOf(workerId)
-        val code = SessionTokens.generate()
-        val (worker, isWelcomeNeeded) = database.dbQuery {
+        val (worker, welcomeCode) = database.dbQuery {
             val current = workers.findById(id) ?: throw NotFoundException()
-            val now = clock.instant().truncatedTo(ChronoUnit.MILLIS)
             val newEmail = request.normalizedEmail?.takeIf { it != current.email }   // el mismo correo no cuenta
             if (newEmail != null) {
                 if (workers.isEmailTakenByOther(newEmail, id)) throw EmailAlreadyRegisteredException()
                 resets.deleteUnusedCodes(id)
             }
+            // Después de los códigos, como en la baja; contraseña y estado se deciden con la fila ya bloqueada
+            val locked = workers.lockById(id) ?: throw NotFoundException()
+            val now = clock.instant().truncatedTo(ChronoUnit.MILLIS)
             val reactivate = request.isActive == true
-            if (!workers.update(id, request.trimmedName, newEmail, reactivate, now)) throw NotFoundException()
-            val updated = current.copy(
-                name = request.trimmedName ?: current.name, email = newEmail ?: current.email,
-                isActive = current.isActive || reactivate,
+            workers.update(id, request.trimmedName, newEmail, reactivate, now)
+            val updated = locked.copy(
+                name = request.trimmedName ?: locked.name, email = newEmail ?: locked.email,
+                isActive = locked.isActive || reactivate,
             )
             val isWelcomeNeeded = newEmail != null && !updated.hasPassword && updated.isActive
-            if (isWelcomeNeeded) resets.insertCode(id, SessionTokens.fingerprintOf(code), now)
-            updated to isWelcomeNeeded
+            val code = if (isWelcomeNeeded) SessionTokens.generate() else null
+            code?.let { resets.insertCode(id, SessionTokens.fingerprintOf(it), now) }
+            updated to code
         }
-        if (isWelcomeNeeded) sendWelcome(worker, code)
+        welcomeCode?.let { sendWelcome(worker, it) }
         return worker.toResponse()
     }
 

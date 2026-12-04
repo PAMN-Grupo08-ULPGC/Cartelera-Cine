@@ -7,6 +7,7 @@ import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.neq
+import org.jetbrains.exposed.v1.core.vendors.ForUpdateOption
 import org.jetbrains.exposed.v1.jdbc.insertIgnore
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.update
@@ -57,18 +58,28 @@ class WorkerRepository {
         UsersTable.select(columns).where { (UsersTable.id eq id) and (UsersTable.role eq Role.WORKER) }
             .singleOrNull()?.toWorker()
 
+    /**
+     * La misma lectura, bloqueando la fila hasta el final de la transacción (`FOR NO KEY UPDATE`): una baja o un
+     * cambio de contraseña a la vez esperan, y lo que se decide con ella sigue siendo cierto al confirmar.
+     */
+    fun lockById(id: UUID): Worker? =
+        UsersTable.select(columns).where { (UsersTable.id eq id) and (UsersTable.role eq Role.WORKER) }
+            .forUpdate(ForUpdateOption.PostgreSQL.ForNoKeyUpdate)
+            .singleOrNull()?.toWorker()
+
     /** Cualquier otra cuenta, sea del rol que sea: el correo es único en toda la tabla. */
     fun isEmailTakenByOther(email: String, id: UUID): Boolean =
         UsersTable.select(UsersTable.id).where { (UsersTable.email eq email) and (UsersTable.id neq id) }.any()
 
-    /** Solo los campos enviados; [reactivate] pone is_active = true. false si no es un trabajador. */
-    fun update(id: UUID, name: String?, email: String?, reactivate: Boolean, now: Instant): Boolean =
+    /** Solo los campos enviados; [reactivate] pone is_active = true. Llamar con la fila ya bloqueada (lockById). */
+    fun update(id: UUID, name: String?, email: String?, reactivate: Boolean, now: Instant) {
         UsersTable.update({ (UsersTable.id eq id) and (UsersTable.role eq Role.WORKER) }) {
             name?.let { newName -> it[UsersTable.name] = newName }
             email?.let { newEmail -> it[UsersTable.email] = newEmail }
             if (reactivate) it[isActive] = true
             it[updatedAt] = now.atOffset(ZoneOffset.UTC)
-        } == 1
+        }
+    }
 
     /** false si no es un trabajador. Si ya estaba de baja, la deja igual y devuelve true (DELETE idempotente). */
     fun deactivate(id: UUID, now: Instant): Boolean =

@@ -102,6 +102,7 @@ No hay migración nueva. `users` ya tiene `role`, `is_active`, `password_hash` n
 |---|---|
 | Bloqueo mutuo entre la baja y un cambio de contraseña | El mismo orden códigos → `users` → `sessions` en las dos. Lo comprueba el escenario 11 |
 | Dos altas con el mismo correo | `ON CONFLICT DO NOTHING`: una `201`, otra `409`, sin excepción SQL. Lo comprueba el escenario 10 |
-| Cambio de correo a la vez que otra cuenta lo registra | La restricción `UNIQUE` lo impide; Exposed reintenta una vez y responde `409` |
+| Cambio de correo a la vez que otra cuenta lo registra | La restricción `UNIQUE` lo impide; Exposed reintenta una vez y responde `409`. Se acepta, pero tiene dos costes (observación N2 de la validación): rompe la regla de no reintentar de `backend/AGENTS.md` y Exposed escribe en el registro, en `WARN`, el mensaje de PostgreSQL, que incluye la dirección (`Key (email)=(…)`, contra RNF-05). Si hiciera falta cerrarlo: `pg_advisory_xact_lock` sobre el correo antes de comprobarlo |
+| Baja o cambio de contraseña a la vez que un `PATCH` | El `PATCH` relee la fila con `FOR NO KEY UPDATE` después de borrar los códigos (mismo orden) y decide con ella si envía la bienvenida (observación N1). Queda un caso: si la baja borró los códigos antes y espera a la fila, el código nuevo del `PATCH` sobrevive; no sirve mientras la cuenta siga de baja |
 | El administrador toca cuentas que no son de trabajador | Todas las consultas filtran `role = 'WORKER'` (decisión 6) |
 | Un enlace pendiente sirve tras la baja o tras corregir el correo | Ambos borran los códigos sin usar (decisiones 3 y 4) |

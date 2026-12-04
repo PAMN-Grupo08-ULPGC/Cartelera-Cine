@@ -69,11 +69,12 @@ fun Application.configureApplication(clock: Clock, emailSender: EmailSender? = n
     val bookings = BookingService(database, BookingRepository(), clock, QrCodeSigner(config.qrSecret))
     val expiredBookingsJob = launchExpiredBookingsJob(RELEASE_INTERVAL) { bookings.releaseExpired() }   // RF-11
     val sender = emailSender ?: config.email?.let(::SmtpEmailSender) ?: LogEmailSender
-    val passwordResets = PasswordResetService(database, PasswordResetRepository(), sender, config.passwordResetUrl, clock)
+    val resetCodes = PasswordResetRepository()   // la comparten la recuperación y el alta de trabajadores
+    val passwordResets = PasswordResetService(database, resetCodes, sender, config.passwordResetUrl, clock)
     val resetRequests = EmailQueue<String>(this) { passwordResets.sendResetEmail(it) }   // RF-15
     val outgoingEmails = EmailQueue<EmailMessage>(this) { sender.send(it) }              // correos ya compuestos (RF-16)
     val workers = WorkerService(
-        database, WorkerRepository(), PasswordResetRepository(), outgoingEmails, config.passwordResetUrl, clock,
+        database, WorkerRepository(), resetCodes, outgoingEmails, config.passwordResetUrl, clock,
     )
     // Al parar, se espera a que acaben la pasada de limpieza y el correo en curso antes de cerrar el pool. Lo que
     // quede en la cola se pierde: es aceptable, porque quien no reciba el correo puede volver a pedirlo
