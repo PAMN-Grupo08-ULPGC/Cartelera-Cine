@@ -81,8 +81,9 @@ class CreateBookingTest {
         assertEquals(HttpStatusCode.Created, response.status)
         val booking = response.json()
         assertEquals(showtime.toString(), booking.getValue("showtimeId").jsonPrimitive.content)
-        assertEquals(listOf("A1", "A2"), booking.getValue("seats").jsonArray.map {
-            it.jsonObject.getValue("row").jsonPrimitive.content + it.jsonObject.getValue("number").jsonPrimitive.int
+        assertEquals(listOf("$a1 A1", "$a2 A2"), booking.getValue("seats").jsonArray.map {
+            val seat = it.jsonObject
+            "${seat.getValue("id").jsonPrimitive.content} ${seat.getValue("row").jsonPrimitive.content}${seat.getValue("number").jsonPrimitive.int}"
         })
         assertEquals(2 * BookingFixtures.PRICE_CENTS, booking.getValue("totalCents").jsonPrimitive.int)
         assertEquals(clock.instant().plus(BOOKING_HOLD).toString(), booking.getValue("expiresAt").jsonPrimitive.content)
@@ -132,6 +133,9 @@ class CreateBookingTest {
             assertContains(response.bodyAsText(), ProblemTypes.VALIDATION_FAILED)
             assertContains(response.bodyAsText(), field)
         }
+        val badShowtime = bookRaw(customer, """{"showtimeId":"sesion-1","seatIds":["$a1"]}""")
+        assertEquals(HttpStatusCode.BadRequest, badShowtime.status)
+        assertContains(badShowtime.bodyAsText(), "\"showtimeId\"")
         val duplicated = bookRaw(customer, """{"showtimeId":"$showtime","seatIds":["$a1","${a1.uppercase()}"]}""")
         assertContains(duplicated.bodyAsText(), "Must not contain duplicates")
         assertEquals(0, pendingBookingsOf(customer.id))

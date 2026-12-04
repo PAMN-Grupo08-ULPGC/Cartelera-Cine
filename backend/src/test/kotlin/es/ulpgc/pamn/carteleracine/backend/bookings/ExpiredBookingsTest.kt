@@ -158,9 +158,10 @@ class ExpiredBookingsTest {
     }
 
     /**
-     * El cruce que señaló el Revisor, forzado paso a paso: una transacción auxiliar bloquea la reserva anterior del
-     * cliente; la reserva nueva se pone en cola por ella y después la limpieza, que ya tiene bloqueada la reserva
-     * caducada ajena. Al soltar la auxiliar, la reserva nueva necesita la ajena y la limpieza la anterior.
+     * El cruce que señaló el Revisor, forzado paso a paso. La reserva caducada ajena tiene un id menor que la
+     * anterior del cliente. Una transacción auxiliar bloquea la anterior; la reserva nueva se pone en cola por ella
+     * y después la limpieza, que ya tiene bloqueada la ajena (la recorre antes). Al soltar la auxiliar, la reserva
+     * nueva necesita la ajena y la limpieza la anterior: sin bloquear las dos por id, se esperan en círculo.
      */
     @Test
     fun `a booking that closes several bookings never deadlocks with the cleanup`() {
@@ -168,10 +169,11 @@ class ExpiredBookingsTest {
             withShowtime(poolSize = POOL_SIZE) { clock, showtime ->
                 val now = clock.instant()
                 val requested = seatId("E", 1)
-                // La ajena se crea antes: la limpieza la recorre (y bloquea) antes que la anterior del cliente
-                insertBooking(quickCustomer(clock).id, showtime, listOf(requested), BookingStatus.PENDING, now)
+                // PostgreSQL ordena los UUID como su texto: la ajena va siempre antes que la anterior del cliente
+                val (foreignId, previousId) = List(2) { UUID.randomUUID() }.sortedBy { it.toString() }
+                insertBooking(quickCustomer(clock).id, showtime, listOf(requested), BookingStatus.PENDING, now, foreignId)
                 val customer = quickCustomer(clock)
-                val previous = insertBooking(customer.id, showtime, listOf(seatId("D", 1)), BookingStatus.PENDING, now)
+                val previous = insertBooking(customer.id, showtime, listOf(seatId("D", 1)), BookingStatus.PENDING, now, previousId)
 
                 val lockHolder = lockBooking(previous)
                 coroutineScope {

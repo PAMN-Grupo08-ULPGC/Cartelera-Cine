@@ -82,9 +82,11 @@ object BookingFixtures {
     }
 
     /** Reserva creada directamente en la base de datos, para preparar un estado sin pasar por la API. */
-    fun insertBooking(customerId: UUID, showtimeId: UUID, seats: List<UUID>, status: BookingStatus, expiresAt: Instant): UUID =
+    fun insertBooking(
+        customerId: UUID, showtimeId: UUID, seats: List<UUID>, status: BookingStatus, expiresAt: Instant,
+        id: UUID = UUID.randomUUID(),   // fijo cuando el test necesita un orden concreto entre reservas
+    ): UUID =
         transaction(database) {
-            val id = UUID.randomUUID()
             val expires = expiresAt.atOffset(ZoneOffset.UTC)
             BookingsTable.insert {
                 it[BookingsTable.id] = id
