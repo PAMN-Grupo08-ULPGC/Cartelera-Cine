@@ -1,6 +1,6 @@
 # Plan 004: Pago de la reserva (backend)
 
-> **Estado**: Aprobado en Gate 2 (2026-12-04). Pendiente de las tareas (Gate 3).  
+> **Estado**: Aprobado en Gate 2 (2026-12-04). Tareas aprobadas en Gate 3.  
 > **Fecha**: 2026-12-04  
 > **Spec**: [`spec.md`](spec.md) (aprobada en Gate 1) · **Issue**: #18  
 > **Capa**: backend · **Persona**: Joel Morera Apaza  
