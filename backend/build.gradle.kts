@@ -35,6 +35,7 @@ dependencies {
     implementation(libs.flyway.database.postgresql)
     implementation(libs.postgresql)                        // driver JDBC
     implementation(libs.password4j)                        // Argon2id (ADR-015)
+    implementation(libs.angus.mail)                        // correo por SMTP de Gmail (ADR-018)
 
     testImplementation(libs.ktor.server.test.host)         // probar rutas sin abrir un puerto
     testImplementation(libs.kotlin.test.junit)
