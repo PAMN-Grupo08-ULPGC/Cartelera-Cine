@@ -59,11 +59,10 @@ El estado no se guarda: se calcula al consultar (ADR-021). Para cada asiento de 
 Una transacción de solo lectura con dos consultas: la sesión con su sala (`404` si no existe) y los asientos de la sala con un `LEFT JOIN` a `booking_seats` y `bookings`. Los asientos se devuelven ordenados por `grid_row` y `grid_column`.
 
 ### Reserva (`POST /bookings`), todo en **una sola transacción** (ADR-016)
-1. **Bloquea la fila del cliente** (`SELECT … FROM users WHERE id = ? FOR UPDATE`). Así, dos reservas simultáneas del mismo cliente van una detrás de otra y nunca chocan con el índice de «una reserva sin pagar por cliente». Clientes distintos no se esperan entre sí.
-2. **Comprueba la sesión**: si no existe → `404`; si `starts_at <= ahora` → `409 showtime-closed`.
+1. **Bloquea la fila del cliente** (`SELECT … FROM users WHERE id = ? FOR NO KEY UPDATE`). Así, dos reservas simultáneas del mismo cliente van una detrás de otra y nunca chocan con el índice de «una reserva sin pagar por cliente».
+2. **Bloquea la sesión pedida** y la de la reserva sin pagar anterior del cliente, si es otra (`FOR NO KEY UPDATE`, por id). Las reservas de una misma sesión van en fila: sin esto, borrar e insertar en `booking_seats` a la vez podía dejar a dos reservas esperándose (lo encontró la segunda validación). «Ahora» se toma después de los bloqueos y en milisegundos. Después comprueba la sesión: si no existe → `404`; si `starts_at <= ahora` → `409 showtime-closed`.
 3. **Comprueba los asientos**: cuenta cuántos de los pedidos son de la sala de la sesión. Si no son todos → `400 validation-failed` en `seatIds`.
-4. **Cancela la reserva sin pagar anterior** del cliente, si la hay: pasa a `CANCELLED` y se borran sus filas de `booking_seats`.
-5. **Libera los asientos pedidos que estén caducados**: borra de `booking_seats` las filas de esos asientos cuya reserva es `PENDING` con `expires_at <= ahora`, y marca esas reservas como `EXPIRED`. Es lo mismo que hace la limpieza, pero solo para estos asientos y sin esperarla.
+4. y 5. **Cierra las reservas que estorban**, todas juntas y bloqueadas por id (`ORDER BY id FOR UPDATE`, igual que la limpieza): la reserva sin pagar anterior del cliente, si la hay (`CANCELLED`, o `EXPIRED` si ya caducó), y las caducadas que tienen alguno de los asientos pedidos (`EXPIRED`). De cada una se actualiza primero la reserva y después se borran sus filas de `booking_seats`. Es lo mismo que hace la limpieza, pero solo para estos asientos y sin esperarla.
 6. **Crea la reserva** `PENDING` con `expires_at = ahora + 8 minutos` y `total_cents = precio × asientos`.
 7. **Inserta los asientos** en `booking_seats` con `INSERT … ON CONFLICT DO NOTHING`, **ordenados por id**. Si se insertan menos filas que asientos pedidos, alguno ya era de otra reserva viva: se lanza `SeatsUnavailableException` (`409`) y la transacción se deshace entera, también los pasos 4 a 6 (todo o nada).
 
@@ -74,7 +73,7 @@ Una transacción de solo lectura con dos consultas: la sesión con su sala (`404
 - Insertar siempre en el mismo orden evita que dos reservas de varios asientos se bloqueen mutuamente (*deadlock*).
 
 ### Cancelación (`DELETE /bookings/{id}`)
-En una transacción, busca la reserva por id **y** cliente con `FOR UPDATE`:
+En una transacción, busca la reserva por id **y** cliente con `FOR UPDATE` (una sola reserva: no puede cruzarse con otra en círculo):
 - no existe, o es de otro cliente → `404` (no se revela que exista);
 - `PAID` → `409 booking-already-paid`;
 - `PENDING` → pasa a `CANCELLED` (o a `EXPIRED` si ya había caducado) y se borran sus asientos de `booking_seats`;
@@ -83,7 +82,7 @@ En una transacción, busca la reserva por id **y** cliente con `FOR UPDATE`:
 En los tres últimos casos sin error responde `204`. Un id que no es un UUID → `404`.
 
 ### Liberación periódica (RF-11, `ExpiredBookingsJob`)
-- `BookingService.releaseExpired()` hace, en una sola sentencia, `UPDATE bookings SET status = 'EXPIRED' WHERE status = 'PENDING' AND expires_at <= ahora RETURNING id` y borra las filas de `booking_seats` de esas reservas. Usa el índice parcial `idx_bookings_pending_expires_at` de V1.
+- `BookingService.releaseExpired()` bloquea por id las reservas `PENDING` con `expires_at <= ahora` (`ORDER BY id FOR UPDATE`, con el índice parcial `idx_bookings_pending_expires_at` de V1), las marca como `EXPIRED` y después borra sus filas de `booking_seats`. Al bloquearlas en el mismo orden que la reserva, las dos nunca se esperan en círculo.
 - La tarea es una corrutina lanzada en el ámbito de la aplicación al arrancar: llama a `releaseExpired()` cada 60 segundos y se para sola cuando se para el servidor. Un error en una pasada se registra y no detiene las siguientes.
 - Los tests llaman a `releaseExpired()` directamente con el reloj adelantado, sin esperar un minuto.
 
@@ -110,7 +109,7 @@ Con `testApp { }` contra PostgreSQL real. Cada test crea **su propia sesión** e
 |---|---|
 | `SeatMapTest` | 1, el estado `HELD`, `SOLD` (reserva marcada como pagada con un `UPDATE` directo, porque el pago es la spec 004) y el asiento caducado que cuenta como libre |
 | `CreateBookingTest` | 2, 3, 5, 6 y 7; los casos límite de la hora de inicio y del mismo cliente con dos reservas a la vez |
-| `ConcurrentBookingTest` | 4: 50 clientes, el mismo asiento, 50 peticiones a la vez → un `201` y 49 `409`, y una sola fila en `booking_seats` |
+| `ConcurrentBookingTest` | 4: 50 clientes, el mismo asiento, 50 peticiones a la vez → un `201` y 49 `409`, y una sola fila en `booking_seats`; y clientes que se intercambian los asientos a la vez sin bloqueos mutuos |
 | `CancelBookingTest` | 9, 10 y 11 |
 | `ExpiredBookingsTest` | 8: tras 8 minutos el asiento está libre en el mapa y otro cliente lo reserva; `releaseExpired()` marca la reserva como `EXPIRED`, le quita los asientos y no toca reservas pagadas ni canceladas |
 | `BookingAccessTest` | 12: sin token `401`; con trabajador y administrador `403`, en las tres rutas |
@@ -134,7 +133,7 @@ No hay migración nueva. La V1 ya tiene todo lo que necesita esta spec: la clave
 
 | Riesgo | Mitigación |
 |---|---|
-| Bloqueos mutuos entre reservas de varios asientos | Los asientos se insertan siempre ordenados por id |
+| Bloqueos mutuos entre reservas y con la limpieza | Orden global `users` → `showtimes` → `bookings` → `booking_seats` (`backend/AGENTS.md`); reservas bloqueadas por id y asientos insertados por id. Tests deterministas y de intercambio de asientos lo comprueban |
 | Exposed reintenta la transacción si salta una excepción SQL | Ningún caso esperado lanza una: `ON CONFLICT DO NOTHING` para los asientos y `FOR UPDATE` en el cliente para el índice de una reserva sin pagar |
 | El test de 50 reservas tarda o se queda sin conexiones | El pool de los tests es de 2 conexiones; el test usa uno mayor (10) para que haya concurrencia real en la base de datos |
 | La tarea periódica falla y se para | Cada pasada captura y registra su error; además, el mapa y la reserva ya tratan como libres los asientos caducados |

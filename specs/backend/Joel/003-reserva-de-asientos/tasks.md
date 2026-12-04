@@ -109,5 +109,10 @@ Sin tareas: la V1 ya tiene `halls`, `seats`, `showtimes`, `bookings` y `booking_
   6. Al parar el servidor, se espera a la pasada de limpieza en curso antes de cerrar el pool.
 
   No se cambió: las claves foráneas compuestas entre `booking_seats` y `bookings` (lo garantiza el código; sería una V2) ni un test de que `configureApplication` arranca la tarea (es una línea y probarla exigiría esperar un minuto o configurar el intervalo).
-- **Avisos para la spec 004 (pago)**: bloquear la reserva con `FOR UPDATE` y comprobar `PENDING` y `expiresAt` con el `Clock`; no bloquear `users` después de `bookings` (la reserva bloquea `users` → `bookings`); crear las entradas en la misma transacción que marca la reserva como `PAID`.
+- **Segunda validación (2026-12-04)**: RECHAZADO por otro Revisor independiente, con una observación bloqueante. Se corrigió todo:
+  1. **Bloqueante**: el `DELETE` de `booking_seats` de una reserva y el `INSERT … ON CONFLICT` de otra en la misma sesión podían esperarse en círculo (dos clientes que se intercambian asientos). Ahora quien toca asientos de una sesión bloquea antes esa sesión (`FOR NO KEY UPDATE`, por id), y el orden global queda `users` → `showtimes` → `bookings` → `booking_seats`. Un test de intercambio de asientos daba `deadlock detected` en 3 de 3 ejecuciones antes del arreglo.
+  2. El test determinista crea las reservas con ids ordenados, en lugar de depender del orden de creación.
+  3. Tests por HTTP de un `showtimeId` que no es UUID y de los `id` de los asientos en la respuesta.
+  4. `plan.md` y `backend/AGENTS.md` describen el orden de bloqueo actual.
+- **Avisos para la spec 004 (pago)**: bloquear la reserva con `FOR UPDATE` y comprobar `PENDING` y `expiresAt` con el `Clock`; respetar el orden global `users` → `showtimes` → `bookings` → `booking_seats` (no bloquear `users` ni `showtimes` después de `bookings`); crear las entradas en la misma transacción que marca la reserva como `PAID`.
 - **Commit**: `docs: marcar la spec 003 como validada`
