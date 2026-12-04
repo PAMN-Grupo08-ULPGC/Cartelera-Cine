@@ -1,6 +1,6 @@
 # Tareas 005: Recuperación de contraseña (backend)
 
-> **Estado**: Aprobado en Gate 3 (2026-12-04). En implementación.  
+> **Estado**: Aprobado en Gate 3 (2026-12-04). Implementada y validada (T2.1–T4.2, 2026-12-04).  
 > **Fecha**: 2026-12-04  
 > **Spec**: [`spec.md`](spec.md) (Gate 1) · **Plan**: [`plan.md`](plan.md) (Gate 2) · **Issue**: #51  
 > **Capa**: backend · **Persona**: Joel Morera Apaza  
@@ -85,4 +85,12 @@ Sin tareas: no cambia (plan, sección 5).
 ### T4.2 Validación
 - **Qué**: `/sdd-validate`: el Revisor comprueba cada escenario de la spec contra los tests y el código, la cola de fondo y el par de cambios con el mismo código.
 - **Hecho**: el Revisor aprueba la spec, o se corrigen sus observaciones y se vuelve a validar.
+- **Resultado (2026-12-04)**: RECHAZADO a la primera por un Revisor independiente, con 165 tests en verde, por una sola observación bloqueante; APROBADO en la segunda ronda, con 169 tests en verde. Comprobó cada escenario contra su test y recorrió el cambio de contraseña contra otro cambio con el mismo código, una petición nueva de correo, el inicio de sesión y las reservas, sin bloqueos mutuos ni reintentos. Observaciones y cómo se resolvieron:
+  1. **Bloqueante**: el test del escenario 11 solo comprobaba que llegaba el correo; ahora el trabajador pone su primera contraseña (`204`) e inicia sesión (`200`).
+  2. El inicio de sesión verificaba la contraseña fuera de la transacción y creaba la sesión después: si coincidía con un cambio de contraseña, esa sesión podía crearse tras el borrado de todas y sobrevivir. Ahora se crea tras bloquear la cuenta con `FOR SHARE` y comprobar que la contraseña verificada sigue siendo la guardada (`fix: no dejar viva una sesión abierta con la contraseña anterior`). Un test nuevo lo reproduce: sin el arreglo falla en la primera o segunda ronda. Efecto secundario aceptado: el inicio de sesión de un cliente espera a que termine una reserva suya en curso, que dura milisegundos.
+  3. La cola de correos no tenía tests propios: ahora se comprueban el orden, que un fallo no detiene los siguientes ni deja datos personales en el registro, y el descarte cuando se llena.
+  4. Lo que queda en la cola al parar el servidor se pierde: documentado en `Application.kt` y `backend/AGENTS.md` (el usuario puede volver a pedir el correo).
+  5. El escenario 12 no probaba un fallo de envío: un test nuevo comprueba que un fallo con la dirección en el mensaje no la deja en el registro.
+
+  CP-14 queda cubierto en el servidor (escenarios 1, 2 y 4); en la memoria sigue «Pendiente» hasta probarlo desde la app con el correo real.
 - **Commit**: `docs: marcar la spec 005 como validada`
