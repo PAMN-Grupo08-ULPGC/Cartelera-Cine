@@ -40,6 +40,7 @@ Sin tareas: la V1 ya tiene todo lo que hace falta (plan, sección 6).
 - **Archivos**: `WorkerAccessTest`, `ConcurrentWorkerTest`.
 - **Hecho**: pasan los escenarios 9, 10 y 11 en varias rondas sin reintentos de Exposed. Una prueba de mutación (borrar los códigos después de actualizar `users` en la baja) confirma que el escenario 11 detecta el orden de bloqueo equivocado, o se anota por qué no.
 - **Commit**: `test: comprobar el acceso y las altas y bajas simultáneas de trabajadores`
+- **Resultado de la mutación**: con el orden equivocado (borrar los códigos después de actualizar `users`) el escenario 11 sigue pasando, porque el cambio de contraseña calcula Argon2 antes de abrir su transacción y las dos casi nunca coinciden dentro. Con una pausa de 300 ms en la baja, entre las dos sentencias, PostgreSQL detecta `deadlock detected`, Exposed reintenta y el test falla en la comprobación de reintentos. Con el orden correcto y la misma pausa, el test pasa. Por tanto, el test detecta el orden equivocado cuando las transacciones coinciden, pero no lo fuerza.
 
 ---
 
