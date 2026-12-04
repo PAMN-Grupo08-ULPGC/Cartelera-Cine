@@ -20,3 +20,10 @@ admin:
 
 qr:
   secret: "$?QR_SECRET"   # clave para firmar los QR (ADR-017); obligatoria, al menos 32 caracteres
+
+passwordReset:
+  url: "$?PASSWORD_RESET_URL"   # dirección base del enlace del correo de recuperación; obligatoria
+
+email:
+  gmailAddress: "$?GMAIL_ADDRESS"           # opcionales pero juntas (ADR-018); sin ellas, el correo va al registro
+  gmailAppPassword: "$?GMAIL_APP_PASSWORD"
