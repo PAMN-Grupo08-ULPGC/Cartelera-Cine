@@ -13,6 +13,8 @@ Reglas para todas las tareas:
 - Para los tests con base de datos, Docker Desktop tiene que estar abierto.
 - Cada test usa `BookingFixtures`: su propio reloj, su propia sesión de cine y sus propios clientes. Las reservas se crean con `POST /bookings`.
 
+> **Progreso**: T2.1–T2.5 completadas (129 tests en verde). Siguiente: T3.1 (PR del contrato).
+
 ---
 
 ## T1 · Persistencia
@@ -53,7 +55,8 @@ Sin tareas: la V1 ya tiene `bookings.paid_at` y la tabla `tickets` con sus restr
 ### T2.5 Concurrencia del pago (RNF-03)
 - **Archivos**: `ConcurrentPaymentTest`, `SeatMapTest`.
 - **Qué**: varios pagos a la vez de la misma reserva; un pago a la vez que su cancelación y a la vez que `releaseExpired()`, con la reserva a punto de caducar. Con un pool de 10, como en el test de 50 reservas. `SeatMapTest` obtiene el estado `SOLD` con un pago real.
-- **Hecho**: en los pagos simultáneos, un `201`, el resto `200` con la misma compra y exactamente una entrada por asiento; en los cruces, ningún `500` y un estado final coherente en la base de datos (pagada con todas sus entradas, o cerrada sin ninguna), repetido en varias rondas. Una prueba de mutación (quitar el `FOR UPDATE` del pago) confirma que el test detecta las entradas duplicadas.
+- **Hecho**: en los pagos simultáneos, un `201`, el resto `200` con la misma compra y exactamente una entrada por asiento; en los cruces, ningún `500` y un estado final coherente en la base de datos (pagada con todas sus entradas, o cerrada sin ninguna), repetido en varias rondas. Una prueba de mutación (quitar el `FOR UPDATE` del pago) confirma que los tests detectan el fallo.
+- **Resultado (2026-12-04)**: sin el `FOR UPDATE` no salen entradas duplicadas, porque lo impide `UNIQUE (showtime_id, seat_id)` de `tickets`: el segundo pago choca con esa clave y Exposed reintenta la transacción. La mutación la detectan dos tests: el de pagos simultáneos (intento fallido por `tickets_showtime_id_seat_id_key`) y el de pago contra cancelación (la cancelación respondía `204` sobre una reserva que acababa pagada). Para que el pago compita de verdad con la limpieza, esta usa un segundo reloj ya en `expiresAt`: con un único reloj, si el pago ve la reserva vigente, la limpieza también.
 - **Spec**: escenarios 6 y 7, RNF-03.
 - **Commit**: `test: comprobar pagos simultáneos de la misma reserva`
 
