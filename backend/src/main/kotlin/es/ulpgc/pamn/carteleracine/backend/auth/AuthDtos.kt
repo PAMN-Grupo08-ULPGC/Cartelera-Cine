@@ -34,6 +34,31 @@ data class LoginRequest(val email: String, val password: String) {
     override fun toString() = "LoginRequest(***)"
 }
 
+/** Cuerpo de POST /auth/password-reset-requests (RF-15): las mismas reglas del correo que en el registro. */
+@Serializable
+data class PasswordResetRequest(val email: String) : Validatable {
+    val normalizedEmail: String get() = normalizeEmail(email)
+
+    override fun validate() = fieldRules {
+        email("email", normalizedEmail)
+        maxLength("email", normalizedEmail, UsersTable.EMAIL_MAX_LENGTH)
+    }
+
+    override fun toString() = "PasswordResetRequest(***)"
+}
+
+/** Cuerpo de POST /auth/password-resets: el código del correo y la contraseña nueva, con las reglas del registro. */
+@Serializable
+data class PasswordReset(val token: String, val newPassword: String) : Validatable {
+    override fun validate() = fieldRules {
+        notBlank("token", token)
+        minLength("newPassword", newPassword, MIN_PASSWORD_LENGTH)
+        maxLength("newPassword", newPassword, MAX_PASSWORD_LENGTH)
+    }
+
+    override fun toString() = "PasswordReset(***)"
+}
+
 /** Datos públicos de una cuenta: nunca lleva la contraseña ni su hash. */
 @Serializable
 data class UserResponse(val id: String, val name: String, val email: String, val role: Role)
