@@ -1,6 +1,6 @@
 # Tareas 006: Cuentas de trabajador (backend)
 
-> **Estado**: Aprobado en Gate 3 (2026-12-04) por el implementador, con el permiso del usuario para avanzar sin preguntar. En implementación.  
+> **Estado**: Aprobado en Gate 3 (2026-12-04) por el implementador, con el permiso del usuario para avanzar sin preguntar. Implementadas T2.1–T4.1 (2026-12-04); falta la validación (T4.2).  
 > **Fecha**: 2026-12-04  
 > **Spec**: [`spec.md`](spec.md) (Gate 1) · **Plan**: [`plan.md`](plan.md) (Gate 2) · **Issue**: #13  
 > **Capa**: backend · **Persona**: Joel Morera Apaza  
@@ -55,6 +55,7 @@ Sin tareas: no cambia (plan, sección 5).
 ### T4.1 Prueba de punta a punta y documentación
 - **Qué**: con el servidor local y el envío de desarrollo, como administrador: alta de un trabajador, lectura del correo en el registro, el trabajador pone su contraseña e inicia sesión, cambio de nombre, baja (su sesión y su inicio de sesión dan `401`) y reactivación. Actualizar `backend/AGENTS.md`, `README.md` y `specs/backend/Joel/README.md`.
 - **Commit**: `docs: actualizar el estado tras la spec 006`
+- **Resultado** (2026-12-04, servidor local con el envío de desarrollo): alta `201` con el nombre recortado y el correo en minúsculas; el correo de bienvenida aparece en el registro con su enlace; el trabajador pone su contraseña (`204`) e inicia sesión (`200`, rol `WORKER`); con su token, el panel responde `403`, y sin token `401`; cambio de nombre `200` con `hasPassword` true; dos bajas `204`; después, su sesión y su inicio de sesión dan `401`; reactivación `200` y vuelve a iniciar sesión (`200`).
 
 ### T4.2 Validación
 - **Qué**: `/sdd-validate` con un Revisor independiente; se corrigen sus observaciones.

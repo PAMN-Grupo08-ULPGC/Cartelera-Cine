@@ -1,6 +1,6 @@
 # Spec 006: Cuentas de trabajador (backend)
 
-> **Estado**: Gate 1 aprobado (2026-12-04): las dudas las resolvió el implementador con el permiso del usuario para avanzar sin preguntar; están en la sección 7 para su revisión.  
+> **Estado**: Gate 1 aprobado (2026-12-04): las dudas las resolvió el implementador con el permiso del usuario para avanzar sin preguntar; están en la sección 7 para su revisión. Plan (Gate 2) y tareas (Gate 3) aprobados; implementada (2026-12-04).  
 > **Fecha**: 2026-12-04  
 > **Trazabilidad**: HU-02 · RF-16 · RF-02 (inicio de sesión del trabajador) · RNF-05 · RNF-07 · CP-15 (según `docs/memoria/memoria.tex`) · ADR-012, ADR-014, ADR-018, ADR-021 (`MEMORY.md`)  
 > **Capa**: backend · **Persona**: Joel Morera Apaza  
@@ -136,3 +136,4 @@ En principio no hace falta cambiar el contrato; el plan lo confirmará.
 4. **La baja borra también los códigos sin usar** → un enlace pendiente no sirve aunque la cuenta se reactive después.
 5. **`isActive: false` en `PATCH`** → `400`: el contrato lo fija con `const: true` y la baja tiene su propia ruta.
 6. **Solo cuentas de trabajador** → las rutas no ven clientes ni administradores (`404`), así que el administrador no puede darse de baja a sí mismo ni tocar cuentas de clientes.
+7. **Cambio de correo de un trabajador de baja** (decidido al implementar) → se borran sus códigos como en la decisión 3, pero no se envía correo de bienvenida: su código no serviría mientras siga de baja. Si se reactiva sin contraseña, pide el correo desde «¿Olvidaste tu contraseña?».
