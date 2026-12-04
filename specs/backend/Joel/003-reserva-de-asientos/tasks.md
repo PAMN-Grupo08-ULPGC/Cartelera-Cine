@@ -1,6 +1,6 @@
 # Tareas 003: Selección y reserva de asientos (backend)
 
-> **Estado**: Aprobado en Gate 3 (2026-12-03). Implementada: T2.1–T4.1 hechas; pendiente de la validación (T4.2).  
+> **Estado**: Aprobado en Gate 3 (2026-12-03). Implementada y validada (T2.1–T4.2, 2026-12-04).  
 > **Fecha**: 2026-12-03  
 > **Spec**: [`spec.md`](spec.md) (Gate 1) · **Plan**: [`plan.md`](plan.md) (Gate 2) · **Issues**: #17 y #22  
 > **Capa**: backend · **Persona**: Joel Morera Apaza  
@@ -13,7 +13,7 @@ Reglas para todas las tareas:
 - Para los tests con base de datos, Docker Desktop tiene que estar abierto.
 - Cada test crea su propia sesión de cine en una sala del seed, con una hora futura respecto al `TestClock`, y sus propios clientes con el registro de la spec 002.
 
-> **Progreso**: T2.1–T4.1 completadas (104 tests en verde). Pendiente: T4.2 y el PR a `develop`, cuando las specs 001 y 002 estén fusionadas.
+> **Progreso**: T2.1–T4.2 completadas (107 tests en verde). Pendiente: el PR a `develop`, cuando las specs 001 y 002 estén fusionadas.
 
 ---
 
@@ -114,5 +114,10 @@ Sin tareas: la V1 ya tiene `halls`, `seats`, `showtimes`, `bookings` y `booking_
   2. El test determinista crea las reservas con ids ordenados, en lugar de depender del orden de creación.
   3. Tests por HTTP de un `showtimeId` que no es UUID y de los `id` de los asientos en la respuesta.
   4. `plan.md` y `backend/AGENTS.md` describen el orden de bloqueo actual.
+- **Tercera validación (2026-12-04)**: APROBADO por otro Revisor independiente, con 107 tests en verde y sin observaciones bloqueantes. Revisó los 12 escenarios contra el contrato 1.2.0 y cada par de transacciones (reservar, cancelar y limpiar) con el orden real de sus sentencias. Observaciones no bloqueantes:
+  1. La regla de bloqueo de `backend/AGENTS.md` se precisó: bloquea la sesión quien inserta asientos; cancelar y limpiar solo borran los de reservas que ya tienen bloqueadas.
+  2. El aislamiento READ COMMITTED, del que depende que PostgreSQL vuelva a comprobar las filas tras esperar un bloqueo, es el valor por defecto pero no está fijado en la configuración. Queda para una spec de infraestructura.
+  3. Falta un test de cancelar y reservar a la vez el mismo asiento (seguro según el análisis).
+  4. Si un usuario se borrara entre autenticarse y reservar, `lockCustomer` daría `500`. Hoy no se borran usuarios.
 - **Avisos para la spec 004 (pago)**: bloquear la reserva con `FOR UPDATE` y comprobar `PENDING` y `expiresAt` con el `Clock`; respetar el orden global `users` → `showtimes` → `bookings` → `booking_seats` (no bloquear `users` ni `showtimes` después de `bookings`); crear las entradas en la misma transacción que marca la reserva como `PAID`.
 - **Commit**: `docs: marcar la spec 003 como validada`

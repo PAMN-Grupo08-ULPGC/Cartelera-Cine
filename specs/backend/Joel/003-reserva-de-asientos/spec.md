@@ -1,6 +1,6 @@
 # Spec 003: Selección y reserva de asientos (backend)
 
-> **Estado**: Gate 1 aprobado (2026-12-03). Plan (Gate 2) y tareas (Gate 3) aprobados; implementada (T2.1–T4.1), pendiente de validar.  
+> **Estado**: Gate 1 aprobado (2026-12-03). Plan (Gate 2) y tareas (Gate 3) aprobados; implementada y validada (2026-12-04).  
 > **Fecha**: 2026-12-03  
 > **Trazabilidad**: HU-06 · RF-07 · RF-11 · RNF-03 · RNF-05 · RNF-07 · CU-01 (pasos 3–5 y flujo 4a) (según `docs/memoria/memoria.tex`) · ADR-016, ADR-021 (`MEMORY.md`)  
 > **Capa**: backend · **Persona**: Joel Morera Apaza  
