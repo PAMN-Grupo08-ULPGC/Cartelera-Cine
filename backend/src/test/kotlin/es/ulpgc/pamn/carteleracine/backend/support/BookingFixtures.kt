@@ -11,6 +11,8 @@ import es.ulpgc.pamn.carteleracine.backend.bookings.BookingStatus
 import es.ulpgc.pamn.carteleracine.backend.bookings.BookingsTable
 import es.ulpgc.pamn.carteleracine.backend.catalog.SeatsTable
 import es.ulpgc.pamn.carteleracine.backend.catalog.ShowtimesTable
+import es.ulpgc.pamn.carteleracine.backend.tickets.QrCodeSigner
+import es.ulpgc.pamn.carteleracine.backend.tickets.TicketsTable
 import io.ktor.client.HttpClient
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -27,6 +29,7 @@ import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.update
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -125,6 +128,22 @@ object BookingFixtures {
             .map { it[BookingSeatsTable.bookingId] }
     }
 
+    /** Entradas de una reserva: un pago correcto crea una por asiento y ninguna más (RNF-03). */
+    fun ticketsOf(bookingId: UUID): Long = transaction(database) {
+        TicketsTable.selectAll().where { TicketsTable.bookingId eq bookingId }.count()
+    }
+
+    /**
+     * Marca una entrada como validada, como hará la validación por QR (HU-09), para probar el estado USED.
+     * [validatedBy] puede ser cualquier usuario: la clave foránea solo exige que exista.
+     */
+    fun markTicketUsed(ticketId: UUID, validatedBy: UUID, at: Instant) = transaction(database) {
+        TicketsTable.update({ TicketsTable.id eq ticketId }) {
+            it[usedAt] = at.atOffset(ZoneOffset.UTC)
+            it[TicketsTable.validatedBy] = validatedBy   // el CHECK de V1 exige los dos campos juntos
+        }
+    }
+
     /** Token de una cuenta nueva con [role], con el mismo reloj que la app (el seed no tiene administrador). */
     suspend fun sessionFor(role: Role, clock: Clock): String = accountWithSession(role, clock).token
 
@@ -147,5 +166,5 @@ object BookingFixtures {
     }
 
     /** Para llamar a releaseExpired() directamente, sin esperar a la tarea periódica. */
-    fun bookingService(clock: Clock) = BookingService(database, BookingRepository(), clock)
+    fun bookingService(clock: Clock) = BookingService(database, BookingRepository(), clock, QrCodeSigner(TEST_QR_SECRET))
 }

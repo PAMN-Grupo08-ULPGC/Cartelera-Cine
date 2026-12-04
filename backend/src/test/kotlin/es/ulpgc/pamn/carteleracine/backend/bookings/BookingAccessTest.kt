@@ -43,6 +43,7 @@ class BookingAccessTest {
                     }
                 },
                 { token -> client.delete("/api/v1/bookings/${UUID.randomUUID()}") { token?.let { bearerAuth(it) } } },
+                { token -> client.post("/api/v1/bookings/${UUID.randomUUID()}/payment") { token?.let { bearerAuth(it) } } },
             )
             val expected = listOf(
                 null to (HttpStatusCode.Unauthorized to ProblemTypes.UNAUTHENTICATED),
