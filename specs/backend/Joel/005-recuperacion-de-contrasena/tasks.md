@@ -1,6 +1,6 @@
 # Tareas 005: Recuperación de contraseña (backend)
 
-> **Estado**: Borrador (Fase `/sdd-tasks` — Pendiente de aprobación en Gate 3)  
+> **Estado**: Aprobado en Gate 3 (2026-12-04). En implementación.  
 > **Fecha**: 2026-12-04  
 > **Spec**: [`spec.md`](spec.md) (Gate 1) · **Plan**: [`plan.md`](plan.md) (Gate 2) · **Issue**: #51  
 > **Capa**: backend · **Persona**: Joel Morera Apaza  

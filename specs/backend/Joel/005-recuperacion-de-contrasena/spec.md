@@ -1,6 +1,6 @@
 # Spec 005: Recuperación de contraseña (backend)
 
-> **Estado**: Gate 1 aprobado (2026-12-04). Plan aprobado en Gate 2; pendiente de las tareas (Gate 3).  
+> **Estado**: Gate 1 aprobado (2026-12-04). Plan (Gate 2) y tareas (Gate 3) aprobados; en implementación.  
 > **Fecha**: 2026-12-04  
 > **Trazabilidad**: HU-12 · RF-15 · RF-16 (primera contraseña del trabajador) · RNF-05 · RNF-07 · RNF-10 · CP-14 (según `docs/memoria/memoria.tex`) · ADR-006, ADR-014, ADR-015, ADR-018, ADR-021 (`MEMORY.md`)  
 > **Capa**: backend · **Persona**: Joel Morera Apaza  
