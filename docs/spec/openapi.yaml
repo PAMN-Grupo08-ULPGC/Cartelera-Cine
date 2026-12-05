@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Cartelera de Cine API
-  version: 1.2.0
+  version: 1.3.0
   description: |
     Contrato único entre la app Android, el panel de administración y el backend.
     Convenciones comunes a todos los endpoints:
@@ -323,6 +323,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Purchase' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '410':
           description: La reserva caducó o se canceló (`/problems/booking-expired`).
