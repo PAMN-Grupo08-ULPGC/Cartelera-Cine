@@ -1,3 +1,26 @@
 <resources>
-    <string name="app_name">CarteleraCine</string>
+    <string name="app_name">Cartelera de Cine</string>
+
+    <!-- Campos comunes de autenticación -->
+    <string name="field_email">Correo electrónico</string>
+    <string name="field_email_placeholder">nombre@correo.com</string>
+    <string name="field_password">Contraseña</string>
+    <string name="show_password">Mostrar contraseña</string>
+    <string name="hide_password">Ocultar contraseña</string>
+    <string name="input_error_required">Este campo es obligatorio</string>
+    <string name="input_error_invalid_email">Escribe un correo válido</string>
+    <string name="input_error_too_short">Mínimo 8 caracteres</string>
+    <string name="input_error_too_long">Es demasiado largo</string>
+    <string name="error_network">No hay conexión. Comprueba tu red e inténtalo de nuevo.</string>
+    <string name="error_unexpected">Algo ha salido mal. Inténtalo de nuevo.</string>
+
+    <!-- Inicio de sesión -->
+    <string name="login_subtitle">Inicia sesión para reservar asientos y comprar tus entradas.</string>
+    <string name="login_forgot_password">¿Has olvidado tu contraseña?</string>
+    <string name="login_submit">Iniciar sesión</string>
+    <string name="login_or">o</string>
+    <string name="login_create_account">Crear una cuenta</string>
+    <string name="login_continue_as_guest">Seguir viendo la cartelera sin cuenta</string>
+    <string name="login_error_invalid_credentials">Correo o contraseña incorrectos</string>
+    <string name="login_error_admin_account">Esta cuenta es de administración: usa el panel web.</string>
 </resources>
