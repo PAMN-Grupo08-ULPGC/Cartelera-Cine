@@ -7,14 +7,14 @@
 ---
 
 ## 1. Estado Actual y Fases
-- **Fase actual**: Implementación (milestone `M2 - Implementación`). El análisis está cerrado en `docs/memoria/memoria.tex` (actores, RF, RNF, HU y casos de uso CU-01/CU-02); proyecto Android base en `app/` y esqueleto del backend en `backend/` con `GET /api/v1/health` (issue #11). Contrato de la API v1 acordado en `docs/spec/openapi.yaml` para todas las HU (ADR-012). La spec 001 (backend) está implementada y validada por el Revisor (2026-12-03): T1.1–T4.1 hechas. Próximo hito: fusionar el PR #64 (T2.2–T2.6) y abrir el PR final de la rama `feature/58-admin-health-registro` (T2.7–T4.2, `Closes #58`).
+- **Fase actual**: Implementación (milestone `M2 - Implementación`). El análisis está cerrado en `docs/memoria/memoria.tex` (actores, RF, RNF, HU y casos de uso CU-01/CU-02); proyecto Android base en `app/` y esqueleto del backend en `backend/` con `GET /api/v1/health` (issue #11). Contrato de la API v1 acordado en `docs/spec/openapi.yaml` para todas las HU (ADR-012). La spec `backend/Joel/001-infraestructura-base` está fusionada en `develop` (PR #64 y #65, `Closes #58`), igual que el contrato 1.2.0 (PR #66). Las specs `backend/Joel/002-registro-e-inicio-de-sesion` y `backend/Joel/003-reserva-de-asientos` están implementadas y validadas, a la espera de revisión en los PR #67 y #68 (el #68 va encadenado sobre el #67).
   - Actores: Invitado (ACT-01), Cliente (ACT-02), Trabajador (ACT-03), Servicio externo (ACT-04) y Administrador (ACT-05).
   - Requisitos RF-01 a RF-17, RNF-01 a RNF-10, historias HU-01 a HU-13 y casos de prueba CP-01 a CP-15.
   - Cifras fijadas: aviso previo 1 hora antes (RF-12), enlace de recuperación de contraseña de 30 minutos y un solo uso (RF-15), prueba de carga con 100 usuarios (RNF-04).
   - Prototipos de Figma en `docs/memoria/figuras/mockups/`.
   - Pendiente de reflejar en la memoria por el contrato: CU-02 3b pasa a «entrada fuera de horario» (se acepta desde 30 minutos antes del inicio hasta el final de la película) y el registro no verifica el correo (limitación conocida).
-- **Próximo hito**: Continuar la spec `backend/Joel/001-infraestructura-base` por T2.7; en paralelo, crear las specs de `app` y `admin` que falten.
-- **Última actualización**: 2026-12-03
+- **Próximo hito**: Fusionar los PR #67 y #68, por ese orden, y empezar la spec del pago (HU-07, #18) en una rama encadenada sobre `feature/17-reserva-asientos`, siguiendo los avisos de `specs/backend/Joel/003-reserva-de-asientos/tasks.md` (T4.2); en paralelo, crear las specs de `app` y `admin` que falten.
+- **Última actualización**: 2026-12-04
 
 ---
 
@@ -70,15 +70,17 @@
 
 ## 5. Registro de Especificaciones y Roadmap SDD
 Especificaciones en curso:
-- [ ] **backend/Joel/001-infraestructura-base**: base técnica del backend (RNF-01, 03, 04, 05, 07, 10; issue #58) — *Fase: Validada (T1.1–T4.1 hechas; pendiente el PR final)*
+- [x] **backend/Joel/001-infraestructura-base**: base técnica del backend (RNF-01, 03, 04, 05, 07, 10; issue #58) — *Fase: Validada y fusionada (PR #64 y #65)*
+- [ ] **backend/Joel/002-registro-e-inicio-de-sesion**: registro, inicio y cierre de sesión y perfil (HU-01, HU-03; RF-01, 02, 03; issues #12 y #14) — *Fase: Validada (PR #67 en revisión)*
+- [ ] **backend/Joel/003-reserva-de-asientos**: mapa de asientos, reserva todo o nada, cancelación y liberación de reservas caducadas (HU-06; RF-07, RF-11, RNF-03; issues #17 y #22) — *Fase: Validada (PR #68 en revisión, encadenado sobre el #67)*
 
 Candidatas a spec a partir de las historias de usuario de la memoria (numeración y orden por confirmar):
-- [ ] **HU-01**: Registro de cliente (RF-01) — *Fase: Pendiente*
+- [ ] **HU-01**: Registro de cliente (RF-01) — *Fase: Backend validado (spec 002); falta la app*
 - [ ] **HU-02**: Cuentas de trabajador creadas por el administrador desde el panel (RF-16) — *Fase: Pendiente*
-- [ ] **HU-03**: Inicio y cierre de sesión (RF-02, RF-03) — *Fase: Pendiente*
+- [ ] **HU-03**: Inicio y cierre de sesión (RF-02, RF-03) — *Fase: Backend validado (spec 002); falta la app*
 - [ ] **HU-04**: Consulta y búsqueda en cartelera, también sin sesión (RF-04, RF-05) — *Fase: Pendiente*
 - [ ] **HU-05**: Detalle de película y sesiones (RF-06) — *Fase: Pendiente*
-- [ ] **HU-06**: Selección y reserva de asientos (RF-07, RF-11, CU-01) — *Fase: Pendiente*
+- [ ] **HU-06**: Selección y reserva de asientos (RF-07, RF-11, CU-01) — *Fase: Backend validado (spec 003); falta la app*
 - [ ] **HU-07**: Pago de la reserva (RF-08, CU-01) — *Fase: Pendiente*
 - [ ] **HU-08**: Mis entradas e historial (RF-09) — *Fase: Pendiente*
 - [ ] **HU-09**: Validación de entradas por QR (RF-10, CU-02) — *Fase: Pendiente*

@@ -33,7 +33,15 @@ class FieldRulesTest {
     }
 
     @Test
+    fun `uuid accepts the canonical form and rejects anything else`() {
+        assertTrue(fieldRules { uuid("seatIds[0]", "a0000000-0000-0000-0000-000000000011") }.isEmpty())
+        assertTrue(fieldRules { uuid("seatIds[0]", "A0000000-0000-0000-0000-00000000001F") }.isEmpty())
+        listOf("abc", "1-1-1-1-1", "a0000000-0000-0000-0000-00000000001", "a0000000-0000-0000-0000-000000000011 ")
+            .forEach { assertEquals(1, fieldRules { uuid("seatIds[0]", it) }.size, "debería rechazar «$it»") }
+    }
+
+    @Test
     fun `rules ignore missing values`() {
-        assertTrue(fieldRules { minLength("a", null, 8); notBlank("b", null); email("c", null) }.isEmpty())
+        assertTrue(fieldRules { minLength("a", null, 8); notBlank("b", null); email("c", null); uuid("d", null) }.isEmpty())
     }
 }

@@ -16,3 +16,6 @@ open class ApiException(
     open fun toProblemDetail(instance: String) =
         ProblemDetail(type = type, title = title, status = status.value, instance = instance, errors = errors)
 }
+
+/** No existe, o no es del usuario que lo pide: en ambos casos no se revela nada. */
+class NotFoundException : ApiException(HttpStatusCode.NotFound, ProblemTypes.NOT_FOUND, "Resource not found")
