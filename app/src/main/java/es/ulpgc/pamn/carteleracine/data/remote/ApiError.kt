@@ -34,3 +34,7 @@ private fun HttpException.problemDetailOrNull(): ProblemDetail? {
     val body = response()?.errorBody()?.string() ?: return null
     return runCatching { ApiJson.decodeFromString<ProblemDetail>(body) }.getOrNull()
 }
+
+/** El servidor rechazó [field] por no ser válido (400 validation-failed con errores por campo). */
+fun ApiError.isInvalidField(field: String) = this is ApiError.Problem &&
+    type == ProblemTypes.VALIDATION_FAILED && fieldErrors.any { it.field == field }
