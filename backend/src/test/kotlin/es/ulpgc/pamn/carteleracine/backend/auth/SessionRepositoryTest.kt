@@ -32,7 +32,10 @@ class SessionRepositoryTest {
         val repository = SessionRepository(database, TestClock())
         val token = repository.create(CUSTOMER_ID)
 
-        assertEquals(UserPrincipal(CUSTOMER_ID, Role.CUSTOMER), repository.findUserByToken(token))
+        assertEquals(
+            UserPrincipal(CUSTOMER_ID, Role.CUSTOMER, SessionTokens.fingerprintOf(token)),
+            repository.findUserByToken(token),
+        )
         assertEquals("1", TestDatabase.queryOne(url,
             "SELECT count(*) FROM sessions WHERE token_hash = '${SessionTokens.fingerprintOf(token)}'"))
     }
@@ -52,6 +55,18 @@ class SessionRepositoryTest {
         assertNotNull(repository.findUserByToken(token))
         clock.advance(JUST_UNDER_POSTGRES_PRECISION)                   // justo en el instante límite
         assertNull(repository.findUserByToken(token))
+    }
+
+    @Test
+    fun `deleting a session keeps the other sessions of the same user`() = runBlocking<Unit> {
+        val repository = SessionRepository(database, TestClock())
+        val closed = repository.create(CUSTOMER_ID)
+        val stillOpen = repository.create(CUSTOMER_ID)
+
+        repository.delete(SessionTokens.fingerprintOf(closed))
+
+        assertNull(repository.findUserByToken(closed))
+        assertNotNull(repository.findUserByToken(stillOpen))
     }
 
     @Test
