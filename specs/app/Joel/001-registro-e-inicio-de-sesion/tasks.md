@@ -1,6 +1,6 @@
 # Tareas app/Joel/001: Registro, inicio y cierre de sesión (app)
 
-> **Estado**: Gate 3 aprobado (2026-12-05). En implementación.  
+> **Estado**: Gate 3 aprobado (2026-12-05). T3.1–T3.9 completadas; T4.1 bloqueada por el #10.  
 > **Fecha**: 2026-12-05  
 > **Spec**: [`spec.md`](spec.md) (Gate 1) · **Plan**: [`plan.md`](plan.md) (Gate 2) · **Issues**: #12 y #14  
 > **Capa**: app · **Persona**: Joel Morera Apaza  
@@ -11,7 +11,7 @@ Reglas para todas las tareas:
 - Se entregan en bloques de unas 50 líneas como máximo, con la explicación antes del código.
 - Una tarea está terminada cuando `.\gradlew.bat test` pasa completo y se cumple su criterio de «Hecho». Entonces se commitea por separado, con Conventional Commits y «Relacionado con #12» o «Relacionado con #14».
 
-> **Progreso**: ninguna tarea completada todavía.
+> **Progreso**: T3.1–T3.9 completadas (35 tests en verde). Revisión manual en el emulador contra el backend local (2026-12-05), con un `MainActivity` temporal que no se subió: errores de campos vacíos, registro (`201`), cierre de sesión (`204`), login incorrecto (`401`) y correcto (`200`). Pendiente: T4.1 cuando el #10 esté en `develop`, y T4.2.
 
 ---
 
