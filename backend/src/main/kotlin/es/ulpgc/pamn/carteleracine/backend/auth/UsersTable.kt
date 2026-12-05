@@ -16,6 +16,7 @@ object UsersTable : Table("users") {
     val passwordHash = text("password_hash").nullable()   // nulo hasta que el trabajador elige contraseña
     val role = enumerationByName<Role>("role", ROLE_MAX_LENGTH)
     val isActive = bool("is_active")
+    val createdAt = timestampWithTimeZone("created_at")
     val updatedAt = timestampWithTimeZone("updated_at")
     override val primaryKey = PrimaryKey(id)
 }

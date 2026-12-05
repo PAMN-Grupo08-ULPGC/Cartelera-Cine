@@ -1,5 +1,8 @@
 package es.ulpgc.pamn.carteleracine.backend
 
+import es.ulpgc.pamn.carteleracine.backend.admin.WorkerRepository
+import es.ulpgc.pamn.carteleracine.backend.admin.WorkerService
+import es.ulpgc.pamn.carteleracine.backend.admin.workerRoutes
 import es.ulpgc.pamn.carteleracine.backend.auth.AuthService
 import es.ulpgc.pamn.carteleracine.backend.auth.PasswordResetRepository
 import es.ulpgc.pamn.carteleracine.backend.auth.PasswordResetService
@@ -16,6 +19,7 @@ import es.ulpgc.pamn.carteleracine.backend.auth.configureAuthentication
 import es.ulpgc.pamn.carteleracine.backend.auth.createInitialAdminIfMissing
 import es.ulpgc.pamn.carteleracine.backend.config.toAppConfig
 import es.ulpgc.pamn.carteleracine.backend.database.connectDatabase
+import es.ulpgc.pamn.carteleracine.backend.email.EmailMessage
 import es.ulpgc.pamn.carteleracine.backend.email.EmailQueue
 import es.ulpgc.pamn.carteleracine.backend.email.EmailSender
 import es.ulpgc.pamn.carteleracine.backend.email.LogEmailSender
@@ -65,14 +69,20 @@ fun Application.configureApplication(clock: Clock, emailSender: EmailSender? = n
     val bookings = BookingService(database, BookingRepository(), clock, QrCodeSigner(config.qrSecret))
     val expiredBookingsJob = launchExpiredBookingsJob(RELEASE_INTERVAL) { bookings.releaseExpired() }   // RF-11
     val sender = emailSender ?: config.email?.let(::SmtpEmailSender) ?: LogEmailSender
-    val passwordResets = PasswordResetService(database, PasswordResetRepository(), sender, config.passwordResetUrl, clock)
+    val resetCodes = PasswordResetRepository()   // la comparten la recuperación y el alta de trabajadores
+    val passwordResets = PasswordResetService(database, resetCodes, sender, config.passwordResetUrl, clock)
     val resetRequests = EmailQueue<String>(this) { passwordResets.sendResetEmail(it) }   // RF-15
+    val outgoingEmails = EmailQueue<EmailMessage>(this) { sender.send(it) }              // correos ya compuestos (RF-16)
+    val workers = WorkerService(
+        database, WorkerRepository(), resetCodes, outgoingEmails, config.passwordResetUrl, clock,
+    )
     // Al parar, se espera a que acaben la pasada de limpieza y el correo en curso antes de cerrar el pool. Lo que
     // quede en la cola se pierde: es aceptable, porque quien no reciba el correo puede volver a pedirlo
     monitor.subscribe(ApplicationStopping) {
         runBlocking {
             expiredBookingsJob.cancelAndJoin()
             resetRequests.job.cancelAndJoin()
+            outgoingEmails.job.cancelAndJoin()
         }
     }
     configureAuthentication(sessions)
@@ -84,6 +94,7 @@ fun Application.configureApplication(clock: Clock, emailSender: EmailSender? = n
             healthRoutes(database)
             authRoutes(auth)
             passwordResetRoutes(resetRequests, passwordResets)
+            workerRoutes(workers)
             bookingRoutes(bookings)
         }
     }
