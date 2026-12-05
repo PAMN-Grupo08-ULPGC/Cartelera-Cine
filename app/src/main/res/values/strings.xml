@@ -35,4 +35,9 @@
     <string name="register_password_hint">Mínimo 8 caracteres.</string>
     <string name="register_submit">Crear cuenta</string>
     <string name="register_go_to_login">¿Ya tienes cuenta? Inicia sesión</string>
+
+    <!-- Cuenta -->
+    <string name="account_title">Tu cuenta</string>
+    <string name="account_subtitle">Gestiona tu sesión o vuelve a la pantalla anterior.</string>
+    <string name="account_logout">Cerrar sesión</string>
 </resources>
