@@ -1,6 +1,9 @@
 package es.ulpgc.pamn.carteleracine.backend
 
 import es.ulpgc.pamn.carteleracine.backend.auth.AuthService
+import es.ulpgc.pamn.carteleracine.backend.auth.PasswordResetRepository
+import es.ulpgc.pamn.carteleracine.backend.auth.PasswordResetService
+import es.ulpgc.pamn.carteleracine.backend.auth.passwordResetRoutes
 import es.ulpgc.pamn.carteleracine.backend.auth.SessionRepository
 import es.ulpgc.pamn.carteleracine.backend.auth.UserRepository
 import es.ulpgc.pamn.carteleracine.backend.bookings.BookingRepository
@@ -13,6 +16,10 @@ import es.ulpgc.pamn.carteleracine.backend.auth.configureAuthentication
 import es.ulpgc.pamn.carteleracine.backend.auth.createInitialAdminIfMissing
 import es.ulpgc.pamn.carteleracine.backend.config.toAppConfig
 import es.ulpgc.pamn.carteleracine.backend.database.connectDatabase
+import es.ulpgc.pamn.carteleracine.backend.email.EmailQueue
+import es.ulpgc.pamn.carteleracine.backend.email.EmailSender
+import es.ulpgc.pamn.carteleracine.backend.email.LogEmailSender
+import es.ulpgc.pamn.carteleracine.backend.email.SmtpEmailSender
 import es.ulpgc.pamn.carteleracine.backend.errors.AppJson
 import es.ulpgc.pamn.carteleracine.backend.errors.configureErrorHandling
 import es.ulpgc.pamn.carteleracine.backend.health.healthRoutes
@@ -41,8 +48,11 @@ private val requestLogger = LoggerFactory.getLogger("Requests")
 /** Punto de entrada que llama EngineMain según application.yaml. */
 fun Application.module() = configureApplication(Clock.systemUTC())
 
-/** Monta el servidor en orden: configuración → base de datos → plugins → rutas (ADR-020). */
-fun Application.configureApplication(clock: Clock) {
+/**
+ * Monta el servidor en orden: configuración → base de datos → plugins → rutas (ADR-020).
+ * [emailSender] solo lo pasan los tests; si no, sale de la configuración (spec 005, decisión 4).
+ */
+fun Application.configureApplication(clock: Clock, emailSender: EmailSender? = null) {
     val config = environment.config.toAppConfig()
     val database = connectDatabase(config.database, config.isSeedDataEnabled)
     createInitialAdminIfMissing(database, config.initialAdmin)   // después de Flyway: la tabla ya existe
@@ -54,8 +64,17 @@ fun Application.configureApplication(clock: Clock) {
     val auth = AuthService(database, users, sessions)
     val bookings = BookingService(database, BookingRepository(), clock, QrCodeSigner(config.qrSecret))
     val expiredBookingsJob = launchExpiredBookingsJob(RELEASE_INTERVAL) { bookings.releaseExpired() }   // RF-11
-    // Al parar, se espera a que acabe la pasada en curso antes de que se cierre el pool de conexiones
-    monitor.subscribe(ApplicationStopping) { runBlocking { expiredBookingsJob.cancelAndJoin() } }
+    val sender = emailSender ?: config.email?.let(::SmtpEmailSender) ?: LogEmailSender
+    val passwordResets = PasswordResetService(database, PasswordResetRepository(), sender, config.passwordResetUrl, clock)
+    val resetRequests = EmailQueue<String>(this) { passwordResets.sendResetEmail(it) }   // RF-15
+    // Al parar, se espera a que acaben la pasada de limpieza y el correo en curso antes de cerrar el pool. Lo que
+    // quede en la cola se pierde: es aceptable, porque quien no reciba el correo puede volver a pedirlo
+    monitor.subscribe(ApplicationStopping) {
+        runBlocking {
+            expiredBookingsJob.cancelAndJoin()
+            resetRequests.job.cancelAndJoin()
+        }
+    }
     configureAuthentication(sessions)
     install(ContentNegotiation) {
         json(AppJson)                    // el mismo JSON estricto en toda la API
@@ -64,6 +83,7 @@ fun Application.configureApplication(clock: Clock) {
         route(API_PREFIX) {
             healthRoutes(database)
             authRoutes(auth)
+            passwordResetRoutes(resetRequests, passwordResets)
             bookingRoutes(bookings)
         }
     }

@@ -1,6 +1,7 @@
 package es.ulpgc.pamn.carteleracine.backend.config
 
 import io.ktor.server.config.ApplicationConfig
+import es.ulpgc.pamn.carteleracine.backend.support.TEST_PASSWORD_RESET_URL
 import es.ulpgc.pamn.carteleracine.backend.support.TEST_QR_SECRET
 import io.ktor.server.config.MapApplicationConfig
 import io.ktor.server.config.mergeWith
@@ -20,6 +21,7 @@ class AppConfigTest {
         "database.poolSize" to "10",
         "seedData.enabled" to "false",
         "qr.secret" to TEST_QR_SECRET,
+        "passwordReset.url" to TEST_PASSWORD_RESET_URL,
     )
 
     private fun configWith(vararg overrides: Pair<String, String>) =
@@ -27,11 +29,12 @@ class AppConfigTest {
 
     @Test
     fun `application yaml defaults are valid`() {
-        // El YAML no trae clave del QR: es obligatoria y solo se lee del entorno
-        val config = ApplicationConfig("application.yaml")
-            .mergeWith(MapApplicationConfig("qr.secret" to TEST_QR_SECRET)).toAppConfig()
+        // El YAML no trae la clave del QR ni la dirección del enlace: son obligatorias y solo se leen del entorno
+        val required = MapApplicationConfig("qr.secret" to TEST_QR_SECRET, "passwordReset.url" to TEST_PASSWORD_RESET_URL)
+        val config = ApplicationConfig("application.yaml").mergeWith(required).toAppConfig()
         assertEquals(10, config.database.poolSize)
         assertFalse(config.isSeedDataEnabled)
+        assertNull(config.email)
     }
 
     @Test
@@ -82,10 +85,62 @@ class AppConfigTest {
     }
 
     @Test
+    fun `rejects a missing password reset URL`() {
+        val config = MapApplicationConfig(*validValues.filter { it.first != "passwordReset.url" }.toTypedArray())
+        val error = assertFailsWith<InvalidConfigException> { config.toAppConfig() }
+        assertContains(error.message!!, "PASSWORD_RESET_URL")
+    }
+
+    @Test
+    fun `rejects a password reset URL without scheme`() {
+        val error = assertFailsWith<InvalidConfigException> {
+            configWith("passwordReset.url" to "cartelera.test/restablecer").toAppConfig()
+        }
+        assertContains(error.message!!, "PASSWORD_RESET_URL")
+    }
+
+    @Test
+    fun `without Gmail variables there is no email configuration`() {
+        assertNull(configWith().toAppConfig().email)
+    }
+
+    @Test
+    fun `reads both Gmail variables and removes the spaces of the app password`() {
+        val email = configWith("email.gmailAddress" to GMAIL_ADDRESS, "email.gmailAppPassword" to "abcd efgh ijkl mnop")
+            .toAppConfig().email
+        assertEquals(EmailConfig(GMAIL_ADDRESS, "abcdefghijklmnop"), email)
+    }
+
+    @Test
+    fun `rejects only one Gmail variable without showing its value`() {
+        val onlyAddress = assertFailsWith<InvalidConfigException> {
+            configWith("email.gmailAddress" to GMAIL_ADDRESS).toAppConfig()
+        }
+        assertContains(onlyAddress.message!!, "GMAIL_APP_PASSWORD")
+        assertFalse(GMAIL_ADDRESS in onlyAddress.message!!)
+
+        val onlyPassword = assertFailsWith<InvalidConfigException> {
+            configWith("email.gmailAppPassword" to GMAIL_APP_PASSWORD).toAppConfig()
+        }
+        assertContains(onlyPassword.message!!, "GMAIL_ADDRESS")
+        assertFalse(GMAIL_APP_PASSWORD in onlyPassword.message!!)
+    }
+
+    @Test
     fun `secrets never appear in toString`() {
-        val config = configWith("admin.email" to "a@cartelera.test", "admin.password" to "clave-larga").toAppConfig()
+        val config = configWith(
+            "admin.email" to "a@cartelera.test", "admin.password" to "clave-larga",
+            "email.gmailAddress" to GMAIL_ADDRESS, "email.gmailAppPassword" to GMAIL_APP_PASSWORD,
+        ).toAppConfig()
         assertFalse("secreta" in config.toString())
         assertFalse("clave-larga" in config.toString())
         assertFalse(TEST_QR_SECRET in config.toString())
+        assertFalse(GMAIL_ADDRESS in config.toString())
+        assertFalse(GMAIL_APP_PASSWORD in config.toString())
+    }
+
+    private companion object {
+        const val GMAIL_ADDRESS = "cuenta-de-prueba@gmail.com"
+        const val GMAIL_APP_PASSWORD = "clavedeaplicacion"
     }
 }

@@ -6,6 +6,7 @@ import io.ktor.http.HttpStatusCode
 
 const val INVALID_CREDENTIALS = "/problems/invalid-credentials"
 const val EMAIL_ALREADY_REGISTERED = "/problems/email-already-registered"
+const val RESET_LINK_INVALID = "/problems/reset-link-invalid"
 
 /** Mismo error si el correo no existe, la contraseña no coincide o la cuenta está de baja (RF-02). */
 class InvalidCredentialsException :
@@ -16,3 +17,7 @@ class EmailAlreadyRegisteredException : ApiException(
     HttpStatusCode.Conflict, EMAIL_ALREADY_REGISTERED, "Email already registered",
     errors = listOf(FieldError("email", "Already registered")),
 )
+
+/** Mismo error si el código no existe, caducó, ya se usó, fue sustituido o la cuenta está de baja (RF-15). */
+class ResetLinkInvalidException :
+    ApiException(HttpStatusCode.Gone, RESET_LINK_INVALID, "The reset link has expired or was already used")
