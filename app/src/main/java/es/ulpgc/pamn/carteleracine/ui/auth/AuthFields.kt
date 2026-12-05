@@ -33,6 +33,8 @@ fun InputError.message(): String = stringResource(
         InputError.INVALID_EMAIL -> R.string.input_error_invalid_email
         InputError.TOO_SHORT -> R.string.input_error_too_short
         InputError.TOO_LONG -> R.string.input_error_too_long
+        InputError.EMAIL_TAKEN -> R.string.input_error_email_taken
+        InputError.INVALID -> R.string.input_error_invalid
     }
 )
 

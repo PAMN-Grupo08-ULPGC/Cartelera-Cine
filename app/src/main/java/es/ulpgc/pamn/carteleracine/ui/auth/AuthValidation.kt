@@ -1,7 +1,11 @@
 package es.ulpgc.pamn.carteleracine.ui.auth
 
 /** Por qué un campo del formulario no es válido; la pantalla elige el texto. */
-enum class InputError { REQUIRED, TOO_LONG, INVALID_EMAIL, TOO_SHORT }
+enum class InputError {
+    REQUIRED, TOO_LONG, INVALID_EMAIL, TOO_SHORT,
+    EMAIL_TAKEN,    // del servidor: 409 email-already-registered
+    INVALID,        // del servidor: 400 con el campo rechazado, sin más detalle
+}
 
 /** Comprobaciones previas al envío (spec app 001, RF-01). La validación estricta es la del servidor. */
 object AuthValidation {
