@@ -1,9 +1,13 @@
 package es.ulpgc.pamn.carteleracine.backend.bookings
 
 import es.ulpgc.pamn.carteleracine.backend.auth.UsersTable
+import es.ulpgc.pamn.carteleracine.backend.catalog.CinemasTable
 import es.ulpgc.pamn.carteleracine.backend.catalog.HallsTable
+import es.ulpgc.pamn.carteleracine.backend.catalog.MoviesTable
 import es.ulpgc.pamn.carteleracine.backend.catalog.SeatsTable
 import es.ulpgc.pamn.carteleracine.backend.catalog.ShowtimesTable
+import es.ulpgc.pamn.carteleracine.backend.tickets.TicketsTable
+import org.jetbrains.exposed.v1.core.JoinType
 import org.jetbrains.exposed.v1.core.Op
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
@@ -31,6 +35,14 @@ data class ShowtimeInfo(
 data class BookingState(val status: BookingStatus, val expiresAt: Instant)
 
 private data class PendingBooking(val id: UUID, val expiresAt: Instant)
+
+/** Datos de una compra (una reserva PAID) con su sesión, película, sala y cine. */
+data class PurchaseInfo(
+    val id: UUID, val paidAt: Instant, val movieTitle: String, val posterUrl: String,
+    val cinemaName: String, val hallName: String, val startsAt: Instant, val totalCents: Int,
+)
+
+data class TicketInfo(val id: UUID, val seat: SeatLabel, val usedAt: Instant?)
 
 /** Consultas de las reservas: se llaman dentro de la transacción que abre BookingService (ADR-016). */
 class BookingRepository {
@@ -164,6 +176,47 @@ class BookingRepository {
             .where { SeatsTable.id inList seatIds }
             .orderBy(SeatsTable.gridRow to SortOrder.ASC, SeatsTable.gridColumn to SortOrder.ASC)
             .map { SeatLabel(it[SeatsTable.id].toString(), it[SeatsTable.rowLabel], it[SeatsTable.number]) }
+
+    /** Paso 4: UPDATE condicional (ADR-016). Con la reserva ya bloqueada, siempre cambia una fila. */
+    fun markPaid(bookingId: UUID, now: Instant) {
+        BookingsTable.update({ (BookingsTable.id eq bookingId) and (BookingsTable.status eq BookingStatus.PENDING) }) {
+            it[status] = BookingStatus.PAID
+            it[paidAt] = now.atOffset(UTC)
+        }
+    }
+
+    /** Paso 5: una entrada por asiento de la reserva con un solo INSERT … SELECT; el id lo pone PostgreSQL. */
+    fun insertTickets(bookingId: UUID) {
+        val seatsOfBooking = BookingSeatsTable
+            .select(BookingSeatsTable.bookingId, BookingSeatsTable.showtimeId, BookingSeatsTable.seatId)
+            .where { BookingSeatsTable.bookingId eq bookingId }
+        TicketsTable.insert(seatsOfBooking, columns = listOf(TicketsTable.bookingId, TicketsTable.showtimeId, TicketsTable.seatId))
+    }
+
+    fun findPurchase(bookingId: UUID): PurchaseInfo =
+        (BookingsTable innerJoin ShowtimesTable innerJoin MoviesTable innerJoin HallsTable innerJoin CinemasTable)
+            .selectAll().where { BookingsTable.id eq bookingId }
+            .single()
+            .let {
+                PurchaseInfo(
+                    it[BookingsTable.id], it[BookingsTable.paidAt]!!.toInstant(), it[MoviesTable.title],
+                    it[MoviesTable.posterUrl], it[CinemasTable.name], it[HallsTable.name],
+                    it[ShowtimesTable.startsAt].toInstant(), it[BookingsTable.totalCents],
+                )
+            }
+
+    /** Entradas de la compra, en el orden de la cuadrícula, como los asientos de la reserva. */
+    fun findTickets(bookingId: UUID): List<TicketInfo> =
+        TicketsTable.join(SeatsTable, JoinType.INNER, TicketsTable.seatId, SeatsTable.id)
+            .selectAll().where { TicketsTable.bookingId eq bookingId }
+            .orderBy(SeatsTable.gridRow to SortOrder.ASC, SeatsTable.gridColumn to SortOrder.ASC)
+            .map {
+                TicketInfo(
+                    it[TicketsTable.id],
+                    SeatLabel(it[SeatsTable.id].toString(), it[SeatsTable.rowLabel], it[SeatsTable.number]),
+                    it[TicketsTable.usedAt]?.toInstant(),
+                )
+            }
 
     /** RF-11: caduca las reservas sin pagar vencidas y suelta sus asientos; devuelve cuántas. */
     fun releaseExpired(now: Instant): Int {

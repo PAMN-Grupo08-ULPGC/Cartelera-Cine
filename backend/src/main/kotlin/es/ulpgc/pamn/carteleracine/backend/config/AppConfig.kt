@@ -14,11 +14,19 @@ data class AdminCredentials(val email: String, val password: String) {
     override fun toString() = "AdminCredentials(email=$email)"
 }
 
+/** 256 bits: el tamaño de la salida de SHA-256, el mínimo del RFC 2104 para la clave de un HMAC. */
+const val QR_SECRET_MIN_LENGTH = 32
+
 data class AppConfig(
     val database: DatabaseConfig,
     val isSeedDataEnabled: Boolean,
     val initialAdmin: AdminCredentials?,   // null si falta alguna de las dos variables
-)
+    val qrSecret: String,
+) {
+    // Sin la clave del QR, para que nunca acabe en el registro por accidente (RNF-10)
+    override fun toString() =
+        "AppConfig(database=$database, isSeedDataEnabled=$isSeedDataEnabled, initialAdmin=$initialAdmin)"
+}
 
 class InvalidConfigException(message: String) : RuntimeException(message)
 
@@ -33,6 +41,7 @@ fun ApplicationConfig.toAppConfig(): AppConfig {
         ),
         isSeedDataEnabled = requireBoolean("seedData.enabled", "SEED_DATA_ENABLED"),
         initialAdmin = readInitialAdmin(),
+        qrSecret = requireQrSecret(),
     )
     if (config.isSeedDataEnabled) {
         logger.warn("SEED_DATA_ENABLED=true: se cargan datos de prueba. Nunca en producción.")
@@ -56,6 +65,14 @@ private fun ApplicationConfig.requireBoolean(path: String, variable: String): Bo
         "false" -> false
         else -> throw InvalidConfigException("$variable debe ser true o false (vale \"$text\")")
     }
+
+private fun ApplicationConfig.requireQrSecret(): String {
+    val secret = requireText("qr.secret", "QR_SECRET")
+    if (secret.length < QR_SECRET_MIN_LENGTH) {
+        throw InvalidConfigException("QR_SECRET debe tener al menos $QR_SECRET_MIN_LENGTH caracteres")
+    }
+    return secret
+}
 
 private fun ApplicationConfig.readInitialAdmin(): AdminCredentials? {
     val email = propertyOrNull("admin.email")?.getString()?.takeIf { it.isNotBlank() }

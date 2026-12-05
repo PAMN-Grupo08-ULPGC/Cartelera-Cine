@@ -16,6 +16,7 @@ import es.ulpgc.pamn.carteleracine.backend.database.connectDatabase
 import es.ulpgc.pamn.carteleracine.backend.errors.AppJson
 import es.ulpgc.pamn.carteleracine.backend.errors.configureErrorHandling
 import es.ulpgc.pamn.carteleracine.backend.health.healthRoutes
+import es.ulpgc.pamn.carteleracine.backend.tickets.QrCodeSigner
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationStopping
@@ -51,7 +52,7 @@ fun Application.configureApplication(clock: Clock) {
     val sessions = SessionRepository(database, clock)
     val users = UserRepository(database)
     val auth = AuthService(database, users, sessions)
-    val bookings = BookingService(database, BookingRepository(), clock)
+    val bookings = BookingService(database, BookingRepository(), clock, QrCodeSigner(config.qrSecret))
     val expiredBookingsJob = launchExpiredBookingsJob(RELEASE_INTERVAL) { bookings.releaseExpired() }   // RF-11
     // Al parar, se espera a que acabe la pasada en curso antes de que se cierre el pool de conexiones
     monitor.subscribe(ApplicationStopping) { runBlocking { expiredBookingsJob.cancelAndJoin() } }

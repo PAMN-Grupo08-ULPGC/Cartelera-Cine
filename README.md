@@ -8,7 +8,7 @@ Aplicación móvil nativa en Android (Kotlin), con backend propio en Kotlin con 
 >
 > | Parte | Hecho | Siguiente |
 > | :--- | :--- | :--- |
-> | Backend | Infraestructura base (spec [`backend/Joel/001`](specs/backend/Joel/001-infraestructura-base/)): configuración, PostgreSQL con migraciones y datos de prueba, errores `problem+json`, validación, contraseñas, sesiones por token, autorización por rol, administrador inicial, `/health` con comprobación de la base de datos y registro de peticiones sin datos sensibles. Registro, inicio y cierre de sesión y perfil (spec [`backend/Joel/002`](specs/backend/Joel/002-registro-e-inicio-de-sesion/)). Mapa de asientos, reserva de 8 minutos sin ventas dobles, cancelación y liberación de reservas caducadas (spec [`backend/Joel/003`](specs/backend/Joel/003-reserva-de-asientos/)) | Pago simulado y entradas (HU-07) |
+> | Backend | Infraestructura base (spec [`backend/Joel/001`](specs/backend/Joel/001-infraestructura-base/)): configuración, PostgreSQL con migraciones y datos de prueba, errores `problem+json`, validación, contraseñas, sesiones por token, autorización por rol, administrador inicial, `/health` con comprobación de la base de datos y registro de peticiones sin datos sensibles. Registro, inicio y cierre de sesión y perfil (spec [`backend/Joel/002`](specs/backend/Joel/002-registro-e-inicio-de-sesion/)). Mapa de asientos, reserva de 8 minutos sin ventas dobles, cancelación y liberación de reservas caducadas (spec [`backend/Joel/003`](specs/backend/Joel/003-reserva-de-asientos/)). Pago simulado con una entrada por asiento y su QR firmado, sin entradas duplicadas al reintentar (spec [`backend/Joel/004`](specs/backend/Joel/004-pago-de-la-reserva/)) | «Mis entradas», validación por QR y aforo (HU-08, HU-09, HU-11) |
 > | App Android | Estructura base: tema, navegación por rol con pantallas provisionales, cliente de red y sesión en memoria | Pantallas de cada historia de usuario |
 > | Panel de administración | — | Crear el proyecto (HU-02) |
 
@@ -75,7 +75,7 @@ Más detalle en el apartado 4 de la memoria.
 
 Necesitas un JDK 17 o superior para ejecutar Gradle (el JDK 25 del backend lo descarga Gradle) y Docker Desktop para la base de datos local y los tests. Desde la carpeta `backend/`:
 
-1. Copia la configuración de ejemplo: `cp .env.example .env` (en PowerShell, `Copy-Item .env.example .env`). Sus valores son ficticios y sirven tal cual en local; `.env` no se sube a Git.
+1. Copia la configuración de ejemplo: `cp .env.example .env` (en PowerShell, `Copy-Item .env.example .env`). Sus valores son ficticios y sirven tal cual en local; `.env` no se sube a Git. Sin `QR_SECRET` (la clave que firma los QR de las entradas) el servidor no arranca: si tu `.env` es anterior, añádela desde `.env.example`.
 2. Levanta PostgreSQL: `docker compose up -d`. Está listo cuando `docker compose ps` lo muestra como `healthy`.
 3. Arranca el servidor: `./gradlew run` (en Windows, `gradlew.bat run`). Al arrancar aplica las migraciones, carga los datos de prueba si `SEED_DATA_ENABLED=true` y crea el administrador inicial con `ADMIN_EMAIL` y `ADMIN_PASSWORD` si todavía no hay ninguno.
 4. Comprueba que funciona: `http://localhost:8080/api/v1/health` responde `{"status":"UP"}`. Si la base de datos no contesta en 2 segundos, responde `503`; el registro del servidor explica por qué no conecta.

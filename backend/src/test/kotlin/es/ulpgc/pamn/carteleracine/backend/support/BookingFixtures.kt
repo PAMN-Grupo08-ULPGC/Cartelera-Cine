@@ -11,6 +11,8 @@ import es.ulpgc.pamn.carteleracine.backend.bookings.BookingStatus
 import es.ulpgc.pamn.carteleracine.backend.bookings.BookingsTable
 import es.ulpgc.pamn.carteleracine.backend.catalog.SeatsTable
 import es.ulpgc.pamn.carteleracine.backend.catalog.ShowtimesTable
+import es.ulpgc.pamn.carteleracine.backend.tickets.QrCodeSigner
+import es.ulpgc.pamn.carteleracine.backend.tickets.TicketsTable
 import io.ktor.client.HttpClient
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -27,6 +29,7 @@ import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.update
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -41,6 +44,8 @@ object BookingFixtures {
     const val SEATS_IN_HALL = 96
     const val PRICE_CENTS = 750
     private val MOVIE_ID: UUID = UUID.fromString("f0000000-0000-0000-0000-000000000001")
+    const val MOVIE_TITLE = "Vengadores: Doomsday"                          // la película del seed de MOVIE_ID
+    const val MOVIE_POSTER_URL = "https://placehold.co/300x450?text=Vengadores"
     private val FIRST_CLOCK: Instant = Instant.parse("2030-01-01T00:00:00Z")   // lejos de las sesiones del seed
 
     private val clocksCreated = AtomicLong()
@@ -125,6 +130,22 @@ object BookingFixtures {
             .map { it[BookingSeatsTable.bookingId] }
     }
 
+    /** Entradas de una reserva: un pago correcto crea una por asiento y ninguna más (RNF-03). */
+    fun ticketsOf(bookingId: UUID): Long = transaction(database) {
+        TicketsTable.selectAll().where { TicketsTable.bookingId eq bookingId }.count()
+    }
+
+    /**
+     * Marca una entrada como validada, como hará la validación por QR (HU-09), para probar el estado USED.
+     * [validatedBy] puede ser cualquier usuario: la clave foránea solo exige que exista.
+     */
+    fun markTicketUsed(ticketId: UUID, validatedBy: UUID, at: Instant) = transaction(database) {
+        TicketsTable.update({ TicketsTable.id eq ticketId }) {
+            it[usedAt] = at.atOffset(ZoneOffset.UTC)
+            it[TicketsTable.validatedBy] = validatedBy   // el CHECK de V1 exige los dos campos juntos
+        }
+    }
+
     /** Token de una cuenta nueva con [role], con el mismo reloj que la app (el seed no tiene administrador). */
     suspend fun sessionFor(role: Role, clock: Clock): String = accountWithSession(role, clock).token
 
@@ -147,5 +168,5 @@ object BookingFixtures {
     }
 
     /** Para llamar a releaseExpired() directamente, sin esperar a la tarea periódica. */
-    fun bookingService(clock: Clock) = BookingService(database, BookingRepository(), clock)
+    fun bookingService(clock: Clock) = BookingService(database, BookingRepository(), clock, QrCodeSigner(TEST_QR_SECRET))
 }

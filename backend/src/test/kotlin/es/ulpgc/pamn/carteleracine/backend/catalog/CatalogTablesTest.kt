@@ -10,12 +10,14 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class CatalogTablesTest {
 
     private companion object {
         val SEED_HALL_ID: UUID = UUID.fromString("a0000000-0000-0000-0000-000000000011")   // Sala 1: 8 filas de 12 asientos
         const val SEATS_IN_SEED_HALL = 96
+        const val SEED_HALL_CINEMA = "OCINE Premium 7 Palmas"
 
         val database: Database by lazy {
             val url = TestDatabase.createEmptyDatabase("catalog_${System.nanoTime()}")
@@ -52,5 +54,17 @@ class CatalogTablesTest {
         val showtimes = transaction(database) { ShowtimesTable.selectAll().limit(1).toList() }
         assertEquals(1, showtimes.size)
         transaction(database) { HallsTable.selectAll().where { HallsTable.id eq showtimes.single()[ShowtimesTable.hallId] }.single() }
+    }
+
+    @Test
+    fun `joins a showtime with its movie, its hall and its cinema`() {
+        val row = transaction(database) {
+            (ShowtimesTable innerJoin MoviesTable innerJoin HallsTable innerJoin CinemasTable)
+                .selectAll().where { ShowtimesTable.hallId eq SEED_HALL_ID }.limit(1).single()
+        }
+        assertEquals(SEED_HALL_CINEMA, row[CinemasTable.name])
+        assertEquals("Sala 1", row[HallsTable.name])
+        assertTrue(row[MoviesTable.title].isNotBlank())
+        assertTrue(row[MoviesTable.posterUrl].startsWith("https://"))
     }
 }

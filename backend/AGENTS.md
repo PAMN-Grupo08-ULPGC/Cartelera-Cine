@@ -31,12 +31,12 @@ El proyecto usa JDK 25 mediante toolchain; Gradle lo descarga si hace falta. Los
 - Inyección de dependencias a mano (ADR-020): `configureApplication(clock)` crea configuración → base de datos → repositorios → plugins → rutas y las pasa por constructor.
 - Todo acceso a la base de datos va dentro de `database.dbQuery { }`, que no bloquea el hilo de la petición (RNF-02). Excepción: las funciones que forman parte de una transacción mayor (`UserRepository.insertCustomer`, `SessionRepository.insertSession`) no abren la suya; quien las llama las mete en un único `dbQuery` para que todo se guarde o nada. `BookingRepository` entero sigue esta regla: sus funciones se ejecutan dentro de la transacción que abre `BookingService`.
 - Un conflicto esperado no se resuelve con una excepción SQL: Exposed reintenta en silencio la transacción que la lanza. Se usa `ON CONFLICT DO NOTHING` (`insertIgnore`) o se bloquea antes la fila con `FOR UPDATE`. En los tests, `failedTransactionAttempts { }` comprueba que no hubo reintentos.
-- Las transacciones que bloquean varias filas lo hacen siempre en el mismo orden global, para evitar bloqueos mutuos: `users` → `showtimes` → `bookings` → `booking_seats`. El cliente y las sesiones se bloquean con `FOR NO KEY UPDATE` (no frena las claves foráneas que las referencian); quien vaya a insertar asientos de una sesión bloquea antes esa sesión (`lockShowtimes`, por id); cancelar y limpiar solo borran asientos de reservas que ya tienen bloqueadas y nunca insertan después. Varias reservas se bloquean juntas y por id (`ORDER BY id FOR UPDATE`, como `lockPendingInOrder`), al cerrar una reserva se actualiza antes que borrar sus asientos, y los asientos se insertan ordenados por id.
+- Las transacciones que bloquean varias filas lo hacen siempre en el mismo orden global, para evitar bloqueos mutuos: `users` → `showtimes` → `bookings` → `booking_seats`. El cliente y las sesiones se bloquean con `FOR NO KEY UPDATE` (no frena las claves foráneas que las referencian); quien vaya a insertar asientos de una sesión bloquea antes esa sesión (`lockShowtimes`, por id); cancelar y limpiar solo borran asientos de reservas que ya tienen bloqueadas y nunca insertan después. El pago solo bloquea su reserva (`findOwnBookingForUpdate`, el mismo bloqueo que la cancelación) y después inserta entradas, que solo referencian `booking_seats`: no vuelve a `users` ni a `showtimes`. Varias reservas se bloquean juntas y por id (`ORDER BY id FOR UPDATE`, como `lockPendingInOrder`), al cerrar una reserva se actualiza antes que borrar sus asientos, y los asientos se insertan ordenados por id.
 - La hora sale siempre del `Clock` inyectado, nunca de `Instant.now()` ni de `now()` de PostgreSQL, para poder probarla. Excepción: el seed (`db/seed/afterMigrate.sql`) usa `now()` de PostgreSQL, porque INF-10 pide sesiones con fechas relativas al momento de cargarlo; el código de la aplicación no lo usa.
 - Migraciones Flyway en `src/main/resources/db/migration/`: se añade una nueva `V<n>__<descripcion>.sql`; **nunca se edita una ya aplicada**. Las tablas de Exposed solo describen el esquema.
 - Errores 4xx/5xx en `application/problem+json` (`ProblemDetail`, ADR-020): los de negocio son una subclase de `ApiException` con su `status` y su `type` en `ProblemTypes`; no se responde un error a mano.
 - Nada sensible en el registro (RNF-05): ni contraseñas, ni tokens, ni correos.
-- No subas secretos ni `backend/.env`; solo se versiona `.env.example` (RNF-10).
+- No subas secretos ni `backend/.env`; solo se versiona `.env.example` (RNF-10). La clave de los QR (`QR_SECRET`, al menos 32 caracteres) es obligatoria: sin ella el servidor no arranca.
 - Las tareas se entregan en bloques de ~50 líneas, con explicación previa y tests.
 
 ## Estructura
@@ -49,8 +49,9 @@ es.ulpgc.pamn.carteleracine.backend
 ├── errors/               ProblemDetail, ApiException, Validatable y StatusPages
 ├── auth/                 contraseñas, sesiones, autenticación por rol, ADMIN inicial, registro, inicio y cierre de sesión y perfil (`/auth/*`, `/me`)
 ├── health/               /health
-├── catalog/              tablas de salas, asientos y sesiones (las amplía la cartelera)
-└── bookings/             mapa de asientos, reserva, cancelación y liberación de reservas caducadas (`/showtimes/{id}/seats`, `/bookings`)
+├── catalog/              tablas de cines, salas, asientos, películas y sesiones (las amplía la cartelera)
+├── bookings/             mapa de asientos, reserva, cancelación, pago y liberación de reservas caducadas (`/showtimes/{id}/seats`, `/bookings`, `/bookings/{id}/payment`)
+└── tickets/              tabla y DTO de las entradas y firma del QR (`QrCodeSigner`, ADR-017); los amplían «Mis entradas» y la validación
 ```
 
 Cada HU añade su paquete (`movies/`, `bookings/`…) con sus rutas, su repositorio y sus DTO.

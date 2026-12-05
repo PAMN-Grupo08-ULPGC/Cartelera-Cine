@@ -8,6 +8,7 @@ import io.ktor.http.HttpStatusCode
 const val SEATS_UNAVAILABLE = "/problems/seats-unavailable"
 const val SHOWTIME_CLOSED = "/problems/showtime-closed"
 const val BOOKING_ALREADY_PAID = "/problems/booking-already-paid"
+const val BOOKING_EXPIRED = "/problems/booking-expired"
 
 /** Algún asiento ya está en otra reserva: la app vuelve a pedir el mapa (CU-01 4a). */
 class SeatsUnavailableException :
@@ -24,3 +25,7 @@ class SeatsNotInHallException : ApiException(
     HttpStatusCode.BadRequest, ProblemTypes.VALIDATION_FAILED, "Invalid request body",
     errors = listOf(FieldError("seatIds", "All seats must belong to the showtime's hall")),
 )
+
+/** Han pasado los 8 minutos o se canceló: la app vuelve al mapa de asientos (CU-01 6a). */
+class BookingExpiredException :
+    ApiException(HttpStatusCode.Gone, BOOKING_EXPIRED, "The booking has expired or was cancelled")

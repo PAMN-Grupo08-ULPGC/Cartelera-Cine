@@ -12,7 +12,7 @@ import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 
-/** Solo los clientes reservan: sin token 401 y con otro rol 403 (spec 003, acceso). */
+/** Solo los clientes reservan y pagan: sin token 401 y con otro rol 403 (specs 003 y 004, acceso). */
 fun Route.bookingRoutes(bookings: BookingService) {
     authorizedFor(Role.CUSTOMER) {
         get("/showtimes/{showtimeId}/seats") { call.respond(bookings.seatMap(call.parameters["showtimeId"]!!)) }
@@ -23,6 +23,10 @@ fun Route.bookingRoutes(bookings: BookingService) {
         delete("/bookings/{bookingId}") {
             bookings.cancel(call.principal<UserPrincipal>()!!.userId, call.parameters["bookingId"]!!)
             call.respond(HttpStatusCode.NoContent)
+        }
+        post("/bookings/{bookingId}/payment") {
+            val result = bookings.pay(call.principal<UserPrincipal>()!!.userId, call.parameters["bookingId"]!!)
+            call.respond(if (result.isNew) HttpStatusCode.Created else HttpStatusCode.OK, result.purchase)
         }
     }
 }

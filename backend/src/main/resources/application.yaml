@@ -17,3 +17,6 @@ seedData:
 admin:
   email: "$?ADMIN_EMAIL"         # $? = opcional: si la variable no existe, la propiedad tampoco
   password: "$?ADMIN_PASSWORD"
+
+qr:
+  secret: "$?QR_SECRET"   # clave para firmar los QR (ADR-017); obligatoria, al menos 32 caracteres
