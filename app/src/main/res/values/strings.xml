@@ -25,4 +25,14 @@
     <string name="login_continue_as_guest">Seguir viendo la cartelera sin cuenta</string>
     <string name="login_error_invalid_credentials">Correo o contraseña incorrectos</string>
     <string name="login_error_admin_account">Esta cuenta es de administración: usa el panel web.</string>
+
+    <!-- Registro -->
+    <string name="back">Volver</string>
+    <string name="field_name">Nombre</string>
+    <string name="field_name_placeholder">Tu nombre</string>
+    <string name="register_title">Crear cuenta</string>
+    <string name="register_subtitle">Regístrate para comprar entradas y guardarlas en tu cuenta.</string>
+    <string name="register_password_hint">Mínimo 8 caracteres.</string>
+    <string name="register_submit">Crear cuenta</string>
+    <string name="register_go_to_login">¿Ya tienes cuenta? Inicia sesión</string>
 </resources>
