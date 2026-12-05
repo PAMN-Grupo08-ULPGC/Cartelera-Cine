@@ -22,3 +22,13 @@ data class AuthSession(
     val token: String,
     val user: User,
 )
+
+@Serializable
+data class RegisterRequest(val name: String, val email: String, val password: String) {
+    override fun toString() = "RegisterRequest(name=$name, email=$email, password=***)"  // nunca la contraseña en un log
+}
+
+@Serializable
+data class LoginRequest(val email: String, val password: String) {
+    override fun toString() = "LoginRequest(email=$email, password=***)"
+}
