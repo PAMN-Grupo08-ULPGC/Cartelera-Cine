@@ -1,6 +1,6 @@
 # Spec app/Joel/002: Selección y reserva de asientos (app)
 
-> **Estado**: Gate 1 aprobado (2026-12-08). Pendiente del plan (Gate 2).  
+> **Estado**: Gate 1 aprobado (2026-12-08). Plan aprobado (Gate 2).  
 > **Fecha**: 2026-12-08  
 > **Trazabilidad**: HU-06 · RF-07 · RF-11 · RNF-03 · RNF-07 · RNF-09 · CU-01 (pasos 3–5 y flujo 4a) · CP-05 (según `docs/memoria/memoria.tex`)  
 > **Capa**: app · **Persona**: Joel Morera Apaza  
