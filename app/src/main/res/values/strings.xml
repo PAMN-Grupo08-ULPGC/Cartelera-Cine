@@ -47,4 +47,16 @@
     <string name="seat_selected">seleccionado</string>
     <string name="seat_taken">ocupado</string>
     <string name="seat_description">Fila %1$s, asiento %2$d, %3$s</string>
+    <string name="retry">Reintentar</string>
+    <string name="seats_title">Escoger asiento</string>
+    <string name="seats_showtime">%1$s · %2$s</string>
+    <string name="seats_legend">Número: libre · ✓ seleccionado · ✕ ocupado</string>
+    <string name="seats_count">%1$d de %2$d asientos seleccionados</string>
+    <string name="seats_total">Total: %1$s</string>
+    <string name="seats_continue">Continuar al pago</string>
+    <string name="seats_empty">Esta sala no tiene asientos a la venta.</string>
+    <string name="seats_error_max">Puedes elegir 8 asientos como máximo.</string>
+    <string name="seats_error_unavailable">Algún asiento ya no está disponible</string>
+    <string name="seats_error_closed">La venta para esta sesión está cerrada.</string>
+    <string name="seats_error_not_found">Esta sesión ya no existe.</string>
 </resources>
