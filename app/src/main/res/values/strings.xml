@@ -40,4 +40,11 @@
     <string name="account_title">Tu cuenta</string>
     <string name="account_subtitle">Gestiona tu sesión o vuelve a la pantalla anterior.</string>
     <string name="account_logout">Cerrar sesión</string>
+
+    <!-- Selección de asientos -->
+    <string name="seats_screen">PANTALLA</string>
+    <string name="seat_available">libre</string>
+    <string name="seat_selected">seleccionado</string>
+    <string name="seat_taken">ocupado</string>
+    <string name="seat_description">Fila %1$s, asiento %2$d, %3$s</string>
 </resources>
