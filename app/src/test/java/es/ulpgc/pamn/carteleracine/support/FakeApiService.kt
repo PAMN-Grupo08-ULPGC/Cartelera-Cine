@@ -7,6 +7,9 @@ import es.ulpgc.pamn.carteleracine.data.remote.dto.LoginRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.RegisterRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Role
 import es.ulpgc.pamn.carteleracine.data.remote.dto.User
+import es.ulpgc.pamn.carteleracine.data.remote.dto.SeatMap
+import es.ulpgc.pamn.carteleracine.data.remote.dto.CreateBookingRequest
+import es.ulpgc.pamn.carteleracine.data.remote.dto.Booking
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.HttpException
@@ -21,6 +24,16 @@ class FakeApiService : ApiService {
     var registerCalls = 0
     val logoutAuthorizations = mutableListOf<String?>()
 
+    var onSeatMap: () -> SeatMap = { error("getSeatMap sin configurar") }
+    var onCreateBooking: () -> Booking = { error("createBooking sin configurar") }
+    var seatMapCalls = 0
+    val bookingRequests = mutableListOf<CreateBookingRequest>()
+
+    override suspend fun getSeatMap(showtimeId: String): SeatMap { seatMapCalls++; return onSeatMap() }
+    override suspend fun createBooking(request: CreateBookingRequest): Booking {
+        bookingRequests += request
+        return onCreateBooking()
+    }
     override suspend fun getHealth() = HealthResponse("UP")
     override suspend fun login(request: LoginRequest): AuthSession { loginCalls++; return onLogin() }
     override suspend fun register(request: RegisterRequest): AuthSession { registerCalls++; return onRegister() }

@@ -21,6 +21,10 @@ object ProblemTypes {
     const val VALIDATION_FAILED = "/problems/validation-failed"
     const val INVALID_CREDENTIALS = "/problems/invalid-credentials"
     const val EMAIL_ALREADY_REGISTERED = "/problems/email-already-registered"
+    const val UNAUTHENTICATED = "/problems/unauthenticated"
+    const val NOT_FOUND = "/problems/not-found"
+    const val SEATS_UNAVAILABLE = "/problems/seats-unavailable"
+    const val SHOWTIME_CLOSED = "/problems/showtime-closed"
 }
 
 fun Throwable.toApiError(): ApiError = when (this) {
