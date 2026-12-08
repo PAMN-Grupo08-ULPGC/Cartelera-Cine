@@ -1,6 +1,6 @@
 # Plan técnico app/Joel/002: Selección y reserva de asientos (app)
 
-> **Estado**: Gate 2 aprobado (2026-12-08). Pendiente de las tareas (Gate 3).  
+> **Estado**: Gate 2 aprobado (2026-12-08). Tareas aprobadas (Gate 3).  
 > **Spec**: `specs/app/Joel/002-seleccion-de-asientos/spec.md`  
 > **Arquitectura**: MVVM (ADR-008) con las librerías del ADR-025 y la estructura de `app/AGENTS.md`.
 
