@@ -2,6 +2,7 @@ package es.ulpgc.pamn.carteleracine.di
 
 import es.ulpgc.pamn.carteleracine.BuildConfig
 import es.ulpgc.pamn.carteleracine.data.auth.AuthRepository
+import es.ulpgc.pamn.carteleracine.data.booking.BookingRepository
 import es.ulpgc.pamn.carteleracine.data.remote.ApiJson
 import es.ulpgc.pamn.carteleracine.data.remote.ApiService
 import es.ulpgc.pamn.carteleracine.data.remote.AuthInterceptor
@@ -32,4 +33,5 @@ class AppContainer {
         .create(ApiService::class.java)
 
     val authRepository = AuthRepository(apiService, sessionStore)
+    val bookingRepository = BookingRepository(apiService, sessionStore)
 }
