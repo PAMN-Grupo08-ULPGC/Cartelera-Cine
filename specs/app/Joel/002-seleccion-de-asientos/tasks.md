@@ -1,6 +1,6 @@
 # Tareas app/Joel/002: Selección y reserva de asientos (app)
 
-> **Estado**: Gate 3 aprobado (2026-12-08). En implementación.  
+> **Estado**: Gate 3 aprobado (2026-12-08). T3.1–T3.6 completadas (50 tests en verde y APK compilado); previews y emulador sin revisar. T4.1 bloqueada por el #10 y el #16.  
 > **Fecha**: 2026-12-08  
 > **Spec**: [`spec.md`](spec.md) · **Plan**: [`plan.md`](plan.md) · **Issue**: #17  
 > **Rama**: `feature/17-reserva-app`, encadenada sobre `feature/14-acceso-app` (PR #73).
@@ -47,6 +47,7 @@ Reglas para todas las tareas:
 
 ### T4.1 Navegación y prueba en el emulador
 - **Bloqueada** hasta que el #10 y el #16 estén en `develop`.
+- Al volver del pago hay que recargar el mapa (`load()`).
 
 ### T4.2 Validación
 - `/sdd-validate` del Revisor y estado de la spec actualizado.
