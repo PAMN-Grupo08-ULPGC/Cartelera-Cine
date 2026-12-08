@@ -1,6 +1,9 @@
 package es.ulpgc.pamn.carteleracine.ui.seats
 
 import es.ulpgc.pamn.carteleracine.data.booking.BookingRepository
+import es.ulpgc.pamn.carteleracine.data.remote.ProblemTypes
+import es.ulpgc.pamn.carteleracine.support.booking
+import es.ulpgc.pamn.carteleracine.support.problem
 import es.ulpgc.pamn.carteleracine.data.session.InMemorySessionStore
 import es.ulpgc.pamn.carteleracine.support.FakeApiService
 import es.ulpgc.pamn.carteleracine.support.MainDispatcherRule
@@ -10,6 +13,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.IOException
@@ -66,5 +70,63 @@ class SeatSelectionViewModelTest {
         (1..9).forEach { viewModel.toggle("s$it") }
         assertEquals(MAX_SEATS, viewModel.uiState.value.selectedIds.size)
         assertEquals(SeatNotice.MAX_REACHED, viewModel.uiState.value.notice)
+    }
+
+    @Test fun `reservar deja la reserva para avisar a la pantalla`() = runTest(mainDispatcher.dispatcher) {
+        api.onCreateBooking = { booking }
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.toggle("s1")
+        viewModel.book()
+        advanceUntilIdle()
+        assertEquals(booking, viewModel.uiState.value.booking)
+    }
+
+    @Test fun `si otro se adelanta recarga el mapa y conserva los libres`() = runTest(mainDispatcher.dispatcher) {
+        api.onCreateBooking = { throw problem(409, ProblemTypes.SEATS_UNAVAILABLE) }
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.toggle("s1")
+        viewModel.toggle("s2")
+        api.onSeatMap = { seatMapOf(sold = setOf("s1")) }
+        viewModel.book()
+        advanceUntilIdle()
+        assertEquals(setOf("s2"), viewModel.uiState.value.selectedIds)
+        assertEquals(SeatNotice.SEATS_UNAVAILABLE, viewModel.uiState.value.notice)
+    }
+
+    @Test fun `venta cerrada y sin red conservan la seleccion`() = runTest(mainDispatcher.dispatcher) {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.toggle("s1")
+        val cases = listOf(
+            problem(409, ProblemTypes.SHOWTIME_CLOSED) to SeatNotice.SHOWTIME_CLOSED,
+            IOException("sin red") to SeatNotice.NETWORK,
+        )
+        for ((exception, notice) in cases) {
+            api.onCreateBooking = { throw exception }
+            viewModel.book()
+            advanceUntilIdle()
+            assertEquals(notice, viewModel.uiState.value.notice)
+            assertEquals(setOf("s1"), viewModel.uiState.value.selectedIds)
+        }
+    }
+
+    @Test fun `dos pulsaciones envian una sola reserva`() = runTest(mainDispatcher.dispatcher) {
+        api.onCreateBooking = { booking }
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.toggle("s1")
+        viewModel.book()
+        viewModel.book()
+        advanceUntilIdle()
+        assertEquals(1, api.bookingRequests.size)
+    }
+
+    @Test fun `un token no reconocido avisa de sesion caducada`() = runTest(mainDispatcher.dispatcher) {
+        api.onSeatMap = { throw problem(401, ProblemTypes.UNAUTHENTICATED) }
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.isSessionExpired)
     }
 }
