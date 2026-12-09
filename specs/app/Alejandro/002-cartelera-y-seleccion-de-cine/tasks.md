@@ -23,8 +23,9 @@ Reglas para todas las tareas:
   las funciones `getCinemas()` y `getMoviesByCinema(cinemaId)` en `ApiService`.
 - **Hecho**: los DTO se decodifican desde los ejemplos del contrato y las rutas
   coinciden con `docs/spec/openapi.yaml`.
-- **Pruebas**: decodificación de `Cinema` y `MovieSummary`; datos incompletos o
-  campos extra no rompen la lectura.
+- **Pruebas**: decodificación de `Cinema` y `MovieSummary`; los campos extra se
+  ignoran y un campo obligatorio ausente se detecta como incumplimiento del
+  contrato, que T3.3 convierte en estado de error.
 
 ### T3.2 Caché local y cine seleccionado
 - **Qué**: interfaz `CatalogCache` con la última cartelera, su cine, la lista de
