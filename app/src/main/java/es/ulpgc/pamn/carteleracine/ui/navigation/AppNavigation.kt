@@ -27,7 +27,7 @@ fun AppNavigation(sessionStore: SessionStore) {
             val destination = destinationAfterSessionChange(pendingRoute.value, role)
             pendingRoute.value = null
             navController.navigate(destination) {
-                popUpTo(startDestination) { inclusive = true }
+                popUpTo(AppRoute.ROOT_GRAPH) { inclusive = false }
                 launchSingleTop = true
             }
         }
@@ -44,7 +44,11 @@ fun AppNavigation(sessionStore: SessionStore) {
             navController.navigate(initialRouteFor(role))
         }
     }
-    NavHost(navController = navController, startDestination = startDestination) {
+    NavHost(
+        navController = navController,
+        startDestination = startDestination,
+        route = AppRoute.ROOT_GRAPH,
+    ) {
         composable(AppRoute.CATALOG) {
             PlaceholderDestination(
                 title = "Cartelera",

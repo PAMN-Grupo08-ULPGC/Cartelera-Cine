@@ -54,11 +54,10 @@ Reglas para todas las tareas:
 
 ## T4 · Integración
 
-### T4.1 Compatibilidad con los flujos de cuenta
-- **Qué**: comprobar que la navegación acepta los callbacks de inicio de sesión,
-  registro y cierre definidos por las pantallas de Joel, sin modificar sus
-  pantallas ni ViewModels.
-- **Hecho**: las rutas y callbacks pueden conectarse a las pantallas reales cuando
-  el #10 esté en `develop`; los recorridos se verifican con las pruebas del plan.
-- **Límite**: la conexión final de esas pantallas corresponde a la tarea T4 de
-  la spec de app de Joel.
+### T4.1 Verificar la integración con el estado de sesión
+- **Qué**: comprobar que la navegación responde a los cambios de `SessionStore`
+  causados por inicio de sesión, registro y cierre, sin modificar las pantallas de Joel.
+- **Hecho**: se verifican el destino de cliente, el destino de trabajador, la
+  reanudación del detalle de película y el retorno al login al borrar la sesión.
+- **Límite**: Joel conecta las pantallas reales y sus callbacks en su tarea T4,
+  después de que el #10 esté en `develop`.

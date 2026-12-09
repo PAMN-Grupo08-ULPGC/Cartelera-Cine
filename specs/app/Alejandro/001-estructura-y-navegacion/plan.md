@@ -46,14 +46,14 @@ para que Atrás no recupere pantallas autenticadas (RF-03).
 - La sesión continúa almacenándose solo en memoria; no se añade persistencia
 local mientras esa decisión siga pendiente de acuerdo del equipo.
 
-## 4. Integración con las pantallas de cuenta
+## 4. Integración con el estado de cuenta
 
-- Respetar los callbacks de `LoginScreen`, `RegisterScreen` y `AccountDialog`;
-estas pantallas informan de sus resultados y la navegación decide el destino.
+- Verificar que la navegación reacciona a los cambios de `SessionStore`
+  generados al iniciar sesión, registrarse y cerrar sesión.
 - No modificar la lógica interna de esas pantallas ni sus ViewModels, que
 pertenecen a la spec de app de Joel.
-- Dejar los destinos provisionales preparados para que Joel conecte las pantallas
-de cuenta en su tarea T4, cuando esta spec esté en `develop`.
+- La conexión visual de los callbacks de las pantallas reales corresponde a
+  la tarea T4 de Joel, después de que esta spec esté en `develop`.
 
 ## 5. Verificación
 

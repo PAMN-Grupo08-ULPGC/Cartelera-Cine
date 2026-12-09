@@ -1,7 +1,9 @@
 package es.ulpgc.pamn.carteleracine
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -53,6 +55,12 @@ class AppNavigationSessionIntegrationTest {
         sessionStore.clear()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Inicio de sesión").assertIsDisplayed()
+
+        val activity = composeRule.activity
+        activity.runOnUiThread {
+            activity.onBackPressedDispatcher.onBackPressed()
+        }
+        composeRule.onAllNodesWithText("Escaneo de entradas").assertCountEquals(0)
     }
 
     @After

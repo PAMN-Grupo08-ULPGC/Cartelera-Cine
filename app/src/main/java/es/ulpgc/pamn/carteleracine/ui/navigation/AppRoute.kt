@@ -2,6 +2,7 @@ package es.ulpgc.pamn.carteleracine.ui.navigation
 
 /** Rutas de navegación de la app; el contenido de cada destino se conecta aparte. */
 object AppRoute {
+    const val ROOT_GRAPH = "app-root"
     const val CATALOG = "catalog"
     const val LOGIN = "login"
     const val REGISTER = "register"
