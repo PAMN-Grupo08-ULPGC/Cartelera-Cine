@@ -1,14 +1,17 @@
 package es.ulpgc.pamn.carteleracine.data.remote
 
 import es.ulpgc.pamn.carteleracine.data.remote.dto.AuthSession
+import es.ulpgc.pamn.carteleracine.data.remote.dto.Cinema
 import es.ulpgc.pamn.carteleracine.data.remote.dto.HealthResponse
 import es.ulpgc.pamn.carteleracine.data.remote.dto.LoginRequest
+import es.ulpgc.pamn.carteleracine.data.remote.dto.MovieSummary
 import es.ulpgc.pamn.carteleracine.data.remote.dto.RegisterRequest
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
+import retrofit2.http.Path
 
 /**
  * Llamadas al backend. Cada ruta que se añada aquí tiene que estar antes en
@@ -24,6 +27,14 @@ interface ApiService {
 
     @POST("auth/login")
     suspend fun login(@Body request: LoginRequest): AuthSession
+
+    /** Cines con su ubicación (RF-13). */
+    @GET("cinemas")
+    suspend fun getCinemas(): List<Cinema>
+
+    /** Cartelera de un cine (RF-04). */
+    @GET("cinemas/{cinemaId}/movies")
+    suspend fun getMoviesByCinema(@Path("cinemaId") cinemaId: String): List<MovieSummary>
 
     /** [authorization] solo para cerrar una sesión que no se ha guardado (cuenta ADMIN, spec app 001). */
     @POST("auth/logout")
