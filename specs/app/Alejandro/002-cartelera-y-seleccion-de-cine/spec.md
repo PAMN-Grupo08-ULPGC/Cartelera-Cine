@@ -212,3 +212,6 @@ Respondidas por Alejandro el 2026-12-09 y aprobadas en el Gate 1.
    cartelera se vea completa.
 8. **El filtro de género se construye con los géneros presentes en la cartelera**
    cargada, para no ofrecer filtros que no darían resultados.
+9. **Si la cartelera guardada pertenece a un cine que ya no está en la lista
+   actual, se descarta** y se pide elegir otro cine; no se muestran datos de un
+   cine que ya no existe. (Aclarada después del Gate 1, el 2026-12-09.)

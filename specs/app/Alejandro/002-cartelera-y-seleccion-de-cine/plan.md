@@ -36,6 +36,9 @@ No se modifica `docs/spec/openapi.yaml`. Se usan rutas ya definidas:
 - **Cine seleccionado**: se guarda como parte de la caché y se expone desde el
   repositorio; así el detalle de la spec 003 podrá conocerlo sin cambiar la ruta
   `movie/{movieId}` de la spec 001.
+- **Caché descartada**: si el cine de la cartelera guardada ya no está en la
+  lista de cines, se descarta esa cartelera y se pide elegir otro cine (decisión
+  9 de la spec).
 
 ## 3. Ubicación
 
