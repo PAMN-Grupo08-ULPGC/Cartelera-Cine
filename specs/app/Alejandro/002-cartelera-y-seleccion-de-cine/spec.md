@@ -1,6 +1,6 @@
 # Spec app/Alejandro/002: Cartelera y selección de cine
 
-> **Estado**: Borrador (Fase `/sdd-spec` — dudas resueltas en `/sdd-clarify`; pendiente de aprobación del Gate 1)
+> **Estado**: Gate 1 aprobado (2026-12-09)
 > **Fecha**: 2026-12-09
 > **Trazabilidad**: HU-04; RF-04, RF-05 y RF-13; RNF-06, RNF-07 y RNF-09.
 > **Capa**: app · **Persona**: Alejandro
@@ -193,8 +193,7 @@ Esta spec no añade ni modifica `docs/spec/openapi.yaml`. Usa:
 
 ## 7. Decisiones de clarificación
 
-Respondidas por Alejandro el 2026-12-09; pendientes de aprobación formal en el
-Gate 1.
+Respondidas por Alejandro el 2026-12-09 y aprobadas en el Gate 1.
 
 1. **Una sola spec para #15 y #23.** Comparten pantalla y origen de datos; el cine
    seleccionado determina la cartelera y separarlas duplicaría los escenarios de
