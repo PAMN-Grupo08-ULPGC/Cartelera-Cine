@@ -38,4 +38,12 @@ class NavigationReturnTest {
             destinationAfterAuthentication(null, Role.CUSTOMER),
         )
     }
+
+    @Test
+    fun clearedSessionReturnsToLogin() {
+        assertEquals(
+            AppRoute.LOGIN,
+            destinationAfterSessionChange(requestedRoute = null, role = null),
+        )
+    }
 }

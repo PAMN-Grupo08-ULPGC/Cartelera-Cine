@@ -23,6 +23,13 @@ fun destinationAfterAuthentication(requestedRoute: String?, role: Role): String 
         initialRouteFor(role)
     }
 
+fun destinationAfterSessionChange(requestedRoute: String?, role: Role?): String =
+    if (role == null) {
+        AppRoute.LOGIN
+    } else {
+        destinationAfterAuthentication(requestedRoute, role)
+    }
+
 fun canShowCatalogLink(route: String, role: Role?): Boolean =
     canAccessRoute(route, role) ||
         (role == null && hasPathArgument(route, AppRoute.MOVIE_DETAIL))

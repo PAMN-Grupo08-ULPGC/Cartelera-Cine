@@ -23,8 +23,8 @@ fun AppNavigation(sessionStore: SessionStore) {
     val previousRole = remember { mutableStateOf(role) }
 
     LaunchedEffect(role) {
-        if (role != previousRole.value && role != null) {
-            val destination = destinationAfterAuthentication(pendingRoute.value, role)
+        if (role != previousRole.value) {
+            val destination = destinationAfterSessionChange(pendingRoute.value, role)
             pendingRoute.value = null
             navController.navigate(destination) {
                 popUpTo(startDestination) { inclusive = true }
