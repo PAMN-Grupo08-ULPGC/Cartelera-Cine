@@ -40,4 +40,20 @@
     <string name="account_title">Tu cuenta</string>
     <string name="account_subtitle">Gestiona tu sesión o vuelve a la pantalla anterior.</string>
     <string name="account_logout">Cerrar sesión</string>
+
+    <!-- Cartelera -->
+    <string name="catalog_title">Cartelera</string>
+    <string name="catalog_search">Buscar por título</string>
+    <string name="catalog_clear_search">Borrar búsqueda</string>
+    <string name="catalog_all_genres">Todos</string>
+    <string name="catalog_loading">Cargando cartelera…</string>
+    <string name="catalog_empty">Este cine no tiene películas disponibles.</string>
+    <string name="catalog_no_matches">No hay películas que coincidan</string>
+    <string name="catalog_clear_filters">Limpiar filtros</string>
+    <string name="catalog_cached_notice">Sin conexión: última cartelera guardada de %1$s.</string>
+    <string name="catalog_no_cache_title">Este cine no está disponible sin conexión</string>
+    <string name="catalog_no_cache_body">«%1$s» no tiene una cartelera guardada. Vuelve a intentarlo cuando recuperes la conexión.</string>
+    <string name="catalog_retry">Reintentar</string>
+    <string name="catalog_movie_meta">%1$d min · %2$s</string>
+    <string name="catalog_poster_description">Póster de %1$s</string>
 </resources>
