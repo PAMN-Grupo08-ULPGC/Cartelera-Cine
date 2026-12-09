@@ -5,8 +5,9 @@
 > **Issues**: #15 y #23
 > **Arquitectura**: MVVM, `StateFlow` + `UiState`, Retrofit y Navigation Compose
 > (ADR-008 y ADR-025). Sin cambios en `docs/spec/openapi.yaml`.
-> **Decisiones de equipo pendientes**: almacenamiento local y librería de
-> ubicación (ver §8).
+> **Decisiones del equipo**: caché en fichero JSON interno, ubicación con
+> `LocationManager` y pósteres con Coil (2026-12-09; ADR compartido pendiente,
+> ver §8).
 
 ## 1. Contrato
 
@@ -28,8 +29,10 @@ No se modifica `docs/spec/openapi.yaml`. Se usan rutas ya definidas:
 - **CatalogRepository**: coordina red y caché y expone un resultado con origen de
   los datos (red o guardados). No conoce Compose ni el permiso de ubicación.
 - **CatalogCache** (interfaz): guarda la última cartelera con su cine y la lista
-  de cines. La implementación real queda pendiente de la decisión de
-  almacenamiento (§8); mientras tanto se usa una implementación falsa en tests.
+  de cines. La implementación guarda un fichero JSON en el almacenamiento interno
+  de la app (`filesDir`) con `kotlinx.serialization`, que ya está en el proyecto;
+  así la caché sobrevive a cerrar la app sin añadir dependencias. En tests se usa
+  un doble en memoria.
 - **Cine seleccionado**: se guarda como parte de la caché y se expone desde el
   repositorio; así el detalle de la spec 003 podrá conocerlo sin cambiar la ruta
   `movie/{movieId}` de la spec 001.
@@ -38,7 +41,9 @@ No se modifica `docs/spec/openapi.yaml`. Se usan rutas ya definidas:
 
 - **LocationProvider** (interfaz): devuelve la posición actual o un fallo
   (permiso denegado, ubicación desactivada, tiempo agotado). La implementación
-  real queda pendiente de la decisión de equipo (§8).
+  usa `LocationManager` del sistema a través de `androidx.core`, sin Google Play
+  Services; el permiso se declara en el manifiesto y se pide con el diálogo
+  estándar de Android.
 - **Selección del cine más cercano**: función pura con fórmula de distancia
   haversine, independiente de Android, para poder probarla con coordenadas fijas.
 - **Precedencia** (spec, decisiones 2 a 5):
@@ -73,6 +78,9 @@ No se modifica `docs/spec/openapi.yaml`. Se usan rutas ya definidas:
   siguiendo el patrón descrito en `app/AGENTS.md`.
 - `CatalogScreen` dibuja un contenido por estado: carga, cartelera, cartelera
   vacía, sin coincidencias, datos guardados con aviso y error con reintentar.
+- Cada película se muestra en una tarjeta con póster, título, género, duración y
+  clasificación. Los pósteres se cargan con Coil desde `posterUrl`, con descripción
+  de contenido y un marcador mientras cargan o si fallan.
 - Mantener `AppRoute.CATALOG` sin cambios para no alterar el mapa de destinos.
 - **Autorizado en el Gate 2**: sustituir el `PlaceholderDestination` de
   `AppRoute.CATALOG` en `ui/navigation/AppNavigation.kt` (archivo de la spec 001)
@@ -99,9 +107,9 @@ No se modifica `docs/spec/openapi.yaml`. Se usan rutas ya definidas:
 ## 7. Verificación
 
 - **Unitarias**: normalización de títulos, combinación de filtros, géneros
-  derivados, cine más cercano con coordenadas fijas, precedencia de cine y
-  transiciones de estado con repositorio y caché falsos (red, caché, error y
-  reintento).
+  derivados, cine más cercano con coordenadas fijas, precedencia de cine,
+  escritura y lectura de la caché JSON y transiciones de estado con repositorio,
+  caché y ubicación falsos (red, caché, error y reintento).
 - **Interfaz**: selector de cine, aviso de datos guardados, mensajes de vacío y
   sin coincidencias, y accesibilidad (48 dp, descripciones, fuente máxima).
 - **Casos de prueba de la memoria**: CP-03, CP-04 y CP-12.
@@ -109,12 +117,16 @@ No se modifica `docs/spec/openapi.yaml`. Se usan rutas ya definidas:
 - Mientras las rutas no estén en el backend de `develop`, se prueba con Prism
   según `app/AGENTS.md`.
 
-## 8. Decisiones pendientes y límites
+## 8. Decisiones del equipo y límites
 
-- **Bloqueo de implementación**: elegir en equipo el almacenamiento local para la
-  caché y la elección de cine, y el mecanismo de ubicación. Este plan no añade
-  dependencias por su cuenta; deja interfaces para avanzar y probar con dobles.
-  La decisión queda anotada en `MEMORY.Alejandro.local.md`, no en `MEMORY.md`.
+- **Decisiones tomadas el 2026-12-09**:
+  - Caché local en un fichero JSON del almacenamiento interno con
+    `kotlinx.serialization` (sin dependencias nuevas).
+  - Ubicación con `LocationManager` del sistema, sin Google Play Services.
+  - Pósteres con Coil para Compose (única dependencia nueva).
+- Queda pendiente el ADR compartido en `MEMORY.md`, que se sube cuando Joel
+  confirme las tres decisiones; mientras tanto se registran en este plan y en
+  `MEMORY.Alejandro.local.md`.
 - No se modifica la API, la base de datos, la sesión de la spec 001 ni las specs
   de Joel.
 - La pantalla real se integra en `AppNavigation.kt` con la autorización del Gate 2
