@@ -1,0 +1,46 @@
+package es.ulpgc.pamn.carteleracine.ui.navigation
+
+import es.ulpgc.pamn.carteleracine.data.remote.dto.Role
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class NavigationAccessTest {
+    @Test
+    fun initialRouteDependsOnRole() {
+        assertEquals(AppRoute.CATALOG, initialRouteFor(null))
+        assertEquals(AppRoute.CATALOG, initialRouteFor(Role.CUSTOMER))
+        assertEquals(AppRoute.WORKER_SCAN, initialRouteFor(Role.WORKER))
+    }
+
+    @Test
+    fun publicRoutesAreAvailableWithoutSession() {
+        listOf(AppRoute.CATALOG, AppRoute.LOGIN, AppRoute.REGISTER, AppRoute.PASSWORD_RESET)
+            .forEach { assertTrue(canAccessRoute(it, null)) }
+    }
+
+    @Test
+    fun customerCannotOpenWorkerRoutes() {
+        assertTrue(canAccessRoute(AppRoute.movieDetail("demo"), Role.CUSTOMER))
+        assertFalse(canAccessRoute(AppRoute.WORKER_SCAN, Role.CUSTOMER))
+        assertFalse(canAccessRoute(AppRoute.VALIDATION_RESULT, Role.CUSTOMER))
+        assertFalse(canAccessRoute(AppRoute.occupancy("demo"), Role.CUSTOMER))
+    }
+
+    @Test
+    fun workerCannotOpenCustomerRoutes() {
+        assertTrue(canAccessRoute(AppRoute.WORKER_SCAN, Role.WORKER))
+        assertTrue(canAccessRoute(AppRoute.occupancy("demo"), Role.WORKER))
+        assertFalse(canAccessRoute(AppRoute.movieDetail("demo"), Role.WORKER))
+        assertFalse(canAccessRoute(AppRoute.UPCOMING_TICKETS, Role.WORKER))
+    }
+
+    @Test
+    fun profileRequiresCustomerOrWorkerRole() {
+        assertTrue(canAccessRoute(AppRoute.PROFILE, Role.CUSTOMER))
+        assertTrue(canAccessRoute(AppRoute.PROFILE, Role.WORKER))
+        assertFalse(canAccessRoute(AppRoute.PROFILE, null))
+        assertFalse(canAccessRoute(AppRoute.PROFILE, Role.ADMIN))
+    }
+}

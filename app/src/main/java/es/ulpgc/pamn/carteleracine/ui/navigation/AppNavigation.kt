@@ -1,16 +1,30 @@
 package es.ulpgc.pamn.carteleracine.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import es.ulpgc.pamn.carteleracine.data.session.SessionStore
 
 @Composable
-fun AppNavigation() {
+fun AppNavigation(sessionStore: SessionStore) {
+    val session by sessionStore.session.collectAsState()
+    val role = session?.user?.role
+    val startDestination = initialRouteFor(role)
     val navController = rememberNavController()
-    NavHost(navController = navController, startDestination = AppRoute.CATALOG) {
+    val navigateTo: (String) -> Unit = { route ->
+        if (canAccessRoute(route, role)) {
+            navController.navigate(route)
+        } else {
+            val fallback = if (role == null) AppRoute.LOGIN else initialRouteFor(role)
+            navController.navigate(fallback)
+        }
+    }
+    NavHost(navController = navController, startDestination = startDestination) {
         composable(AppRoute.CATALOG) {
             PlaceholderDestination(
                 title = "Cartelera",
@@ -27,8 +41,8 @@ fun AppNavigation() {
                     PlaceholderLink("Escaneo", AppRoute.WORKER_SCAN),
                     PlaceholderLink("Resultado de validación", AppRoute.VALIDATION_RESULT),
                     PlaceholderLink("Aforo", AppRoute.occupancy("demo-showtime")),
-                ),
-                onNavigate = { route -> navController.navigate(route) },
+                ).filter { canAccessRoute(it.route, role) },
+                onNavigate = navigateTo,
             )
         }
         composable(AppRoute.LOGIN) {
@@ -39,19 +53,19 @@ fun AppNavigation() {
                     PlaceholderLink("Registrarse", AppRoute.REGISTER),
                     PlaceholderLink("Recuperar contraseña", AppRoute.PASSWORD_RESET),
                 ),
-                onNavigate = { route -> navController.navigate(route) },
+                onNavigate = navigateTo,
             )
         }
         composable(AppRoute.REGISTER) {
             PlaceholderDestination("Registro", listOf(
                 PlaceholderLink("Inicio de sesión", AppRoute.LOGIN),
                 PlaceholderLink("Cartelera", AppRoute.CATALOG),
-            )) { route -> navController.navigate(route) }
+            )) { route -> navigateTo(route) }
         }
         composable(AppRoute.PASSWORD_RESET) {
             PlaceholderDestination("Recuperación de contraseña", listOf(
                 PlaceholderLink("Inicio de sesión", AppRoute.LOGIN),
-            )) { route -> navController.navigate(route) }
+            )) { route -> navigateTo(route) }
         }
         composable(
             route = AppRoute.MOVIE_DETAIL,
