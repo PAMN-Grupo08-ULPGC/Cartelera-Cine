@@ -37,6 +37,15 @@ class NavigationAccessTest {
     }
 
     @Test
+    fun guestCanStartMovieDetailButCannotOpenPrivateRoutes() {
+        val movieDetail = AppRoute.movieDetail("movie-123")
+
+        assertTrue(canShowCatalogLink(movieDetail, null))
+        assertFalse(canAccessRoute(movieDetail, null))
+        assertFalse(canShowCatalogLink(AppRoute.WORKER_SCAN, null))
+    }
+
+    @Test
     fun profileRequiresCustomerOrWorkerRole() {
         assertTrue(canAccessRoute(AppRoute.PROFILE, Role.CUSTOMER))
         assertTrue(canAccessRoute(AppRoute.PROFILE, Role.WORKER))

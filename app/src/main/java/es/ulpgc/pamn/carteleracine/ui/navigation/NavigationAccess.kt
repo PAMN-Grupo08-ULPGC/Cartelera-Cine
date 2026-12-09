@@ -12,6 +12,21 @@ private val publicRoutes = setOf(
 fun initialRouteFor(role: Role?): String =
     if (role == Role.WORKER) AppRoute.WORKER_SCAN else AppRoute.CATALOG
 
+fun destinationAfterAuthentication(requestedRoute: String?, role: Role): String =
+    if (
+        role == Role.CUSTOMER &&
+        requestedRoute != null &&
+        hasPathArgument(requestedRoute, AppRoute.MOVIE_DETAIL)
+    ) {
+        requestedRoute
+    } else {
+        initialRouteFor(role)
+    }
+
+fun canShowCatalogLink(route: String, role: Role?): Boolean =
+    canAccessRoute(route, role) ||
+        (role == null && hasPathArgument(route, AppRoute.MOVIE_DETAIL))
+
 fun canAccessRoute(route: String, role: Role?): Boolean {
     if (route in publicRoutes) return true
 

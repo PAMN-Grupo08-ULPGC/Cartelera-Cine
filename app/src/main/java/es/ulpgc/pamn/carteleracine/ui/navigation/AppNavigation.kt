@@ -1,8 +1,11 @@
 package es.ulpgc.pamn.carteleracine.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
@@ -14,14 +17,31 @@ import es.ulpgc.pamn.carteleracine.data.session.SessionStore
 fun AppNavigation(sessionStore: SessionStore) {
     val session by sessionStore.session.collectAsState()
     val role = session?.user?.role
-    val startDestination = initialRouteFor(role)
+    val startDestination = remember { initialRouteFor(role) }
     val navController = rememberNavController()
+    val pendingRoute = remember { mutableStateOf<String?>(null) }
+    val previousRole = remember { mutableStateOf(role) }
+
+    LaunchedEffect(role) {
+        if (role != previousRole.value && role != null) {
+            val destination = destinationAfterAuthentication(pendingRoute.value, role)
+            pendingRoute.value = null
+            navController.navigate(destination) {
+                popUpTo(startDestination) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+        previousRole.value = role
+    }
+
     val navigateTo: (String) -> Unit = { route ->
         if (canAccessRoute(route, role)) {
             navController.navigate(route)
+        } else if (role == null) {
+            pendingRoute.value = route
+            navController.navigate(AppRoute.LOGIN)
         } else {
-            val fallback = if (role == null) AppRoute.LOGIN else initialRouteFor(role)
-            navController.navigate(fallback)
+            navController.navigate(initialRouteFor(role))
         }
     }
     NavHost(navController = navController, startDestination = startDestination) {
@@ -41,7 +61,7 @@ fun AppNavigation(sessionStore: SessionStore) {
                     PlaceholderLink("Escaneo", AppRoute.WORKER_SCAN),
                     PlaceholderLink("Resultado de validación", AppRoute.VALIDATION_RESULT),
                     PlaceholderLink("Aforo", AppRoute.occupancy("demo-showtime")),
-                ).filter { canAccessRoute(it.route, role) },
+                ).filter { canShowCatalogLink(it.route, role) },
                 onNavigate = navigateTo,
             )
         }
