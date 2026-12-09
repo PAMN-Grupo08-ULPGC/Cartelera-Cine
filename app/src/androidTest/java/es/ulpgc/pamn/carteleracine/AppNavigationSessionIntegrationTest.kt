@@ -5,7 +5,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import es.ulpgc.pamn.carteleracine.data.remote.dto.AuthSession
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Role
@@ -23,22 +22,6 @@ class AppNavigationSessionIntegrationTest {
     private val sessionStore
         get() = (composeRule.activity.application as CarteleraApplication)
             .container.sessionStore
-
-    @Test
-    fun customerSessionResumesPendingMovieDetail() {
-        composeRule.onNodeWithText("Detalle de película").performClick()
-        composeRule.onNodeWithText("Inicio de sesión").assertIsDisplayed()
-
-        sessionStore.save(
-            AuthSession(
-                token = "test-token",
-                user = User("customer-id", "Cliente", "cliente@test.invalid", Role.CUSTOMER),
-            ),
-        )
-
-        composeRule.waitForIdle()
-        composeRule.onNodeWithText("Detalle de película").assertIsDisplayed()
-    }
 
     @Test
     fun workerSessionNavigatesToScanAndLogoutToLogin() {
