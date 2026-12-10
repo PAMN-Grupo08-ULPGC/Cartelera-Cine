@@ -12,6 +12,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import es.ulpgc.pamn.carteleracine.data.session.SessionStore
+import es.ulpgc.pamn.carteleracine.ui.catalog.CatalogScreen
 
 @Composable
 fun AppNavigation(sessionStore: SessionStore) {
@@ -50,23 +51,8 @@ fun AppNavigation(sessionStore: SessionStore) {
         route = AppRoute.ROOT_GRAPH,
     ) {
         composable(AppRoute.CATALOG) {
-            PlaceholderDestination(
-                title = "Cartelera",
-                links = listOf(
-                    PlaceholderLink("Iniciar sesión", AppRoute.LOGIN),
-                    PlaceholderLink("Registrarse", AppRoute.REGISTER),
-                    PlaceholderLink("Detalle de película", AppRoute.movieDetail("demo-movie")),
-                    PlaceholderLink("Selección de asientos", AppRoute.seatMap("demo-showtime")),
-                    PlaceholderLink("Pago", AppRoute.payment("demo-booking")),
-                    PlaceholderLink("Próximas entradas", AppRoute.UPCOMING_TICKETS),
-                    PlaceholderLink("Historial", AppRoute.PURCHASE_HISTORY),
-                    PlaceholderLink("Detalle de entrada", AppRoute.ticketDetail("demo-ticket")),
-                    PlaceholderLink("Perfil", AppRoute.PROFILE),
-                    PlaceholderLink("Escaneo", AppRoute.WORKER_SCAN),
-                    PlaceholderLink("Resultado de validación", AppRoute.VALIDATION_RESULT),
-                    PlaceholderLink("Aforo", AppRoute.occupancy("demo-showtime")),
-                ).filter { canShowCatalogLink(it.route, role) },
-                onNavigate = navigateTo,
+            CatalogScreen(
+                onMovieSelected = { movieId -> navigateTo(AppRoute.movieDetail(movieId)) },
             )
         }
         composable(AppRoute.LOGIN) {

@@ -2,8 +2,10 @@ package es.ulpgc.pamn.carteleracine.support
 
 import es.ulpgc.pamn.carteleracine.data.remote.ApiService
 import es.ulpgc.pamn.carteleracine.data.remote.dto.AuthSession
+import es.ulpgc.pamn.carteleracine.data.remote.dto.Cinema
 import es.ulpgc.pamn.carteleracine.data.remote.dto.HealthResponse
 import es.ulpgc.pamn.carteleracine.data.remote.dto.LoginRequest
+import es.ulpgc.pamn.carteleracine.data.remote.dto.MovieSummary
 import es.ulpgc.pamn.carteleracine.data.remote.dto.RegisterRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Role
 import es.ulpgc.pamn.carteleracine.data.remote.dto.User
@@ -17,11 +19,19 @@ class FakeApiService : ApiService {
     var onLogin: () -> AuthSession = { error("login sin configurar") }
     var onRegister: () -> AuthSession = { error("register sin configurar") }
     var onLogout: () -> Response<Unit> = { Response.success(Unit) }
+    var onCinemas: () -> List<Cinema> = { error("cinemas sin configurar") }
+    var onMoviesByCinema: (String) -> List<MovieSummary> = { error("cartelera sin configurar") }
     var loginCalls = 0
     var registerCalls = 0
     val logoutAuthorizations = mutableListOf<String?>()
+    val requestedCinemaIds = mutableListOf<String>()
 
     override suspend fun getHealth() = HealthResponse("UP")
+    override suspend fun getCinemas(): List<Cinema> = onCinemas()
+    override suspend fun getMoviesByCinema(cinemaId: String): List<MovieSummary> {
+        requestedCinemaIds += cinemaId
+        return onMoviesByCinema(cinemaId)
+    }
     override suspend fun login(request: LoginRequest): AuthSession { loginCalls++; return onLogin() }
     override suspend fun register(request: RegisterRequest): AuthSession { registerCalls++; return onRegister() }
     override suspend fun logout(authorization: String?): Response<Unit> {
