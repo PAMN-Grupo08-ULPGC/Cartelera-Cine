@@ -9,17 +9,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import es.ulpgc.pamn.carteleracine.CarteleraApplication
+import es.ulpgc.pamn.carteleracine.data.booking.Checkout
 import es.ulpgc.pamn.carteleracine.data.session.SessionStore
 import es.ulpgc.pamn.carteleracine.ui.catalog.CatalogScreen
 import es.ulpgc.pamn.carteleracine.ui.detail.MovieDetailScreen
 import es.ulpgc.pamn.carteleracine.ui.detail.MovieDetailViewModel
 import es.ulpgc.pamn.carteleracine.ui.login.LoginScreen
+import es.ulpgc.pamn.carteleracine.ui.payment.PaymentScreen
 import es.ulpgc.pamn.carteleracine.ui.register.RegisterScreen
 import es.ulpgc.pamn.carteleracine.ui.seats.SeatSelectionScreen
 
@@ -33,6 +37,8 @@ fun AppNavigation(sessionStore: SessionStore) {
     val navController = rememberNavController()
     val pendingRoute = remember { mutableStateOf<String?>(null) }
     val previousRole = remember { mutableStateOf(role) }
+    val application = LocalContext.current.applicationContext as CarteleraApplication
+    val checkoutStore = application.container.checkoutStore
 
     LaunchedEffect(role) {
         if (role != previousRole.value) {
@@ -54,6 +60,12 @@ fun AppNavigation(sessionStore: SessionStore) {
             navController.navigate(AppRoute.LOGIN)
         } else {
             navController.navigate(initialRouteFor(role))
+        }
+    }
+    // Tras pagar se vacía la pila: atrás no puede volver al formulario ni a los asientos
+    val leavePayment: () -> Unit = {
+        navController.navigate(AppRoute.CATALOG) {
+            popUpTo(AppRoute.ROOT_GRAPH) { inclusive = false }
         }
     }
     NavHost(
@@ -116,7 +128,11 @@ fun AppNavigation(sessionStore: SessionStore) {
                 SeatSelectionScreen(
                     showtimeId = checkNotNull(entry.arguments?.getString("showtimeId")),
                     movieTitle = movieTitle,
-                    onBooked = { booking, _ -> navigateTo(AppRoute.payment(booking.id)) },
+                    onBooked = { booking, seatMap ->
+                        // La pantalla de pago no puede consultar la reserva: se le deja aquí (spec app/Joel/003)
+                        checkoutStore.checkout = Checkout(booking, movieTitle, seatMap.hallName, seatMap.startsAt)
+                        navigateTo(AppRoute.payment(booking.id))
+                    },
                     onBack = { navController.popBackStack() },
                     onSessionExpired = {},  // al borrarse la sesión se navega al inicio de sesión
                 )
@@ -125,8 +141,18 @@ fun AppNavigation(sessionStore: SessionStore) {
         composable(
             route = AppRoute.PAYMENT,
             arguments = listOf(navArgument("bookingId") { type = NavType.StringType }),
-        ) {
-            PlaceholderDestination("Pago")
+        ) { entry ->
+            Box(Modifier.safeDrawingPadding()) {
+                PaymentScreen(
+                    bookingId = checkNotNull(entry.arguments?.getString("bookingId")),
+                    onBack = { navController.popBackStack() },
+                    onViewTickets = {
+                        leavePayment()
+                        navigateTo(AppRoute.UPCOMING_TICKETS)
+                    },
+                    onGoToCatalog = leavePayment,
+                )
+            }
         }
         composable(AppRoute.UPCOMING_TICKETS) {
             PlaceholderDestination("Próximas entradas")
