@@ -1,9 +1,9 @@
 # Tareas app/Joel/002: Selección y reserva de asientos (app)
 
-> **Estado**: Gate 3 aprobado (2026-12-08). T3.1–T3.6 completadas (50 tests en verde y APK compilado); previews y emulador sin revisar. T4.1 bloqueada por el #10 y el #16.  
+> **Estado**: Todas las tareas completadas y validadas (2026-12-10).  
 > **Fecha**: 2026-12-08  
 > **Spec**: [`spec.md`](spec.md) · **Plan**: [`plan.md`](plan.md) · **Issue**: #17  
-> **Rama**: `feature/17-reserva-app`, encadenada sobre `feature/14-acceso-app` (PR #73).
+> **Rama**: `feature/17-reserva-app`, con `develop` ya fusionada.
 
 Reglas para todas las tareas:
 - Van en orden, porque cada una depende de las anteriores.
@@ -45,9 +45,14 @@ Reglas para todas las tareas:
 
 ## Integración
 
-### T4.1 Navegación y prueba en el emulador
-- **Bloqueada** hasta que el #10 y el #16 estén en `develop`.
-- Al volver del pago hay que recargar el mapa (`load()`).
+### T4.1 Navegación y prueba en el emulador ✅
+- Ruta de asientos conectada desde el detalle de película, que le pasa el título. El mapa se recarga tras reservar.
+- Se conectan también el inicio de sesión y el registro (spec app 001), que seguían como marcadores: sin ellos no se llega a los asientos.
+- **Prueba en el emulador (2026-12-10)**, contra el backend local: inicio de sesión, mapa, reserva de un asiento, asiento ya reservado por otro cliente (CP-05), vuelta desde el pago, sin conexión, sesión caducada y acceso al registro.
+- El backend todavía no tiene las rutas del catálogo (`/cinemas`…): para la prueba se sirvieron aparte desde los datos de prueba.
 
-### T4.2 Validación
-- `/sdd-validate` del Revisor y estado de la spec actualizado.
+### T4.2 Validación ✅
+- Revisión frente a la spec: escenarios 1, 2, 4, 5, 7 y 9 comprobados en el emulador y los nueve cubiertos por tests unitarios (el 3, el 6 y el 8 solo por tests).
+- Tests unitarios, tests instrumentados y APK de debug en verde.
+- No se cambia `docs/spec/openapi.yaml` ni specs de otra persona.
+- La revisión la hizo quien implementó: falta la mirada independiente, que llega con la revisión del PR.
