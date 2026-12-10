@@ -8,10 +8,12 @@ import es.ulpgc.pamn.carteleracine.data.remote.dto.HealthResponse
 import es.ulpgc.pamn.carteleracine.data.remote.dto.LoginRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.MovieDetail
 import es.ulpgc.pamn.carteleracine.data.remote.dto.MovieSummary
+import es.ulpgc.pamn.carteleracine.data.remote.dto.Purchase
 import es.ulpgc.pamn.carteleracine.data.remote.dto.RegisterRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.SeatMap
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
@@ -56,4 +58,11 @@ interface ApiService {
 
     @POST("bookings")
     suspend fun createBooking(@Body request: CreateBookingRequest): Booking
+
+    /** Pago simulado (RF-08): sin cuerpo; repetirlo devuelve la misma compra. */
+    @POST("bookings/{bookingId}/payment")
+    suspend fun payBooking(@Path("bookingId") bookingId: String): Purchase
+
+    @DELETE("bookings/{bookingId}")
+    suspend fun cancelBooking(@Path("bookingId") bookingId: String): Response<Unit>
 }

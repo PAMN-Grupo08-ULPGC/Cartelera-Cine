@@ -82,7 +82,7 @@ class SeatSelectionViewModelTest {
         assertEquals(booking, viewModel.uiState.value.booking)
     }
 
-    @Test fun `tras avisar de la reserva vuelve a pedir el mapa`() = runTest(mainDispatcher.dispatcher) {
+    @Test fun `al volver tras reservar pide el mapa otra vez`() = runTest(mainDispatcher.dispatcher) {
         api.onCreateBooking = { booking }
         val viewModel = viewModel()
         advanceUntilIdle()
@@ -91,8 +91,20 @@ class SeatSelectionViewModelTest {
         advanceUntilIdle()
         viewModel.onBookedHandled()
         advanceUntilIdle()
-        assertEquals(2, api.seatMapCalls)
+        assertEquals(1, api.seatMapCalls)           // aún no: la reserva sigue viva mientras se paga
         assertEquals(null, viewModel.uiState.value.booking)
+        viewModel.onShown()
+        viewModel.onShown()
+        advanceUntilIdle()
+        assertEquals(2, api.seatMapCalls)
+    }
+
+    @Test fun `mostrar la pantalla sin haber reservado no recarga`() = runTest(mainDispatcher.dispatcher) {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onShown()
+        advanceUntilIdle()
+        assertEquals(1, api.seatMapCalls)
     }
 
     @Test fun `si otro se adelanta recarga el mapa y conserva los libres`() = runTest(mainDispatcher.dispatcher) {

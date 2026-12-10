@@ -36,6 +36,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import es.ulpgc.pamn.carteleracine.R
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Booking
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Seat
+import es.ulpgc.pamn.carteleracine.data.remote.dto.SeatMap
 import es.ulpgc.pamn.carteleracine.ui.state.UiState
 import es.ulpgc.pamn.carteleracine.ui.theme.CarteleraCineTheme
 import java.text.NumberFormat
@@ -52,16 +53,19 @@ private const val CENTS_PER_EURO = 100.0
 fun SeatSelectionScreen(
     showtimeId: String,
     movieTitle: String,
-    onBooked: (Booking) -> Unit,
+    onBooked: (Booking, SeatMap) -> Unit,
     onBack: () -> Unit,
     onSessionExpired: () -> Unit,
     viewModel: SeatSelectionViewModel =
         viewModel(key = showtimeId, factory = SeatSelectionViewModel.factory(showtimeId)),
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    LaunchedEffect(Unit) { viewModel.onShown() }
     LaunchedEffect(uiState.booking) {
-        uiState.booking?.let {
-            onBooked(it)
+        val booking = uiState.booking
+        val seatMap = (uiState.map as? UiState.Success)?.data
+        if (booking != null && seatMap != null) {
+            onBooked(booking, seatMap)
             viewModel.onBookedHandled()
         }
     }
@@ -141,10 +145,10 @@ private fun Notice(notice: SeatNotice) = Text(
 )
 
 /** Hora de la sesión en la zona horaria del dispositivo. */
-private fun formatStart(startsAt: String): String = DateTimeFormatter.ofPattern("EEEE d MMMM · HH:mm", SPANISH)
+internal fun formatStart(startsAt: String): String = DateTimeFormatter.ofPattern("EEEE d MMMM · HH:mm", SPANISH)
     .format(Instant.parse(startsAt).atZone(ZoneId.systemDefault()))
 
-private fun formatPrice(cents: Int): String =
+internal fun formatPrice(cents: Int): String =
     NumberFormat.getCurrencyInstance(SPANISH).format(cents / CENTS_PER_EURO)
 
 @Composable
