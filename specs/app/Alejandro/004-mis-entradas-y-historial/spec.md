@@ -1,6 +1,6 @@
 # Spec app/Alejandro/004: Mis entradas e historial
 
-> **Estado**: Borrador (fase `/sdd-spec`; pendiente de `/sdd-clarify` y Gate 1)
+> **Estado**: Clarificada (2026-12-10); pendiente de aprobación del Gate 1
 > **Fecha**: 2026-12-10
 > **Trazabilidad**: HU-08; RF-09; RNF-06, RNF-07 y RNF-09; CU-01.
 > **Capa**: app · **Persona**: Alejandro
@@ -40,7 +40,7 @@
 - **Escenario 1: apertura correcta de Mis entradas**
   - **Dado** que un cliente autenticado tiene entradas de sesiones que aún no han terminado,
   - **Cuando** abre «Mis entradas»,
-  - **Entonces** se muestra un indicador de carga y, al terminar, la pestaña «Próximas» con sus entradas ordenadas de la sesión más próxima a la más lejana, cada una con película, cine, sala, fecha y hora, asiento y estado.
+  - **Entonces** se muestra un indicador de carga y, al terminar, la pestaña «Próximas» (que es la que se abre siempre por defecto) con sus entradas ordenadas de la sesión más próxima a la más lejana, cada una con película, cine, sala, fecha y hora, asiento y estado.
 
 - **Escenario 2: entrada ya usada**
   - **Dado** que una entrada tiene estado `USED`,
@@ -98,7 +98,7 @@
 - **Escenario 11: sin conexión sin datos guardados**
   - **Dado** que el dispositivo no tiene conexión y esas entradas nunca se consultaron antes,
   - **Cuando** el cliente abre «Mis entradas»,
-  - **Entonces** se muestra el estado de error con la opción de reintentar cuando vuelva la red.
+  - **Entonces** se muestra el estado de error con la opción de reintentar cuando vuelva la red. El historial de compras no se guarda sin conexión: si se abre sin red, muestra el mismo estado de error con reintentar.
 
 - **Escenario 12: sesión caducada o sin permisos**
   - **Dado** que la petición responde `401` o `403`,
@@ -144,10 +144,12 @@ Esta spec no añade ni modifica `docs/spec/openapi.yaml`. Usa:
 - **Accesibilidad (RNF-09)**: áreas táctiles de 48 dp, descripciones de contenido (incluido el QR y el estado «Usada»), contraste y texto legible con la fuente del sistema al máximo.
 - **Casos de prueba de la memoria**: CP-07 (consultar las entradas sin conexión tras haberlas visto antes).
 
-## 7. Dudas abiertas para clarificación (`/sdd-clarify`)
+## 7. Decisiones de clarificación
 
-1. **Alcance de la caché sin conexión**: RF-09 exige guardar las entradas y sus QR. ¿Se guarda solo «Próximas» (recomendado, es lo que pide el requisito) o también el historial de compras?
-2. **Acceso al detalle**: ¿se abre el detalle de una entrada tanto desde «Próximas» como desde las entradas de una compra del historial (recomendado) o solo desde «Próximas»?
-3. **Historial**: ¿cada compra muestra solo su resumen (película, fecha, número de entradas, importe) con acceso a sus entradas (recomendado), o se despliegan todas las entradas directamente en la lista?
-4. **Pestaña inicial**: ¿«Próximas» es la pestaña que se abre por defecto (recomendado) o se recuerda la última usada?
-5. **Entradas usadas en «Próximas»**: el contrato las incluye en la respuesta. ¿Se muestran marcadas (recomendado) o se ocultan de la lista y solo aparecen en el historial?
+Respondidas por Alejandro el 2026-12-10 (todas las opciones recomendadas).
+
+1. **Caché sin conexión**: solo se guardan las entradas de «Próximas» con su QR, que es lo que exige RF-09. El historial de compras necesita conexión.
+2. **Detalle de entrada**: se abre tanto desde «Próximas» como desde las entradas de una compra del historial, con la misma pantalla.
+3. **Historial**: cada compra muestra su resumen (película, fecha, número de entradas e importe) y, al tocarla, se ven sus entradas.
+4. **Pestaña inicial**: «Próximas» se abre siempre por defecto; no se recuerda la última pestaña.
+5. **Entradas usadas**: se muestran en «Próximas» marcadas como «Usada», sin ocultar sus datos.
