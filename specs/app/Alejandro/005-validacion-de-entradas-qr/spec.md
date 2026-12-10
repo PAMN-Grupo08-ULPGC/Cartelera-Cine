@@ -1,6 +1,6 @@
 # Spec app/Alejandro/005: Validación de entradas por QR
 
-> **Estado**: Borrador (Fase `/sdd-spec` — pendiente de clarificación y aprobación en Gate 1)
+> **Estado**: Clarificada (2026-12-10) — pendiente de aprobación del Gate 1
 > **Fecha**: 2026-12-10
 > **Trazabilidad**: HU-09; RF-10; RNF-05, RNF-07 y RNF-09; CU-02.
 > **Capa**: app · **Persona**: Alejandro
@@ -39,10 +39,11 @@
   - Nunca se deja la pantalla en blanco: hay estados diferenciados de permiso pendiente, escaneando, validando, resultado válido, resultado rechazado, error de red y error de sesión.
   - El código leído se envía tal cual, sin modificarlo ni interpretarlo.
   - Mientras hay una validación en curso no se envían peticiones nuevas, aunque el mismo QR siga delante de la cámara.
+  - Si se gira la pantalla durante la validación, se conserva el resultado y no se repite la petición.
   - Un rechazo no modifica la entrada y el trabajador puede volver a escanear.
   - Un `401` lleva al inicio de sesión; un `403` lleva al inicio del rol del usuario.
   - Un error de red o del servidor ofrece reintentar y vuelve a abrir la cámara.
-  - Si se deniega el permiso de cámara, se explica el motivo y cómo concederlo desde los ajustes del dispositivo.
+  - Si se deniega el permiso de cámara, se explica el motivo y cómo concederlo; si Android ya no permite volver a pedirlo, se ofrece un botón para abrir los ajustes del dispositivo.
 
 ## 3. Criterios de aceptación (Gherkin)
 
@@ -51,7 +52,7 @@
 - **Escenario 1: entrada válida (CP-08)**
   - **Dado** que un trabajador autenticado está en la pantalla de escaneo y ha concedido el permiso de cámara,
   - **Cuando** apunta la cámara al QR de una entrada válida,
-  - **Entonces** la app muestra que la validación está en curso y, al responder el servidor, un resultado en verde con la película, el cine, la sala, la fila y el asiento, y la entrada queda marcada como usada.
+  - **Entonces** la app muestra que la validación está en curso y, al responder el servidor, un resultado en verde con la película, el cine, la sala, la fila y el asiento, el acceso al aforo de esa sesión, y la entrada queda marcada como usada.
 
 - **Escenario 2: volver a escanear tras una validación correcta**
   - **Dado** que se acaba de mostrar un resultado válido,
@@ -95,7 +96,7 @@
 - **Escenario 9: permiso denegado**
   - **Dado** que el trabajador deniega el permiso de cámara,
   - **Cuando** vuelve a la pantalla de escaneo,
-  - **Entonces** la app no se cierra, explica que sin cámara no se puede leer el QR y cómo conceder el permiso desde los ajustes del dispositivo, y ofrece reintentar.
+  - **Entonces** la app no se cierra, explica que sin cámara no se puede leer el QR y cómo conceder el permiso, y ofrece reintentar; si Android ya no permite pedirlo otra vez, ofrece un botón que abre los ajustes del dispositivo.
 
 ### 3.4 Acceso, red y sesión
 
@@ -161,13 +162,15 @@ Esta spec no añade ni modifica `docs/spec/openapi.yaml`. Usa:
 - **Accesibilidad (RNF-09)**: áreas táctiles de 48 dp, descripciones de contenido, resultado no solo por color, contraste y texto legible con la fuente del sistema al máximo.
 - **Casos de prueba de la memoria**: CP-08 (entrada válida) y CP-09 (entrada ya usada). Como la ruta no está implementada en el backend de `develop`, se prueban manualmente con el servidor simulado del contrato (Prism, `app/AGENTS.md`) y después con el backend real.
 
-## 7. Dudas abiertas para clarificación (`/sdd-clarify`)
+## 7. Decisiones de clarificación
 
-1. Tras un resultado, ¿se vuelve a escanear solo con un botón explícito («Escanear otra») o también automáticamente al retirar el QR?
-2. ¿El resultado se mantiene en pantalla hasta que el trabajador lo cierre, aunque llegue otro QR?
-3. ¿Se ofrece el enlace al aforo de la sesión desde el resultado en esta spec, aunque la pantalla de aforo sea de la spec 006?
-4. ¿Se permite introducir el código del QR a mano si la cámara no lo lee, o queda fuera de esta funcionalidad?
-5. Para una entrada fuera de horario, ¿basta con mostrar la hora de inicio de la sesión o se indica también cuánto falta?
-6. ¿Qué se hace si el permiso de cámara está denegado de forma permanente: solo explicar los ajustes o abrir directamente los ajustes del dispositivo?
-7. ¿Se guarda en el dispositivo algún historial de validaciones o el último resultado? Se propone no guardarlo.
-8. Al girar la pantalla durante la validación, ¿se conserva el resultado en curso o se invita a escanear de nuevo?
+Respondidas por Alejandro el 2026-12-10 (todas las opciones recomendadas).
+
+1. **Volver a escanear**: tras un resultado se vuelve con el botón «Escanear otra»; no es automático al retirar el QR, para no validar dos veces sin querer.
+2. **Duración del resultado**: se mantiene hasta que el trabajador lo cierra, para poder leerlo con calma.
+3. **Enlace al aforo**: se ofrece desde el resultado de una entrada válida; la pantalla de aforo se implementa en la spec 006.
+4. **Entrada manual**: no se permite escribir el código; RF-10 pide escanear con la cámara.
+5. **Fuera de horario**: se muestra solo la hora de inicio de la sesión (`showtimeStartsAt`).
+6. **Permiso de cámara**: se explica cómo concederlo y, si es permanente, se ofrece abrir los ajustes del dispositivo.
+7. **Historial local**: no se guarda ningún historial de validaciones en el dispositivo.
+8. **Rotación**: se conserva el resultado en curso y no se repite la petición.
