@@ -161,4 +161,20 @@
     <string name="scan_validating">Validando la entrada…</string>
     <string name="scan_camera_unavailable">Este dispositivo no tiene cámara para leer el QR.</string>
     <string name="scan_camera_preview">Vista de la cámara para leer el código QR de la entrada</string>
+
+    <!-- Resultado de validación -->
+    <string name="validation_title">Validación de entrada</string>
+    <string name="validation_valid_title">Entrada válida</string>
+    <string name="validation_validated_at">Validada el %1$s</string>
+    <string name="validation_rejected_used_title">Entrada ya usada</string>
+    <string name="validation_rejected_time_title">Fuera de horario</string>
+    <string name="validation_showtime_starts">La sesión empieza a las %1$s</string>
+    <string name="validation_rejected_invalid_title">QR no válido</string>
+    <string name="validation_rejected_invalid_detail">El código no corresponde a ninguna entrada o está alterado.</string>
+    <string name="validation_rejected_request_title">No se pudo validar la entrada</string>
+    <string name="validation_scan_another">Escanear otra</string>
+    <string name="validation_view_occupancy">Ver aforo</string>
+    <string name="validation_movie_meta">%1$s · %2$s</string>
+    <string name="validation_hall">Sala: %1$s</string>
+    <string name="validation_session">Sesión: %1$s</string>
 </resources>
