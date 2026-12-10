@@ -30,6 +30,9 @@ import es.ulpgc.pamn.carteleracine.ui.passwordreset.RequestResetScreen
 import es.ulpgc.pamn.carteleracine.ui.payment.PaymentScreen
 import es.ulpgc.pamn.carteleracine.ui.register.RegisterScreen
 import es.ulpgc.pamn.carteleracine.ui.seats.SeatSelectionScreen
+import es.ulpgc.pamn.carteleracine.ui.tickets.MyTicketsScreen
+import es.ulpgc.pamn.carteleracine.ui.tickets.TicketDetailScreen
+import es.ulpgc.pamn.carteleracine.ui.tickets.TicketsTab
 
 private const val MOVIE_TITLE_KEY = "movieTitle"
 
@@ -192,16 +195,33 @@ fun AppNavigation(
             }
         }
         composable(AppRoute.UPCOMING_TICKETS) {
-            PlaceholderDestination("Próximas entradas")
+            MyTicketsScreen(
+                onBack = { navController.popBackStack() },
+                onTicketSelected = { id -> navigateTo(AppRoute.ticketDetail(id)) },
+                onLoginRequired = { navigateTo(AppRoute.LOGIN) },
+                onRoleHome = { navigateTo(initialRouteFor(role)) },
+                onBackToCatalog = { navigateTo(AppRoute.CATALOG) },
+            )
         }
         composable(AppRoute.PURCHASE_HISTORY) {
-            PlaceholderDestination("Historial")
+            MyTicketsScreen(
+                initialTab = TicketsTab.HISTORY,
+                onBack = { navController.popBackStack() },
+                onTicketSelected = { id -> navigateTo(AppRoute.ticketDetail(id)) },
+                onLoginRequired = { navigateTo(AppRoute.LOGIN) },
+                onRoleHome = { navigateTo(initialRouteFor(role)) },
+                onBackToCatalog = { navigateTo(AppRoute.CATALOG) },
+            )
         }
         composable(
             route = AppRoute.TICKET_DETAIL,
             arguments = listOf(navArgument("ticketId") { type = NavType.StringType }),
         ) {
-            PlaceholderDestination("Detalle de entrada")
+            TicketDetailScreen(
+                onBack = { navController.popBackStack() },
+                onLoginRequired = { navigateTo(AppRoute.LOGIN) },
+                onRoleHome = { navigateTo(initialRouteFor(role)) },
+            )
         }
         composable(AppRoute.PROFILE) {
             PlaceholderDestination("Perfil")

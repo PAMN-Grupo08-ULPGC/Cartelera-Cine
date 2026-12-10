@@ -13,6 +13,7 @@ import es.ulpgc.pamn.carteleracine.data.remote.dto.PasswordResetRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Purchase
 import es.ulpgc.pamn.carteleracine.data.remote.dto.RegisterRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.SeatMap
+import es.ulpgc.pamn.carteleracine.data.remote.dto.Ticket
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -75,4 +76,12 @@ interface ApiService {
 
     @DELETE("bookings/{bookingId}")
     suspend fun cancelBooking(@Path("bookingId") bookingId: String): Response<Unit>
+
+    /** Entradas de próximas sesiones del cliente (RF-09). */
+    @GET("me/tickets")
+    suspend fun getMyTickets(): List<Ticket>
+
+    /** Historial de compras del cliente (RF-09). */
+    @GET("me/purchases")
+    suspend fun getMyPurchases(): List<Purchase>
 }

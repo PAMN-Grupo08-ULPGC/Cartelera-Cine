@@ -7,8 +7,10 @@ import es.ulpgc.pamn.carteleracine.data.remote.dto.HealthResponse
 import es.ulpgc.pamn.carteleracine.data.remote.dto.LoginRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.MovieDetail
 import es.ulpgc.pamn.carteleracine.data.remote.dto.MovieSummary
+import es.ulpgc.pamn.carteleracine.data.remote.dto.Purchase
 import es.ulpgc.pamn.carteleracine.data.remote.dto.RegisterRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Role
+import es.ulpgc.pamn.carteleracine.data.remote.dto.Ticket
 import es.ulpgc.pamn.carteleracine.data.remote.dto.User
 import es.ulpgc.pamn.carteleracine.data.remote.dto.SeatMap
 import es.ulpgc.pamn.carteleracine.data.remote.dto.CreateBookingRequest
@@ -39,6 +41,14 @@ class FakeApiService : ApiService {
     var onCreateBooking: () -> Booking = { error("createBooking sin configurar") }
     var seatMapCalls = 0
     val bookingRequests = mutableListOf<CreateBookingRequest>()
+
+    var onMyTickets: () -> List<Ticket> = { error("tickets sin configurar") }
+    var onMyPurchases: () -> List<Purchase> = { error("compras sin configurar") }
+    var ticketsCalls = 0
+    var purchasesCalls = 0
+
+    override suspend fun getMyTickets(): List<Ticket> { ticketsCalls++; return onMyTickets() }
+    override suspend fun getMyPurchases(): List<Purchase> { purchasesCalls++; return onMyPurchases() }
 
     override suspend fun getSeatMap(showtimeId: String): SeatMap { seatMapCalls++; return onSeatMap() }
     override suspend fun createBooking(request: CreateBookingRequest): Booking {

@@ -108,6 +108,23 @@
     <string name="detail_not_found">Esta película ya no está disponible en este cine.</string>
     <string name="detail_back_to_catalog">Volver a la cartelera</string>
 
+    <!-- Mis entradas -->
+    <string name="tickets_title">Mis entradas</string>
+    <string name="tickets_tab_upcoming">Próximas</string>
+    <string name="tickets_tab_history">Historial</string>
+    <string name="tickets_loading">Cargando entradas…</string>
+    <string name="tickets_empty_upcoming">No tienes entradas próximas.</string>
+    <string name="tickets_empty_history">Aún no has hecho ninguna compra.</string>
+    <string name="tickets_offline_notice">Sin conexión: se muestran las últimas entradas guardadas.</string>
+    <string name="tickets_retry">Reintentar</string>
+    <string name="tickets_back_to_catalog">Volver a la cartelera</string>
+    <string name="ticket_seat">Fila %1$s · Asiento %2$d</string>
+    <string name="ticket_used_on">Usada el %1$s</string>
+    <string name="ticket_poster_description">Póster de %1$s</string>
+    <string name="ticket_detail_title">Entrada</string>
+    <string name="ticket_qr_description">Código QR de la entrada</string>
+    <string name="tickets_ticket_not_found">No se ha encontrado la entrada.</string>
+
     <!-- Pago -->
     <string name="payment_done_title">Compra confirmada</string>
     <string name="payment_seats">Asientos: %1$s</string>

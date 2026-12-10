@@ -1,0 +1,90 @@
+package es.ulpgc.pamn.carteleracine.data.tickets
+
+import es.ulpgc.pamn.carteleracine.support.FakeApiService
+import es.ulpgc.pamn.carteleracine.support.problem
+import es.ulpgc.pamn.carteleracine.support.purchase
+import es.ulpgc.pamn.carteleracine.support.ticket
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.io.IOException
+
+class TicketRepositoryTest {
+    private val api = FakeApiService()
+    private val cache = InMemoryTicketCache()
+    private val repository = TicketRepository(api, cache)
+
+    @Test fun `con red devuelve y guarda las proximas entradas`() = runTest {
+        api.onMyTickets = { listOf(ticket("t1")) }
+        val result = repository.loadUpcoming() as TicketsResult.Loaded
+        assertEquals(false, result.fromCache)
+        assertEquals(listOf("t1"), cache.saved?.upcoming?.map { it.id })
+    }
+
+    @Test fun `sin red devuelve la cache de proximas`() = runTest {
+        cache.saved = CachedTickets(upcoming = listOf(ticket("t1")))
+        api.onMyTickets = { throw IOException("sin red") }
+        val result = repository.loadUpcoming() as TicketsResult.Loaded
+        assertEquals(true, result.fromCache)
+        assertEquals("t1", result.tickets.single().id)
+    }
+
+    @Test fun `sin red y sin cache falla con NETWORK`() = runTest {
+        api.onMyTickets = { throw IOException("sin red") }
+        val result = repository.loadUpcoming() as TicketsResult.Failed
+        assertEquals(TicketError.NETWORK, result.error)
+    }
+
+    @Test fun `un 401 no usa la cache`() = runTest {
+        cache.saved = CachedTickets(upcoming = listOf(ticket()))
+        api.onMyTickets = { throw problem(401, "/problems/unauthenticated") }
+        val result = repository.loadUpcoming() as TicketsResult.Failed
+        assertEquals(TicketError.UNAUTHORIZED, result.error)
+    }
+
+    @Test fun `un 403 no usa la cache`() = runTest {
+        cache.saved = CachedTickets(upcoming = listOf(ticket()))
+        api.onMyTickets = { throw problem(403, "/problems/forbidden") }
+        val result = repository.loadUpcoming() as TicketsResult.Failed
+        assertEquals(TicketError.FORBIDDEN, result.error)
+    }
+
+    @Test fun `el historial guarda sus entradas para el detalle`() = runTest {
+        api.onMyPurchases = { listOf(purchase(ticket("t2"))) }
+        repository.loadPurchases()
+        assertEquals("t2", repository.cachedTicket("t2")?.id)
+    }
+
+    @Test fun `el historial sin red falla con NETWORK`() = runTest {
+        api.onMyPurchases = { throw IOException("sin red") }
+        val result = repository.loadPurchases() as PurchasesResult.Failed
+        assertEquals(TicketError.NETWORK, result.error)
+    }
+
+    @Test fun `findTicket la encuentra en cache sin llamar a la api`() = runTest {
+        cache.saved = CachedTickets(seen = listOf(ticket("t3")))
+        val result = repository.findTicket("t3") as TicketResult.Loaded
+        assertEquals(true, result.fromCache)
+        assertEquals(0, api.ticketsCalls)
+    }
+
+    @Test fun `findTicket recarga si no esta en cache`() = runTest {
+        api.onMyTickets = { listOf(ticket("t4")) }
+        api.onMyPurchases = { emptyList() }
+        val result = repository.findTicket("t4") as TicketResult.Loaded
+        assertEquals(false, result.fromCache)
+        assertEquals("t4", result.ticket.id)
+    }
+
+    @Test fun `findTicket informa si no existe`() = runTest {
+        api.onMyTickets = { emptyList() }
+        api.onMyPurchases = { emptyList() }
+        val result = repository.findTicket("t5") as TicketResult.Failed
+        assertEquals(TicketError.NOT_FOUND, result.error)
+    }
+}
+
+private class InMemoryTicketCache(var saved: CachedTickets? = null) : TicketCache {
+    override suspend fun load(): CachedTickets? = saved
+    override suspend fun save(tickets: CachedTickets) { saved = tickets }
+}

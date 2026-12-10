@@ -2,7 +2,8 @@ package es.ulpgc.pamn.carteleracine.data.remote.dto
 
 import kotlinx.serialization.Serializable
 
-// Esquemas de compra y entradas de `docs/spec/openapi.yaml`. Las fechas llegan como texto ISO-8601 en UTC.
+// Esquemas de entradas y compras de `docs/spec/openapi.yaml`.
+// Las fechas llegan como texto ISO-8601 en UTC.
 
 @Serializable
 enum class TicketStatus { VALID, USED }
