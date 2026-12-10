@@ -1,6 +1,6 @@
 # Tareas app/Alejandro/005: Validación de entradas por QR
 
-> **Estado**: Borrador (Gate 3 pendiente de aprobación)
+> **Estado**: Gate 3 aprobado (2026-12-10)
 > **Spec**: [`spec.md`](spec.md) (Gate 1) · **Plan**: [`plan.md`](plan.md) (Gate 2)
 > **Issue**: #20 · **Capa**: app · **Persona**: Alejandro
 > **Rama**: `feature/20-validacion-de-entradas-qr`, desde `develop`.
