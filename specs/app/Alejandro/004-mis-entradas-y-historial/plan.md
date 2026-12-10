@@ -1,6 +1,6 @@
 # Plan técnico app/Alejandro/004: Mis entradas e historial
 
-> **Estado**: Borrador (fase `/sdd-plan`; pendiente de Gate 2)
+> **Estado**: Gate 2 aprobado (2026-12-10)
 > **Spec**: [`spec.md`](spec.md) (Gate 1 aprobado)
 > **Issue**: #19
 > **Arquitectura**: MVVM, `StateFlow` + estado de pantalla, Retrofit y Navigation
