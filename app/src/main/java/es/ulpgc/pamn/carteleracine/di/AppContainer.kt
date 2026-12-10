@@ -6,6 +6,7 @@ import es.ulpgc.pamn.carteleracine.data.auth.AuthRepository
 import es.ulpgc.pamn.carteleracine.data.catalog.AndroidLocationProvider
 import es.ulpgc.pamn.carteleracine.data.catalog.CatalogRepository
 import es.ulpgc.pamn.carteleracine.data.catalog.JsonCatalogCache
+import es.ulpgc.pamn.carteleracine.data.detail.MovieDetailRepository
 import es.ulpgc.pamn.carteleracine.data.remote.ApiJson
 import es.ulpgc.pamn.carteleracine.data.remote.ApiService
 import es.ulpgc.pamn.carteleracine.data.remote.AuthInterceptor
@@ -45,4 +46,6 @@ class AppContainer(context: Context) {
         JsonCatalogCache(File(appContext.filesDir, "catalog.json")),
         AndroidLocationProvider(appContext),
     )
+
+    val movieDetailRepository = MovieDetailRepository(apiService, catalogRepository)
 }

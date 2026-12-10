@@ -9,6 +9,7 @@ import es.ulpgc.pamn.carteleracine.support.InMemoryCatalogCache
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
@@ -111,5 +112,20 @@ class CatalogRepositoryTest {
         assertEquals(c2, result.selectedCinema)
         assertEquals("c2", cache.saved?.selectedCinemaId)
         assertEquals("c1", cache.saved?.cartelera?.cinemaId)
+    }
+
+    @Test fun `el cine activo sale de la cache guardada`() = runBlocking {
+        cache.saved = CachedCatalog(listOf(c1, c2), "c2", CachedCartelera("c2", listOf(movie)))
+        assertEquals(c2, repository.activeCinema())
+    }
+
+    @Test fun `sin cache no hay cine activo`() = runBlocking {
+        assertNull(repository.activeCinema())
+    }
+
+    @Test fun `la pelicula guardada se busca en el cine activo`() = runBlocking {
+        cache.saved = CachedCatalog(listOf(c1), "c1", CachedCartelera("c1", listOf(movie)))
+        assertEquals(movie, repository.cachedMovie("m1"))
+        assertNull(repository.cachedMovie("m9"))
     }
 }

@@ -13,6 +13,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import es.ulpgc.pamn.carteleracine.data.session.SessionStore
 import es.ulpgc.pamn.carteleracine.ui.catalog.CatalogScreen
+import es.ulpgc.pamn.carteleracine.ui.detail.MovieDetailScreen
 
 @Composable
 fun AppNavigation(sessionStore: SessionStore) {
@@ -81,7 +82,13 @@ fun AppNavigation(sessionStore: SessionStore) {
             route = AppRoute.MOVIE_DETAIL,
             arguments = listOf(navArgument("movieId") { type = NavType.StringType }),
         ) {
-            PlaceholderDestination("Detalle de película")
+            MovieDetailScreen(
+                onBack = { navController.popBackStack() },
+                onShowtimeSelected = { showtimeId -> navigateTo(AppRoute.seatMap(showtimeId)) },
+                onLoginRequired = { navigateTo(AppRoute.LOGIN) },
+                onRoleHome = { navigateTo(initialRouteFor(role)) },
+                onBackToCatalog = { navigateTo(AppRoute.CATALOG) },
+            )
         }
         composable(
             route = AppRoute.SEAT_MAP,

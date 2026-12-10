@@ -35,4 +35,24 @@ class CatalogDtosTest {
             ApiJson.decodeFromString<Cinema>(json)
         }
     }
+
+    @Test fun `decodifica el detalle de una pelicula con sesiones`() {
+        val json = """{"id":"m1","title":"Dune","genre":"Ciencia ficción",
+            "durationMinutes":155,"ageRating":"12","posterUrl":"https://example.com/dune.jpg",
+            "synopsis":"Paul Atreides...","showtimes":[{"id":"s1",
+            "startsAt":"2026-12-05T19:30:00Z","hallName":"Sala 3",
+            "priceCents":750,"isSoldOut":false}]}"""
+        val detail = ApiJson.decodeFromString<MovieDetail>(json)
+        assertEquals("Paul Atreides...", detail.synopsis)
+        assertEquals(750, detail.showtimes.single().priceCents)
+    }
+
+    @Test fun `una sesion incompleta se detecta`() {
+        val json = """{"id":"m1","title":"Dune","genre":"Ciencia ficción",
+            "durationMinutes":155,"ageRating":"12","posterUrl":"https://example.com/dune.jpg",
+            "synopsis":"x","showtimes":[{"id":"s1","startsAt":"2026-12-05T19:30:00Z"}]}"""
+        assertThrows(SerializationException::class.java) {
+            ApiJson.decodeFromString<MovieDetail>(json)
+        }
+    }
 }

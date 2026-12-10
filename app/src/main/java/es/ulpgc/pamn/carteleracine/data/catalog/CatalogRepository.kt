@@ -3,6 +3,7 @@ package es.ulpgc.pamn.carteleracine.data.catalog
 import es.ulpgc.pamn.carteleracine.data.remote.ApiError
 import es.ulpgc.pamn.carteleracine.data.remote.ApiService
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Cinema
+import es.ulpgc.pamn.carteleracine.data.remote.dto.MovieSummary
 import es.ulpgc.pamn.carteleracine.data.remote.toApiError
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -39,6 +40,25 @@ class CatalogRepository(
             ?: return CatalogResult.Failed(ApiError.Unexpected)
         return loadMovies(cinemas, selected, cached)
     }
+
+    /** Cine activo guardado, para pantallas que solo reciben el id de película. */
+    suspend fun activeCinema(): Cinema? {
+        val cached = cache.load() ?: return null
+        val id = activeCinemaId(cached) ?: return null
+        return cached.cinemas.first { it.id == id }
+    }
+
+    /** Película de la cartelera guardada del cine activo (sin conexión). */
+    suspend fun cachedMovie(movieId: String): MovieSummary? {
+        val cached = cache.load() ?: return null
+        val cinemaId = activeCinemaId(cached) ?: return null
+        return cached.cartelera?.takeIf { it.cinemaId == cinemaId }
+            ?.movies?.firstOrNull { it.id == movieId }
+    }
+
+    private fun activeCinemaId(cached: CachedCatalog): String? =
+        cached.cinemas.firstOrNull { it.id == cached.selectedCinemaId }?.id
+            ?: cached.cinemas.firstOrNull()?.id
 
     private suspend fun resolveCinema(cinemas: List<Cinema>, savedId: String?): Cinema =
         cinemas.firstOrNull { it.id == savedId }
