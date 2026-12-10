@@ -13,6 +13,7 @@ import es.ulpgc.pamn.carteleracine.data.remote.dto.User
 import es.ulpgc.pamn.carteleracine.data.remote.dto.SeatMap
 import es.ulpgc.pamn.carteleracine.data.remote.dto.CreateBookingRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Booking
+import es.ulpgc.pamn.carteleracine.data.remote.dto.Purchase
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.HttpException
@@ -41,6 +42,16 @@ class FakeApiService : ApiService {
     override suspend fun createBooking(request: CreateBookingRequest): Booking {
         bookingRequests += request
         return onCreateBooking()
+    }
+    var onPay: () -> Purchase = { error("payBooking sin configurar") }
+    var onCancel: () -> Response<Unit> = { Response.success(Unit) }
+    val paidBookingIds = mutableListOf<String>()
+    val cancelledBookingIds = mutableListOf<String>()
+
+    override suspend fun payBooking(bookingId: String): Purchase { paidBookingIds += bookingId; return onPay() }
+    override suspend fun cancelBooking(bookingId: String): Response<Unit> {
+        cancelledBookingIds += bookingId
+        return onCancel()
     }
     override suspend fun getHealth() = HealthResponse("UP")
     override suspend fun getCinemas(): List<Cinema> = onCinemas()
