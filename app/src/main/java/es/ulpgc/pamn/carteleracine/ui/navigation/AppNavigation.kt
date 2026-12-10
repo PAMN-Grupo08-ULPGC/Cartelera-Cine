@@ -34,7 +34,11 @@ import es.ulpgc.pamn.carteleracine.ui.seats.SeatSelectionScreen
 private const val MOVIE_TITLE_KEY = "movieTitle"
 
 @Composable
-fun AppNavigation(sessionStore: SessionStore) {
+fun AppNavigation(
+    sessionStore: SessionStore,
+    resetCode: String? = null,                  // código de un enlace de recuperación recién abierto
+    onResetCodeConsumed: () -> Unit = {},
+) {
     val session by sessionStore.session.collectAsState()
     val role = session?.user?.role
     val startDestination = remember { initialRouteFor(role) }
@@ -112,8 +116,8 @@ fun AppNavigation(sessionStore: SessionStore) {
         }
         composable(AppRoute.NEW_PASSWORD) {
             NewPasswordScreen(
-                linkCode = null,
-                onLinkCodeConsumed = {},
+                linkCode = resetCode,
+                onLinkCodeConsumed = onResetCodeConsumed,
                 onPasswordChanged = {
                     hasChangedPassword = true
                     navController.navigate(AppRoute.LOGIN) {
@@ -214,5 +218,9 @@ fun AppNavigation(sessionStore: SessionStore) {
         ) {
             PlaceholderDestination("Aforo")
         }
+    }
+    // Después del NavHost, para que el grafo ya exista cuando la app arranca desde el enlace
+    LaunchedEffect(resetCode) {
+        if (resetCode != null) navController.navigate(AppRoute.NEW_PASSWORD) { launchSingleTop = true }
     }
 }
