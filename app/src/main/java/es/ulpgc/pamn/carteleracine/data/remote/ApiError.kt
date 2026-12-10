@@ -12,7 +12,12 @@ val ApiJson = Json { ignoreUnknownKeys = true }
 /** Lo que puede salir mal al llamar al backend, sin detalles de HTTP. */
 sealed interface ApiError {
     data object Network : ApiError
-    data class Problem(val type: String, val fieldErrors: List<FieldError> = emptyList()) : ApiError
+    data class Problem(
+        val type: String,
+        val fieldErrors: List<FieldError> = emptyList(),
+        val firstUsedAt: String? = null,
+        val showtimeStartsAt: String? = null,
+    ) : ApiError
     data object Unexpected : ApiError
 }
 
@@ -28,12 +33,16 @@ object ProblemTypes {
     const val BOOKING_EXPIRED = "/problems/booking-expired"
     const val BOOKING_ALREADY_PAID = "/problems/booking-already-paid"
     const val RESET_LINK_INVALID = "/problems/reset-link-invalid"
+    const val TICKET_ALREADY_USED = "/problems/ticket-already-used"
+    const val TICKET_OUTSIDE_TIME_WINDOW = "/problems/ticket-outside-time-window"
+    const val TICKET_INVALID = "/problems/ticket-invalid"
 }
 
 fun Throwable.toApiError(): ApiError = when (this) {
     is IOException -> ApiError.Network
-    is HttpException -> problemDetailOrNull()?.let { ApiError.Problem(it.type, it.errors.orEmpty()) }
-        ?: ApiError.Unexpected
+    is HttpException -> problemDetailOrNull()?.let {
+        ApiError.Problem(it.type, it.errors.orEmpty(), it.firstUsedAt, it.showtimeStartsAt)
+    } ?: ApiError.Unexpected
     else -> ApiError.Unexpected
 }
 

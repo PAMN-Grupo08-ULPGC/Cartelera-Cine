@@ -14,6 +14,8 @@ import es.ulpgc.pamn.carteleracine.data.remote.dto.Purchase
 import es.ulpgc.pamn.carteleracine.data.remote.dto.RegisterRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.SeatMap
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Ticket
+import es.ulpgc.pamn.carteleracine.data.remote.dto.TicketValidation
+import es.ulpgc.pamn.carteleracine.data.remote.dto.TicketValidationRequest
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -84,4 +86,8 @@ interface ApiService {
     /** Historial de compras del cliente (RF-09). */
     @GET("me/purchases")
     suspend fun getMyPurchases(): List<Purchase>
+
+    /** Valida una entrada escaneada (RF-10); el servidor decide si el QR es válido. */
+    @POST("ticket-validations")
+    suspend fun validateTicket(@Body request: TicketValidationRequest): TicketValidation
 }

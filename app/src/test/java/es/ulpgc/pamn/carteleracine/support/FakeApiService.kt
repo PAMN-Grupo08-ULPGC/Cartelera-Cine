@@ -11,11 +11,12 @@ import es.ulpgc.pamn.carteleracine.data.remote.dto.Purchase
 import es.ulpgc.pamn.carteleracine.data.remote.dto.RegisterRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Role
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Ticket
+import es.ulpgc.pamn.carteleracine.data.remote.dto.TicketValidation
+import es.ulpgc.pamn.carteleracine.data.remote.dto.TicketValidationRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.User
 import es.ulpgc.pamn.carteleracine.data.remote.dto.SeatMap
 import es.ulpgc.pamn.carteleracine.data.remote.dto.CreateBookingRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Booking
-import es.ulpgc.pamn.carteleracine.data.remote.dto.Purchase
 import es.ulpgc.pamn.carteleracine.data.remote.dto.PasswordReset
 import es.ulpgc.pamn.carteleracine.data.remote.dto.PasswordResetRequest
 import okhttp3.MediaType.Companion.toMediaType
@@ -47,8 +48,15 @@ class FakeApiService : ApiService {
     var ticketsCalls = 0
     var purchasesCalls = 0
 
+    var onValidateTicket: () -> TicketValidation = { error("validateTicket sin configurar") }
+    val validatedQrCodes = mutableListOf<String>()
+
     override suspend fun getMyTickets(): List<Ticket> { ticketsCalls++; return onMyTickets() }
     override suspend fun getMyPurchases(): List<Purchase> { purchasesCalls++; return onMyPurchases() }
+    override suspend fun validateTicket(request: TicketValidationRequest): TicketValidation {
+        validatedQrCodes += request.qrCode
+        return onValidateTicket()
+    }
 
     override suspend fun getSeatMap(showtimeId: String): SeatMap { seatMapCalls++; return onSeatMap() }
     override suspend fun createBooking(request: CreateBookingRequest): Booking {
