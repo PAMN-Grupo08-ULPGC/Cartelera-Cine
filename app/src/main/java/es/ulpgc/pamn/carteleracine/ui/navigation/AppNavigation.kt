@@ -1,11 +1,15 @@
 package es.ulpgc.pamn.carteleracine.ui.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
@@ -14,6 +18,12 @@ import androidx.navigation.compose.rememberNavController
 import es.ulpgc.pamn.carteleracine.data.session.SessionStore
 import es.ulpgc.pamn.carteleracine.ui.catalog.CatalogScreen
 import es.ulpgc.pamn.carteleracine.ui.detail.MovieDetailScreen
+import es.ulpgc.pamn.carteleracine.ui.detail.MovieDetailViewModel
+import es.ulpgc.pamn.carteleracine.ui.login.LoginScreen
+import es.ulpgc.pamn.carteleracine.ui.register.RegisterScreen
+import es.ulpgc.pamn.carteleracine.ui.seats.SeatSelectionScreen
+
+private const val MOVIE_TITLE_KEY = "movieTitle"
 
 @Composable
 fun AppNavigation(sessionStore: SessionStore) {
@@ -57,21 +67,20 @@ fun AppNavigation(sessionStore: SessionStore) {
             )
         }
         composable(AppRoute.LOGIN) {
-            PlaceholderDestination(
-                title = "Inicio de sesión",
-                links = listOf(
-                    PlaceholderLink("Cartelera", AppRoute.CATALOG),
-                    PlaceholderLink("Registrarse", AppRoute.REGISTER),
-                    PlaceholderLink("Recuperar contraseña", AppRoute.PASSWORD_RESET),
-                ),
-                onNavigate = navigateTo,
-            )
+            Box(Modifier.safeDrawingPadding()) {
+                LoginScreen(
+                    onLoggedIn = {},  // el cambio de rol ya navega (LaunchedEffect de arriba)
+                    onGoToRegister = { navigateTo(AppRoute.REGISTER) },
+                    onForgotPassword = { navigateTo(AppRoute.PASSWORD_RESET) },
+                    onContinueAsGuest = { navigateTo(AppRoute.CATALOG) },
+                )
+            }
         }
         composable(AppRoute.REGISTER) {
-            PlaceholderDestination("Registro", listOf(
-                PlaceholderLink("Inicio de sesión", AppRoute.LOGIN),
-                PlaceholderLink("Cartelera", AppRoute.CATALOG),
-            )) { route -> navigateTo(route) }
+            RegisterScreen(
+                onRegistered = {},
+                onGoToLogin = { navController.popBackStack() },
+            )
         }
         composable(AppRoute.PASSWORD_RESET) {
             PlaceholderDestination("Recuperación de contraseña", listOf(
@@ -81,10 +90,16 @@ fun AppNavigation(sessionStore: SessionStore) {
         composable(
             route = AppRoute.MOVIE_DETAIL,
             arguments = listOf(navArgument("movieId") { type = NavType.StringType }),
-        ) {
+        ) { entry ->
+            val detailViewModel: MovieDetailViewModel = viewModel(factory = MovieDetailViewModel.Factory)
             MovieDetailScreen(
+                viewModel = detailViewModel,
                 onBack = { navController.popBackStack() },
-                onShowtimeSelected = { showtimeId -> navigateTo(AppRoute.seatMap(showtimeId)) },
+                onShowtimeSelected = { showtimeId ->
+                    // El mapa del contrato no trae el título: lo deja aquí el detalle (spec app/Joel/002)
+                    entry.savedStateHandle[MOVIE_TITLE_KEY] = detailViewModel.uiState.value.movie?.title
+                    navigateTo(AppRoute.seatMap(showtimeId))
+                },
                 onLoginRequired = { navigateTo(AppRoute.LOGIN) },
                 onRoleHome = { navigateTo(initialRouteFor(role)) },
                 onBackToCatalog = { navigateTo(AppRoute.CATALOG) },
@@ -93,8 +108,19 @@ fun AppNavigation(sessionStore: SessionStore) {
         composable(
             route = AppRoute.SEAT_MAP,
             arguments = listOf(navArgument("showtimeId") { type = NavType.StringType }),
-        ) {
-            PlaceholderDestination("Selección de asientos")
+        ) { entry ->
+            val movieTitle = remember(entry) {
+                navController.previousBackStackEntry?.savedStateHandle?.get<String>(MOVIE_TITLE_KEY).orEmpty()
+            }
+            Box(Modifier.safeDrawingPadding()) {
+                SeatSelectionScreen(
+                    showtimeId = checkNotNull(entry.arguments?.getString("showtimeId")),
+                    movieTitle = movieTitle,
+                    onBooked = { booking -> navigateTo(AppRoute.payment(booking.id)) },
+                    onBack = { navController.popBackStack() },
+                    onSessionExpired = {},  // al borrarse la sesión se navega al inicio de sesión
+                )
+            }
         }
         composable(
             route = AppRoute.PAYMENT,

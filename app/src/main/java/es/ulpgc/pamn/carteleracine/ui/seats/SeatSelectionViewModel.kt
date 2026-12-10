@@ -79,7 +79,11 @@ class SeatSelectionViewModel(
         }
     }
 
-    fun onBookedHandled() = _uiState.update { it.copy(booking = null, selectedIds = emptySet()) }
+    /** Tras avisar de la reserva se recarga el mapa, para que al volver del pago no se vea el antiguo. */
+    fun onBookedHandled() {
+        _uiState.update { it.copy(booking = null, selectedIds = emptySet()) }
+        load()
+    }
 
     private suspend fun onBookingFailed(error: ApiError) {
         if (error.isUnauthenticated()) {

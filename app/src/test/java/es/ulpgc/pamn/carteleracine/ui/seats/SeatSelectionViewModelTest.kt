@@ -82,6 +82,19 @@ class SeatSelectionViewModelTest {
         assertEquals(booking, viewModel.uiState.value.booking)
     }
 
+    @Test fun `tras avisar de la reserva vuelve a pedir el mapa`() = runTest(mainDispatcher.dispatcher) {
+        api.onCreateBooking = { booking }
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.toggle("s1")
+        viewModel.book()
+        advanceUntilIdle()
+        viewModel.onBookedHandled()
+        advanceUntilIdle()
+        assertEquals(2, api.seatMapCalls)
+        assertEquals(null, viewModel.uiState.value.booking)
+    }
+
     @Test fun `si otro se adelanta recarga el mapa y conserva los libres`() = runTest(mainDispatcher.dispatcher) {
         api.onCreateBooking = { throw problem(409, ProblemTypes.SEATS_UNAVAILABLE) }
         val viewModel = viewModel()
