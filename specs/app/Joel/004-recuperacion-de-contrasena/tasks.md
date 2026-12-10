@@ -1,6 +1,6 @@
 # Tareas app/Joel/004: Recuperación de contraseña (app)
 
-> **Estado**: Gate 3 aprobado (2026-12-10).  
+> **Estado**: Todas las tareas completadas y validadas (2026-12-10).  
 > **Fecha**: 2026-12-10  
 > **Spec**: [`spec.md`](spec.md) · **Plan**: [`plan.md`](plan.md) · **Issue**: #51  
 > **Rama**: `feature/51-recuperacion-app`.
@@ -54,3 +54,25 @@ Reglas para todas las tareas:
 - Prueba contra el backend local: pedir el correo, abrir el enlace, escribir el código a mano, cambiar la contraseña, entrar con la nueva y reutilizar el código (CP-14).
 - Revisión frente a los ocho escenarios; tests y APK de debug en verde.
 - **Commit**: `docs: cerrar la spec de app de recuperación de contraseña`
+
+---
+
+## Resultado de la prueba y la validación (2026-12-10)
+
+Prueba en el emulador contra el backend local, con el correo escrito en el registro del servidor:
+
+| Escenario | Resultado |
+|---|---|
+| 1. Pedir el correo | Correcto; un correo sin cuenta recibe la misma respuesta (`202`). |
+| 2. Correo mal escrito | Correcto: error bajo el campo. |
+| 3. Abrir el enlace | Correcto con la app abierta y cerrada; sin código, el campo queda vacío. |
+| 4. Cambio correcto (CP-14) | Correcto, con y sin sesión iniciada; se entra con la contraseña nueva. |
+| 5. Contraseñas distintas | Correcto: error bajo el campo. |
+| 6. Código usado o erróneo | Correcto: aviso y «Pedir otro correo». |
+| 7. Sin conexión | Correcto: aviso y se conserva lo escrito. |
+| 8. Doble pulsación | Cubierto solo por tests unitarios. |
+
+- 168 tests unitarios, los instrumentados y el APK de debug en verde.
+- No se cambia `docs/spec/openapi.yaml` ni specs de otra persona.
+- Cada `.env` local necesita `PASSWORD_RESET_URL=cartelera://restablecer-contrasena`.
+- La revisión la hizo quien implementó: falta la mirada independiente, que llega con la revisión del PR.
