@@ -1,6 +1,6 @@
 # Tareas app/Alejandro/004: Mis entradas e historial
 
-> **Estado**: Borrador (fase `/sdd-tasks`; pendiente de Gate 3)
+> **Estado**: Gate 3 aprobado (2026-12-10)
 > **Spec**: [`spec.md`](spec.md) (Gate 1) · **Plan**: [`plan.md`](plan.md) (Gate 2)
 > **Issue**: #19 · **Capa**: app · **Persona**: Alejandro
 > **Rama**: `feature/19-mis-entradas-y-historial`, desde `develop`.
