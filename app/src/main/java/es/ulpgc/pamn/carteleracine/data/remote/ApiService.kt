@@ -8,6 +8,8 @@ import es.ulpgc.pamn.carteleracine.data.remote.dto.HealthResponse
 import es.ulpgc.pamn.carteleracine.data.remote.dto.LoginRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.MovieDetail
 import es.ulpgc.pamn.carteleracine.data.remote.dto.MovieSummary
+import es.ulpgc.pamn.carteleracine.data.remote.dto.PasswordReset
+import es.ulpgc.pamn.carteleracine.data.remote.dto.PasswordResetRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Purchase
 import es.ulpgc.pamn.carteleracine.data.remote.dto.RegisterRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.SeatMap
@@ -33,6 +35,14 @@ interface ApiService {
 
     @POST("auth/login")
     suspend fun login(@Body request: LoginRequest): AuthSession
+
+    /** Pide el correo de recuperación (RF-15): responde igual exista o no la cuenta. */
+    @POST("auth/password-reset-requests")
+    suspend fun requestPasswordReset(@Body request: PasswordResetRequest): Response<Unit>
+
+    /** Pone la contraseña nueva con el código del correo. */
+    @POST("auth/password-resets")
+    suspend fun resetPassword(@Body request: PasswordReset): Response<Unit>
 
     /** Cines con su ubicación (RF-13). */
     @GET("cinemas")

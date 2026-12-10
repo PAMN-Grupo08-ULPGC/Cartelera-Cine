@@ -8,6 +8,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -23,6 +25,8 @@ import es.ulpgc.pamn.carteleracine.ui.catalog.CatalogScreen
 import es.ulpgc.pamn.carteleracine.ui.detail.MovieDetailScreen
 import es.ulpgc.pamn.carteleracine.ui.detail.MovieDetailViewModel
 import es.ulpgc.pamn.carteleracine.ui.login.LoginScreen
+import es.ulpgc.pamn.carteleracine.ui.passwordreset.NewPasswordScreen
+import es.ulpgc.pamn.carteleracine.ui.passwordreset.RequestResetScreen
 import es.ulpgc.pamn.carteleracine.ui.payment.PaymentScreen
 import es.ulpgc.pamn.carteleracine.ui.register.RegisterScreen
 import es.ulpgc.pamn.carteleracine.ui.seats.SeatSelectionScreen
@@ -30,7 +34,11 @@ import es.ulpgc.pamn.carteleracine.ui.seats.SeatSelectionScreen
 private const val MOVIE_TITLE_KEY = "movieTitle"
 
 @Composable
-fun AppNavigation(sessionStore: SessionStore) {
+fun AppNavigation(
+    sessionStore: SessionStore,
+    resetCode: String? = null,                  // código de un enlace de recuperación recién abierto
+    onResetCodeConsumed: () -> Unit = {},
+) {
     val session by sessionStore.session.collectAsState()
     val role = session?.user?.role
     val startDestination = remember { initialRouteFor(role) }
@@ -39,8 +47,10 @@ fun AppNavigation(sessionStore: SessionStore) {
     val previousRole = remember { mutableStateOf(role) }
     val application = LocalContext.current.applicationContext as CarteleraApplication
     val checkoutStore = application.container.checkoutStore
+    var hasChangedPassword by rememberSaveable { mutableStateOf(false) }   // aviso en el inicio de sesión
 
     LaunchedEffect(role) {
+        if (role != null) hasChangedPassword = false
         if (role != previousRole.value) {
             val destination = destinationAfterSessionChange(pendingRoute.value, role)
             pendingRoute.value = null
@@ -83,8 +93,12 @@ fun AppNavigation(sessionStore: SessionStore) {
                 LoginScreen(
                     onLoggedIn = {},  // el cambio de rol ya navega (LaunchedEffect de arriba)
                     onGoToRegister = { navigateTo(AppRoute.REGISTER) },
-                    onForgotPassword = { navigateTo(AppRoute.PASSWORD_RESET) },
+                    onForgotPassword = {
+                        hasChangedPassword = false
+                        navigateTo(AppRoute.PASSWORD_RESET)
+                    },
                     onContinueAsGuest = { navigateTo(AppRoute.CATALOG) },
+                    hasChangedPassword = hasChangedPassword,
                 )
             }
         }
@@ -95,9 +109,32 @@ fun AppNavigation(sessionStore: SessionStore) {
             )
         }
         composable(AppRoute.PASSWORD_RESET) {
-            PlaceholderDestination("Recuperación de contraseña", listOf(
-                PlaceholderLink("Inicio de sesión", AppRoute.LOGIN),
-            )) { route -> navigateTo(route) }
+            RequestResetScreen(
+                onBack = { navController.popBackStack() },
+                onEnterCode = { navigateTo(AppRoute.NEW_PASSWORD) },
+            )
+        }
+        composable(AppRoute.NEW_PASSWORD) {
+            NewPasswordScreen(
+                linkCode = resetCode,
+                onLinkCodeConsumed = onResetCodeConsumed,
+                onPasswordChanged = {
+                    hasChangedPassword = true
+                    navController.navigate(AppRoute.LOGIN) {
+                        popUpTo(AppRoute.ROOT_GRAPH) { inclusive = false }
+                        launchSingleTop = true
+                    }
+                },
+                onRequestAnother = {
+                    // Si se llegó por el enlace, la pantalla del correo no está debajo: se abre en su lugar
+                    if (!navController.popBackStack(AppRoute.PASSWORD_RESET, inclusive = false)) {
+                        navController.navigate(AppRoute.PASSWORD_RESET) {
+                            popUpTo(AppRoute.NEW_PASSWORD) { inclusive = true }
+                        }
+                    }
+                },
+                onBack = { navController.popBackStack() },
+            )
         }
         composable(
             route = AppRoute.MOVIE_DETAIL,
@@ -181,5 +218,9 @@ fun AppNavigation(sessionStore: SessionStore) {
         ) {
             PlaceholderDestination("Aforo")
         }
+    }
+    // Después del NavHost, para que el grafo ya exista cuando la app arranca desde el enlace
+    LaunchedEffect(resetCode) {
+        if (resetCode != null) navController.navigate(AppRoute.NEW_PASSWORD) { launchSingleTop = true }
     }
 }
