@@ -13,6 +13,8 @@ import es.ulpgc.pamn.carteleracine.data.remote.ApiService
 import es.ulpgc.pamn.carteleracine.data.remote.AuthInterceptor
 import es.ulpgc.pamn.carteleracine.data.session.InMemorySessionStore
 import es.ulpgc.pamn.carteleracine.data.session.SessionStore
+import es.ulpgc.pamn.carteleracine.data.tickets.JsonTicketCache
+import es.ulpgc.pamn.carteleracine.data.tickets.TicketRepository
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
@@ -50,4 +52,9 @@ class AppContainer(context: Context) {
     )
 
     val movieDetailRepository = MovieDetailRepository(apiService, catalogRepository)
+
+    val ticketRepository = TicketRepository(
+        apiService,
+        JsonTicketCache(File(appContext.filesDir, "tickets.json")),
+    )
 }
