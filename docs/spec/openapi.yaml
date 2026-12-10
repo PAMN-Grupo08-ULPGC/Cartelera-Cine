@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Cartelera de Cine API
-  version: 1.3.0
+  version: 1.4.0
   description: |
     Contrato único entre la app Android, el panel de administración y el backend.
     Convenciones comunes a todos los endpoints:
@@ -846,9 +846,10 @@ components:
         qrCode: { type: string, minLength: 1 }
     TicketValidation:
       type: object
-      required: [ticketId, movieTitle, cinemaName, hallName, startsAt, seat, validatedAt]
+      required: [ticketId, showtimeId, movieTitle, cinemaName, hallName, startsAt, seat, validatedAt]
       properties:
         ticketId: { type: string, format: uuid }
+        showtimeId: { type: string, format: uuid }
         movieTitle: { type: string, example: Dune }
         cinemaName: { type: string, example: Cine Las Arenas }
         hallName: { type: string, example: Sala 3 }
