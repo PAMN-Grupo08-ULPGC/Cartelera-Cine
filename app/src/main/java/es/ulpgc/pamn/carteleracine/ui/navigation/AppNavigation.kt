@@ -116,7 +116,7 @@ fun AppNavigation(sessionStore: SessionStore) {
                 SeatSelectionScreen(
                     showtimeId = checkNotNull(entry.arguments?.getString("showtimeId")),
                     movieTitle = movieTitle,
-                    onBooked = { booking -> navigateTo(AppRoute.payment(booking.id)) },
+                    onBooked = { booking, _ -> navigateTo(AppRoute.payment(booking.id)) },
                     onBack = { navController.popBackStack() },
                     onSessionExpired = {},  // al borrarse la sesión se navega al inicio de sesión
                 )

@@ -49,6 +49,8 @@ class SeatSelectionViewModel(
     private val _uiState = MutableStateFlow(SeatSelectionUiState())
     val uiState: StateFlow<SeatSelectionUiState> = _uiState.asStateFlow()
 
+    private var isMapOutdated = false
+
     init {
         load()
     }
@@ -79,9 +81,19 @@ class SeatSelectionViewModel(
         }
     }
 
-    /** Tras avisar de la reserva se recarga el mapa, para que al volver del pago no se vea el antiguo. */
+    /** Tras avisar de la reserva el mapa queda anticuado; se pedirá otra vez al volver a la pantalla. */
     fun onBookedHandled() {
+        isMapOutdated = true
         _uiState.update { it.copy(booking = null, selectedIds = emptySet()) }
+    }
+
+    /**
+     * La pantalla se vuelve a mostrar. Se recarga aquí y no al reservar porque, al volver del
+     * pago, la reserva ya está cancelada y sus asientos tienen que verse libres (spec app 003).
+     */
+    fun onShown() {
+        if (!isMapOutdated) return
+        isMapOutdated = false
         load()
     }
 
