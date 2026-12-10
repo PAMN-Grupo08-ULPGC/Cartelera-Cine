@@ -32,3 +32,13 @@ data class RegisterRequest(val name: String, val email: String, val password: St
 data class LoginRequest(val email: String, val password: String) {
     override fun toString() = "LoginRequest(email=$email, password=***)"
 }
+
+/** Petición del correo de recuperación (RF-15). */
+@Serializable
+data class PasswordResetRequest(val email: String)
+
+/** Contraseña nueva con el código del correo. Ninguno de los dos sale en un log (RNF-05). */
+@Serializable
+data class PasswordReset(val token: String, val newPassword: String) {
+    override fun toString() = "PasswordReset(token=***, newPassword=***)"
+}

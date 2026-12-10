@@ -14,6 +14,8 @@ import es.ulpgc.pamn.carteleracine.data.remote.dto.SeatMap
 import es.ulpgc.pamn.carteleracine.data.remote.dto.CreateBookingRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Booking
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Purchase
+import es.ulpgc.pamn.carteleracine.data.remote.dto.PasswordReset
+import es.ulpgc.pamn.carteleracine.data.remote.dto.PasswordResetRequest
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.HttpException
@@ -53,6 +55,20 @@ class FakeApiService : ApiService {
         cancelledBookingIds += bookingId
         return onCancel()
     }
+    var onRequestReset: () -> Response<Unit> = { Response.success(Unit) }
+    var onResetPassword: () -> Response<Unit> = { Response.success(Unit) }
+    val resetRequests = mutableListOf<PasswordResetRequest>()
+    val passwordResets = mutableListOf<PasswordReset>()
+
+    override suspend fun requestPasswordReset(request: PasswordResetRequest): Response<Unit> {
+        resetRequests += request
+        return onRequestReset()
+    }
+    override suspend fun resetPassword(request: PasswordReset): Response<Unit> {
+        passwordResets += request
+        return onResetPassword()
+    }
+
     override suspend fun getHealth() = HealthResponse("UP")
     override suspend fun getCinemas(): List<Cinema> = onCinemas()
     override suspend fun getMoviesByCinema(cinemaId: String): List<MovieSummary> {

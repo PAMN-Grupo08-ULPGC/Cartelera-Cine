@@ -27,6 +27,7 @@ object ProblemTypes {
     const val SHOWTIME_CLOSED = "/problems/showtime-closed"
     const val BOOKING_EXPIRED = "/problems/booking-expired"
     const val BOOKING_ALREADY_PAID = "/problems/booking-already-paid"
+    const val RESET_LINK_INVALID = "/problems/reset-link-invalid"
 }
 
 fun Throwable.toApiError(): ApiError = when (this) {
