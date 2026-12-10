@@ -49,16 +49,24 @@ class CatalogRepository(
         cinemas: List<Cinema>,
         selected: Cinema,
         cached: CachedCatalog?,
-    ): CatalogResult = try {
-        val movies = api.getMoviesByCinema(selected.id)
-        cache.save(CachedCatalog(cinemas, selected.id, CachedCartelera(selected.id, movies)))
-        CatalogResult.Loaded(cinemas, selected, movies, isCached = false)
-    } catch (cancelled: CancellationException) {
-        throw cancelled
-    } catch (error: Exception) {
-        val saved = cached?.cartelera?.takeIf { it.cinemaId == selected.id }
-            ?: return CatalogResult.NotCached(cinemas, selected)
-        CatalogResult.Loaded(cinemas, selected, saved.movies, isCached = true)
+    ): CatalogResult {
+        return try {
+            val movies = api.getMoviesByCinema(selected.id)
+            cache.save(CachedCatalog(cinemas, selected.id, CachedCartelera(selected.id, movies)))
+            CatalogResult.Loaded(cinemas, selected, movies, isCached = false)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            val saved = cached?.cartelera?.takeIf { it.cinemaId == selected.id }
+            if (saved == null) {
+                // La elección manual se guarda aunque no haya cartelera: el reintento
+                // y la siguiente apertura siguen apuntando a este cine (decisión 2).
+                cache.save(CachedCatalog(cinemas, selected.id, cached?.cartelera))
+                CatalogResult.NotCached(cinemas, selected)
+            } else {
+                CatalogResult.Loaded(cinemas, selected, saved.movies, isCached = true)
+            }
+        }
     }
 
     private fun fromCache(cached: CachedCatalog?, error: ApiError): CatalogResult {

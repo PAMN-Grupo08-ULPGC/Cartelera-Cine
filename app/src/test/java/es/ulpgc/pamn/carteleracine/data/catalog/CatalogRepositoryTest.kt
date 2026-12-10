@@ -102,4 +102,14 @@ class CatalogRepositoryTest {
         servedFromNetwork()
         assertEquals(CatalogResult.Failed(ApiError.Unexpected), repository.selectCinema("c9"))
     }
+
+    @Test fun `la eleccion sin cartelera guardada se conserva para reintentar`() = runBlocking {
+        cache.saved = CachedCatalog(listOf(c1, c2), "c1", CachedCartelera("c1", listOf(movie)))
+        api.onCinemas = { listOf(c1, c2) }
+        api.onMoviesByCinema = { throw IOException("sin red") }
+        val result = repository.selectCinema("c2") as CatalogResult.NotCached
+        assertEquals(c2, result.selectedCinema)
+        assertEquals("c2", cache.saved?.selectedCinemaId)
+        assertEquals("c1", cache.saved?.cartelera?.cinemaId)
+    }
 }
