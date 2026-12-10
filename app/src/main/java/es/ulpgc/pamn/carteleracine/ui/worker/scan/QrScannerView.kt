@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import es.ulpgc.pamn.carteleracine.R
 import java.util.concurrent.Executors
 
 /**
@@ -31,7 +32,11 @@ fun QrScannerView(
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    val previewView = remember { PreviewView(context) }
+    val previewView = remember {
+        PreviewView(context).apply {
+            contentDescription = context.getString(R.string.scan_camera_preview)
+        }
+    }
     val isEnabled = rememberUpdatedState(enabled)
     val onCode = rememberUpdatedState(onQrCode)
     val onError = rememberUpdatedState(onCameraError)

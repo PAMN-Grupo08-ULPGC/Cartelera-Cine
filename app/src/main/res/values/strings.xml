@@ -150,4 +150,15 @@
     <string name="payment_expired">Tu reserva ha caducado y los asientos se han liberado.</string>
     <string name="payment_back_to_seats">Volver a los asientos</string>
     <string name="payment_unavailable">Ya no tenemos los datos de tu reserva.</string>
+
+    <!-- Escaneo de entradas -->
+    <string name="scan_permission_title">Permiso de cámara</string>
+    <string name="scan_permission_explanation">Para validar entradas hay que leer su código QR con la cámara.</string>
+    <string name="scan_permission_denied">Has denegado el permiso de cámara. Actívalo en los ajustes del dispositivo para poder escanear.</string>
+    <string name="scan_permission_allow">Permitir cámara</string>
+    <string name="scan_open_settings">Abrir ajustes</string>
+    <string name="scan_instruction">Apunta al QR de la entrada</string>
+    <string name="scan_validating">Validando la entrada…</string>
+    <string name="scan_camera_unavailable">Este dispositivo no tiene cámara para leer el QR.</string>
+    <string name="scan_camera_preview">Vista de la cámara para leer el código QR de la entrada</string>
 </resources>
