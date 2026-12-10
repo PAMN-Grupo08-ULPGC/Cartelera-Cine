@@ -47,6 +47,7 @@ fun LoginScreen(
     onGoToRegister: () -> Unit,
     onForgotPassword: () -> Unit,
     onContinueAsGuest: () -> Unit,
+    hasChangedPassword: Boolean = false,      // se viene de recuperar la contraseña
     viewModel: LoginViewModel = viewModel(factory = LoginViewModel.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -64,6 +65,7 @@ fun LoginScreen(
         onGoToRegister = onGoToRegister,
         onForgotPassword = onForgotPassword,
         onContinueAsGuest = onContinueAsGuest,
+        hasChangedPassword = hasChangedPassword,
     )
 }
 
@@ -72,6 +74,7 @@ fun LoginContent(
     uiState: LoginUiState,
     onEmailChange: (String) -> Unit, onPasswordChange: (String) -> Unit, onSubmit: () -> Unit,
     onGoToRegister: () -> Unit, onForgotPassword: () -> Unit, onContinueAsGuest: () -> Unit,
+    hasChangedPassword: Boolean = false,
 ) {
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),  // scroll: fuente grande
@@ -83,6 +86,13 @@ fun LoginContent(
         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.login_subtitle), textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium)
+        if (hasChangedPassword) {
+            Text(
+                stringResource(R.string.login_password_changed), textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
         EmailField(uiState.email, onEmailChange, uiState.emailError)
         PasswordField(uiState.password, onPasswordChange, uiState.passwordError, onDone = onSubmit)
         TextButton(onClick = onForgotPassword, modifier = Modifier.align(Alignment.End)) {

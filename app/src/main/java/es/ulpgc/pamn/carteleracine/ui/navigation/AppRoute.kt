@@ -7,6 +7,7 @@ object AppRoute {
     const val LOGIN = "login"
     const val REGISTER = "register"
     const val PASSWORD_RESET = "password-reset"
+    const val NEW_PASSWORD = "password-reset/new"
 
     const val MOVIE_DETAIL = "movie/{movieId}"
     fun movieDetail(movieId: String) = "movie/$movieId"

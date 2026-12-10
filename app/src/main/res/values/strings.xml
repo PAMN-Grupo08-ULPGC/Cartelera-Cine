@@ -25,6 +25,7 @@
     <string name="login_create_account">Crear una cuenta</string>
     <string name="login_continue_as_guest">Seguir viendo la cartelera sin cuenta</string>
     <string name="login_error_invalid_credentials">Correo o contraseña incorrectos</string>
+    <string name="login_password_changed">Contraseña cambiada. Inicia sesión con la nueva.</string>
     <string name="login_error_admin_account">Esta cuenta es de administración: usa el panel web.</string>
 
     <!-- Recuperación de contraseña -->

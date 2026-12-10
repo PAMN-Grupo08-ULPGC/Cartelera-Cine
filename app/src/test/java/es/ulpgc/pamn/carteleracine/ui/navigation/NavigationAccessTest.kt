@@ -16,7 +16,7 @@ class NavigationAccessTest {
 
     @Test
     fun publicRoutesAreAvailableWithoutSession() {
-        listOf(AppRoute.CATALOG, AppRoute.LOGIN, AppRoute.REGISTER, AppRoute.PASSWORD_RESET)
+        listOf(AppRoute.CATALOG, AppRoute.LOGIN, AppRoute.REGISTER, AppRoute.PASSWORD_RESET, AppRoute.NEW_PASSWORD)
             .forEach { assertTrue(canAccessRoute(it, null)) }
     }
 
