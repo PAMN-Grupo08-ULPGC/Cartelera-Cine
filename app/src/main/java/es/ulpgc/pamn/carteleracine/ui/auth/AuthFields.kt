@@ -35,6 +35,7 @@ fun InputError.message(): String = stringResource(
         InputError.TOO_LONG -> R.string.input_error_too_long
         InputError.EMAIL_TAKEN -> R.string.input_error_email_taken
         InputError.INVALID -> R.string.input_error_invalid
+        InputError.MISMATCH -> R.string.input_error_mismatch
     }
 )
 
@@ -56,11 +57,12 @@ fun EmailField(value: String, onValueChange: (String) -> Unit, error: InputError
 fun PasswordField(
     value: String, onValueChange: (String) -> Unit, error: InputError?, modifier: Modifier = Modifier,
     hint: String? = null, onDone: () -> Unit = {},
+    label: String = stringResource(R.string.field_password), imeAction: ImeAction = ImeAction.Done,
 ) {
     var isVisible by rememberSaveable { mutableStateOf(false) }
     OutlinedTextField(
         value = value, onValueChange = onValueChange, modifier = modifier.fillMaxWidth(),
-        label = { Text(stringResource(R.string.field_password)) },
+        label = { Text(label) },
         leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
         trailingIcon = {
             IconButton(onClick = { isVisible = !isVisible }) {          // IconButton ya mide 48 dp (RNF-09)
@@ -74,7 +76,7 @@ fun PasswordField(
         isError = error != null,
         supportingText = (error?.message() ?: hint)?.let { { Text(it) } },
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = imeAction),
         keyboardActions = KeyboardActions(onDone = { onDone() }),
     )
 }

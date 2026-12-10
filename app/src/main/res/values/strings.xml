@@ -13,6 +13,7 @@
     <string name="input_error_too_long">Es demasiado largo</string>
     <string name="input_error_email_taken">Este correo ya está registrado</string>
     <string name="input_error_invalid">Este valor no es válido</string>
+    <string name="input_error_mismatch">Las contraseñas no coinciden</string>
     <string name="error_network">No hay conexión. Comprueba tu red e inténtalo de nuevo.</string>
     <string name="error_unexpected">Algo ha salido mal. Inténtalo de nuevo.</string>
 

@@ -3,6 +3,7 @@ package es.ulpgc.pamn.carteleracine.ui.auth
 /** Por qué un campo del formulario no es válido; la pantalla elige el texto. */
 enum class InputError {
     REQUIRED, TOO_LONG, INVALID_EMAIL, TOO_SHORT,
+    MISMATCH,       // las dos contraseñas no coinciden
     EMAIL_TAKEN,    // del servidor: 409 email-already-registered
     INVALID,        // del servidor: 400 con el campo rechazado, sin más detalle
 }
@@ -33,6 +34,13 @@ object AuthValidation {
         password.isEmpty() -> InputError.REQUIRED
         password.length < PASSWORD_MIN_LENGTH -> InputError.TOO_SHORT
         password.length > PASSWORD_MAX_LENGTH -> InputError.TOO_LONG
+        else -> null
+    }
+
+    /** La contraseña nueva se escribe dos veces: una errata dejaría al usuario sin acceso (spec app 004). */
+    fun validateRepeatedPassword(password: String, repeated: String): InputError? = when {
+        repeated.isEmpty() -> InputError.REQUIRED
+        repeated != password -> InputError.MISMATCH
         else -> null
     }
 
