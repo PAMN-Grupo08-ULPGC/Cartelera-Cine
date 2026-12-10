@@ -26,6 +26,13 @@
     <string name="login_error_invalid_credentials">Correo o contraseña incorrectos</string>
     <string name="login_error_admin_account">Esta cuenta es de administración: usa el panel web.</string>
 
+    <!-- Recuperación de contraseña -->
+    <string name="reset_request_title">Recuperar contraseña</string>
+    <string name="reset_request_subtitle">Escribe el correo de tu cuenta y te enviaremos un enlace para poner una contraseña nueva.</string>
+    <string name="reset_request_submit">Enviar correo</string>
+    <string name="reset_request_sent">Si hay una cuenta con ese correo, recibirás un mensaje con el enlace y el código. Caducan en 30 minutos.</string>
+    <string name="reset_request_have_code">Tengo un código</string>
+
     <!-- Registro -->
     <string name="back">Volver</string>
     <string name="field_name">Nombre</string>
