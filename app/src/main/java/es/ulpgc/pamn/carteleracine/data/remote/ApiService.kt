@@ -8,8 +8,10 @@ import es.ulpgc.pamn.carteleracine.data.remote.dto.HealthResponse
 import es.ulpgc.pamn.carteleracine.data.remote.dto.LoginRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.MovieDetail
 import es.ulpgc.pamn.carteleracine.data.remote.dto.MovieSummary
+import es.ulpgc.pamn.carteleracine.data.remote.dto.Purchase
 import es.ulpgc.pamn.carteleracine.data.remote.dto.RegisterRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.SeatMap
+import es.ulpgc.pamn.carteleracine.data.remote.dto.Ticket
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -56,4 +58,12 @@ interface ApiService {
 
     @POST("bookings")
     suspend fun createBooking(@Body request: CreateBookingRequest): Booking
+
+    /** Entradas de próximas sesiones del cliente (RF-09). */
+    @GET("me/tickets")
+    suspend fun getMyTickets(): List<Ticket>
+
+    /** Historial de compras del cliente (RF-09). */
+    @GET("me/purchases")
+    suspend fun getMyPurchases(): List<Purchase>
 }
