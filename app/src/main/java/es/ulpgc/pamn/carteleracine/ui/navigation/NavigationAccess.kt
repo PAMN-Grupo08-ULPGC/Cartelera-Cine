@@ -7,6 +7,7 @@ private val publicRoutes = setOf(
     AppRoute.LOGIN,
     AppRoute.REGISTER,
     AppRoute.PASSWORD_RESET,
+    AppRoute.NEW_PASSWORD,
 )
 
 fun initialRouteFor(role: Role?): String =

@@ -8,12 +8,15 @@ import es.ulpgc.pamn.carteleracine.data.remote.dto.HealthResponse
 import es.ulpgc.pamn.carteleracine.data.remote.dto.LoginRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.MovieDetail
 import es.ulpgc.pamn.carteleracine.data.remote.dto.MovieSummary
+import es.ulpgc.pamn.carteleracine.data.remote.dto.PasswordReset
+import es.ulpgc.pamn.carteleracine.data.remote.dto.PasswordResetRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Purchase
 import es.ulpgc.pamn.carteleracine.data.remote.dto.RegisterRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.SeatMap
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Ticket
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
@@ -33,6 +36,14 @@ interface ApiService {
 
     @POST("auth/login")
     suspend fun login(@Body request: LoginRequest): AuthSession
+
+    /** Pide el correo de recuperación (RF-15): responde igual exista o no la cuenta. */
+    @POST("auth/password-reset-requests")
+    suspend fun requestPasswordReset(@Body request: PasswordResetRequest): Response<Unit>
+
+    /** Pone la contraseña nueva con el código del correo. */
+    @POST("auth/password-resets")
+    suspend fun resetPassword(@Body request: PasswordReset): Response<Unit>
 
     /** Cines con su ubicación (RF-13). */
     @GET("cinemas")
@@ -58,6 +69,13 @@ interface ApiService {
 
     @POST("bookings")
     suspend fun createBooking(@Body request: CreateBookingRequest): Booking
+
+    /** Pago simulado (RF-08): sin cuerpo; repetirlo devuelve la misma compra. */
+    @POST("bookings/{bookingId}/payment")
+    suspend fun payBooking(@Path("bookingId") bookingId: String): Purchase
+
+    @DELETE("bookings/{bookingId}")
+    suspend fun cancelBooking(@Path("bookingId") bookingId: String): Response<Unit>
 
     /** Entradas de próximas sesiones del cliente (RF-09). */
     @GET("me/tickets")

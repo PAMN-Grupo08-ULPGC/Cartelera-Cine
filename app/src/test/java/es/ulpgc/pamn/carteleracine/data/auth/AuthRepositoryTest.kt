@@ -2,12 +2,16 @@ package es.ulpgc.pamn.carteleracine.data.auth
 
 import es.ulpgc.pamn.carteleracine.data.remote.ApiError
 import es.ulpgc.pamn.carteleracine.data.remote.ProblemTypes
+import es.ulpgc.pamn.carteleracine.data.remote.dto.PasswordReset
+import es.ulpgc.pamn.carteleracine.data.remote.dto.PasswordResetRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Role
 import es.ulpgc.pamn.carteleracine.data.session.InMemorySessionStore
 import es.ulpgc.pamn.carteleracine.support.FakeApiService
 import es.ulpgc.pamn.carteleracine.support.problem
 import es.ulpgc.pamn.carteleracine.support.sessionOf
 import kotlinx.coroutines.test.runTest
+import okhttp3.ResponseBody.Companion.toResponseBody
+import retrofit2.Response
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -37,6 +41,35 @@ class AuthRepositoryTest {
         val result = repository.login("ana@correo.com", "mala")
         assertEquals(AuthResult.Failed(ApiError.Problem(ProblemTypes.INVALID_CREDENTIALS)), result)
         assertNull(sessionStore.session.value)
+    }
+
+    @Test fun `pedir el correo envia la direccion`() = runTest {
+        assertNull(repository.requestPasswordReset("ana@correo.com"))
+        assertEquals(listOf(PasswordResetRequest("ana@correo.com")), api.resetRequests)
+    }
+
+    @Test fun `pedir el correo sin red devuelve el error`() = runTest {
+        api.onRequestReset = { throw IOException("sin red") }
+        assertEquals(ApiError.Network, repository.requestPasswordReset("ana@correo.com"))
+    }
+
+    @Test fun `cambiar la contraseña borra la sesion del dispositivo`() = runTest {
+        sessionStore.save(sessionOf(Role.CUSTOMER))
+        assertNull(repository.resetPassword("codigo", "nueva-clave"))
+        assertEquals(listOf(PasswordReset("codigo", "nueva-clave")), api.passwordResets)
+        assertNull(sessionStore.session.value)
+    }
+
+    @Test fun `un codigo no valido devuelve el error y conserva la sesion`() = runTest {
+        sessionStore.save(sessionOf(Role.CUSTOMER))
+        val body = """{"type":"${ProblemTypes.RESET_LINK_INVALID}","title":"x","status":410}"""
+        api.onResetPassword = { Response.error(410, body.toResponseBody()) }
+        assertEquals(ApiError.Problem(ProblemTypes.RESET_LINK_INVALID), repository.resetPassword("codigo", "nueva-clave"))
+        assertEquals(sessionOf(Role.CUSTOMER), sessionStore.session.value)
+    }
+
+    @Test fun `el codigo y la contraseña no aparecen al imprimir la peticion`() {
+        assertEquals("PasswordReset(token=***, newPassword=***)", PasswordReset("codigo", "clave").toString())
     }
 
     @Test fun `cerrar sesion avisa al servidor y borra la sesion`() = runTest {

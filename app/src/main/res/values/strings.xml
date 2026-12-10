@@ -13,6 +13,7 @@
     <string name="input_error_too_long">Es demasiado largo</string>
     <string name="input_error_email_taken">Este correo ya está registrado</string>
     <string name="input_error_invalid">Este valor no es válido</string>
+    <string name="input_error_mismatch">Las contraseñas no coinciden</string>
     <string name="error_network">No hay conexión. Comprueba tu red e inténtalo de nuevo.</string>
     <string name="error_unexpected">Algo ha salido mal. Inténtalo de nuevo.</string>
 
@@ -24,7 +25,23 @@
     <string name="login_create_account">Crear una cuenta</string>
     <string name="login_continue_as_guest">Seguir viendo la cartelera sin cuenta</string>
     <string name="login_error_invalid_credentials">Correo o contraseña incorrectos</string>
+    <string name="login_password_changed">Contraseña cambiada. Inicia sesión con la nueva.</string>
     <string name="login_error_admin_account">Esta cuenta es de administración: usa el panel web.</string>
+
+    <!-- Recuperación de contraseña -->
+    <string name="reset_request_title">Recuperar contraseña</string>
+    <string name="reset_request_subtitle">Escribe el correo de tu cuenta y te enviaremos un enlace para poner una contraseña nueva.</string>
+    <string name="reset_request_submit">Enviar correo</string>
+    <string name="reset_request_sent">Si hay una cuenta con ese correo, recibirás un mensaje con el enlace y el código. Caducan en 30 minutos.</string>
+    <string name="reset_request_have_code">Tengo un código</string>
+    <string name="reset_new_title">Contraseña nueva</string>
+    <string name="reset_new_subtitle">Escribe el código del correo y elige tu contraseña nueva.</string>
+    <string name="reset_new_code">Código del correo</string>
+    <string name="reset_new_password">Contraseña nueva</string>
+    <string name="reset_new_repeat">Repite la contraseña</string>
+    <string name="reset_new_submit">Guardar contraseña</string>
+    <string name="reset_new_invalid_code">El código no es válido: ha caducado o ya se ha usado.</string>
+    <string name="reset_new_request_another">Pedir otro correo</string>
 
     <!-- Registro -->
     <string name="back">Volver</string>
@@ -107,4 +124,30 @@
     <string name="ticket_detail_title">Entrada</string>
     <string name="ticket_qr_description">Código QR de la entrada</string>
     <string name="tickets_ticket_not_found">No se ha encontrado la entrada.</string>
+
+    <!-- Pago -->
+    <string name="payment_done_title">Compra confirmada</string>
+    <string name="payment_seats">Asientos: %1$s</string>
+    <string name="payment_view_tickets">Ver mis entradas</string>
+    <string name="payment_title">Pago simulado</string>
+    <string name="payment_test_mode">Modo de prueba · Sin cargos reales</string>
+    <plurals name="payment_tickets">
+        <item quantity="one">%1$d entrada × %2$s</item>
+        <item quantity="other">%1$d entradas × %2$s</item>
+    </plurals>
+    <string name="payment_card_title">Tarjeta de prueba</string>
+    <string name="payment_card_holder">Titular</string>
+    <string name="payment_card_number">Número de tarjeta</string>
+    <string name="payment_card_expiry">Caducidad</string>
+    <string name="payment_card_cvv">CVV de prueba</string>
+    <string name="payment_test_holder" translatable="false">Usuario de prueba</string>
+    <string name="payment_test_number" translatable="false">4242 4242 4242 4242</string>
+    <string name="payment_test_expiry" translatable="false">12 / 30</string>
+    <string name="payment_test_cvv" translatable="false">123</string>
+    <string name="payment_card_warning">Datos ficticios. No se realizará ningún cobro.</string>
+    <string name="payment_time_left">Tiempo para pagar: %1$d:%2$02d</string>
+    <string name="payment_pay">Simular pago · %1$s</string>
+    <string name="payment_expired">Tu reserva ha caducado y los asientos se han liberado.</string>
+    <string name="payment_back_to_seats">Volver a los asientos</string>
+    <string name="payment_unavailable">Ya no tenemos los datos de tu reserva.</string>
 </resources>
