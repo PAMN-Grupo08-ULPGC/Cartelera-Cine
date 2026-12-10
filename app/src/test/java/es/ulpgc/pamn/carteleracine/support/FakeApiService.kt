@@ -108,8 +108,9 @@ class FakeApiService : ApiService {
 fun sessionOf(role: Role) = AuthSession("token-$role", User("id-1", "Ana", "ana@correo.com", role))
 
 /** Error del contrato; [errorsJson] es el array `errors` en JSON, si lo lleva. */
-fun problem(status: Int, type: String, errorsJson: String? = null): HttpException {
+fun problem(status: Int, type: String, errorsJson: String? = null, extraJson: String? = null): HttpException {
     val errors = errorsJson?.let { ""","errors":$it""" }.orEmpty()
-    val body = """{"type":"$type","title":"x","status":$status$errors}"""
+    val extra = extraJson?.let { ",$it" }.orEmpty()
+    val body = """{"type":"$type","title":"x","status":$status$errors$extra}"""
     return HttpException(Response.error<Unit>(status, body.toResponseBody("application/problem+json".toMediaType())))
 }
