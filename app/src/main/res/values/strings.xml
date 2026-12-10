@@ -33,6 +33,14 @@
     <string name="reset_request_submit">Enviar correo</string>
     <string name="reset_request_sent">Si hay una cuenta con ese correo, recibirás un mensaje con el enlace y el código. Caducan en 30 minutos.</string>
     <string name="reset_request_have_code">Tengo un código</string>
+    <string name="reset_new_title">Contraseña nueva</string>
+    <string name="reset_new_subtitle">Escribe el código del correo y elige tu contraseña nueva.</string>
+    <string name="reset_new_code">Código del correo</string>
+    <string name="reset_new_password">Contraseña nueva</string>
+    <string name="reset_new_repeat">Repite la contraseña</string>
+    <string name="reset_new_submit">Guardar contraseña</string>
+    <string name="reset_new_invalid_code">El código no es válido: ha caducado o ya se ha usado.</string>
+    <string name="reset_new_request_another">Pedir otro correo</string>
 
     <!-- Registro -->
     <string name="back">Volver</string>
