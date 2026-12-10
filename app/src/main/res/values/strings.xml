@@ -90,4 +90,9 @@
     <string name="detail_retry">Reintentar</string>
     <string name="detail_not_found">Esta película ya no está disponible en este cine.</string>
     <string name="detail_back_to_catalog">Volver a la cartelera</string>
+
+    <!-- Pago -->
+    <string name="payment_done_title">Compra confirmada</string>
+    <string name="payment_seats">Asientos: %1$s</string>
+    <string name="payment_view_tickets">Ver mis entradas</string>
 </resources>

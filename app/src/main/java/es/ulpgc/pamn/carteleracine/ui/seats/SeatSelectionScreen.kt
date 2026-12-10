@@ -141,10 +141,10 @@ private fun Notice(notice: SeatNotice) = Text(
 )
 
 /** Hora de la sesión en la zona horaria del dispositivo. */
-private fun formatStart(startsAt: String): String = DateTimeFormatter.ofPattern("EEEE d MMMM · HH:mm", SPANISH)
+internal fun formatStart(startsAt: String): String = DateTimeFormatter.ofPattern("EEEE d MMMM · HH:mm", SPANISH)
     .format(Instant.parse(startsAt).atZone(ZoneId.systemDefault()))
 
-private fun formatPrice(cents: Int): String =
+internal fun formatPrice(cents: Int): String =
     NumberFormat.getCurrencyInstance(SPANISH).format(cents / CENTS_PER_EURO)
 
 @Composable
