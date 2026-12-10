@@ -143,9 +143,8 @@ No se modifica `docs/spec/openapi.yaml`. Se usan rutas ya definidas:
 
 ## 8. Decisiones que necesitan aprobación (Gate 2)
 
-1. **Dibujo del QR** (no hay librería en el proyecto).
-   - **A (recomendada)**: añadir `com.google.zxing:core` (Java puro, sin parte de
-     Android) y dibujar los módulos con Compose Canvas. Es la forma estándar de
-     generar QR y no añade interfaz ni servicios.
-   - **B**: no dibujar el QR todavía y mostrar solo los datos de la entrada; no
-     cumple RF-09/HU-08, que piden enseñar el QR en el cine.
+1. **Dibujo del QR** (no hay librería en el proyecto). **Decisión A aprobada por
+   Alejandro el 2026-12-10**: se añade `com.google.zxing:core` (Java puro, sin
+   parte de Android) y se dibujan los módulos con Compose Canvas. Es la forma
+   estándar de generar QR y no añade interfaz ni servicios. Se descarta la opción
+   B (no dibujar el QR), que no cumple RF-09/HU-08.
