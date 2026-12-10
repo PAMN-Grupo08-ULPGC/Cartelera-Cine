@@ -24,3 +24,26 @@ data class MovieSummary(
     val ageRating: String,
     val posterUrl: String,
 )
+
+/** Película con sinopsis y sesiones futuras en un cine (RF-06). */
+@Serializable
+data class MovieDetail(
+    val id: String,
+    val title: String,
+    val genre: String,
+    val durationMinutes: Int,
+    val ageRating: String,
+    val posterUrl: String,
+    val synopsis: String,
+    val showtimes: List<ShowtimeSummary>,
+)
+
+/** Sesión futura de una película; [startsAt] es ISO-8601 del contrato. */
+@Serializable
+data class ShowtimeSummary(
+    val id: String,
+    val startsAt: String,
+    val hallName: String,
+    val priceCents: Int,
+    val isSoldOut: Boolean,
+)

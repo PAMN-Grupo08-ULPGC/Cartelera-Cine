@@ -4,6 +4,7 @@ import es.ulpgc.pamn.carteleracine.data.remote.dto.AuthSession
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Cinema
 import es.ulpgc.pamn.carteleracine.data.remote.dto.HealthResponse
 import es.ulpgc.pamn.carteleracine.data.remote.dto.LoginRequest
+import es.ulpgc.pamn.carteleracine.data.remote.dto.MovieDetail
 import es.ulpgc.pamn.carteleracine.data.remote.dto.MovieSummary
 import es.ulpgc.pamn.carteleracine.data.remote.dto.RegisterRequest
 import retrofit2.Response
@@ -35,6 +36,13 @@ interface ApiService {
     /** Cartelera de un cine (RF-04). */
     @GET("cinemas/{cinemaId}/movies")
     suspend fun getMoviesByCinema(@Path("cinemaId") cinemaId: String): List<MovieSummary>
+
+    /** Detalle de una película y sus sesiones en un cine (RF-06). */
+    @GET("cinemas/{cinemaId}/movies/{movieId}")
+    suspend fun getMovieDetail(
+        @Path("cinemaId") cinemaId: String,
+        @Path("movieId") movieId: String,
+    ): MovieDetail
 
     /** [authorization] solo para cerrar una sesión que no se ha guardado (cuenta ADMIN, spec app 001). */
     @POST("auth/logout")
