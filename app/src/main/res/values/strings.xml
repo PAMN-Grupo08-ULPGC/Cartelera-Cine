@@ -56,4 +56,19 @@
     <string name="catalog_retry">Reintentar</string>
     <string name="catalog_movie_meta">%1$d min · %2$s</string>
     <string name="catalog_poster_description">Póster de %1$s</string>
+
+    <!-- Detalle de película -->
+    <string name="detail_showtimes">Sesiones</string>
+    <string name="detail_showtime_meta">%1$s · %2$s</string>
+    <string name="detail_sold_out">Agotada</string>
+    <string name="detail_synopsis">Sinopsis</string>
+    <string name="detail_movie_meta">%1$d min · Clasificación %2$s</string>
+    <string name="detail_empty_showtimes">No hay sesiones disponibles</string>
+    <string name="detail_poster_description">Póster de %1$s</string>
+    <string name="detail_title">Detalle de película</string>
+    <string name="detail_loading">Cargando película…</string>
+    <string name="detail_offline_notice">Sin conexión: no se pueden cargar las sesiones. Se muestran los datos guardados.</string>
+    <string name="detail_retry">Reintentar</string>
+    <string name="detail_not_found">Esta película ya no está disponible en este cine.</string>
+    <string name="detail_back_to_catalog">Volver a la cartelera</string>
 </resources>

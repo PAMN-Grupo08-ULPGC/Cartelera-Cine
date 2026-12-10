@@ -63,6 +63,7 @@ class MovieDetailViewModel(
                     cinema = result.cinema,
                     days = days,
                     selectedDate = days.firstOrNull()?.date,
+                    zone = clock.zone,
                     error = null,
                 )
             }

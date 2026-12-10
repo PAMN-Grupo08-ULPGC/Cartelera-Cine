@@ -4,6 +4,7 @@ import es.ulpgc.pamn.carteleracine.data.remote.dto.Cinema
 import es.ulpgc.pamn.carteleracine.data.remote.dto.MovieDetail
 import es.ulpgc.pamn.carteleracine.data.remote.dto.MovieSummary
 import java.time.LocalDate
+import java.time.ZoneId
 
 enum class MovieDetailStatus { LOADING, CONTENT, OFFLINE, EMPTY, ERROR }
 enum class MovieDetailUiError { NETWORK, NOT_FOUND, UNEXPECTED }
@@ -22,6 +23,7 @@ data class MovieDetailUiState(
     val cinema: Cinema? = null,
     val days: List<ShowtimeDay> = emptyList(),
     val selectedDate: LocalDate? = null,
+    val zone: ZoneId = ZoneId.systemDefault(),
     val error: MovieDetailUiError? = null,
     val navigation: MovieDetailNavigation? = null,
 ) {
