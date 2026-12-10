@@ -3,6 +3,7 @@ package es.ulpgc.pamn.carteleracine.di
 import android.content.Context
 import es.ulpgc.pamn.carteleracine.BuildConfig
 import es.ulpgc.pamn.carteleracine.data.auth.AuthRepository
+import es.ulpgc.pamn.carteleracine.data.booking.BookingRepository
 import es.ulpgc.pamn.carteleracine.data.catalog.AndroidLocationProvider
 import es.ulpgc.pamn.carteleracine.data.catalog.CatalogRepository
 import es.ulpgc.pamn.carteleracine.data.catalog.JsonCatalogCache
@@ -40,6 +41,7 @@ class AppContainer(context: Context) {
         .create(ApiService::class.java)
 
     val authRepository = AuthRepository(apiService, sessionStore)
+    val bookingRepository = BookingRepository(apiService, sessionStore)
 
     val catalogRepository = CatalogRepository(
         apiService,

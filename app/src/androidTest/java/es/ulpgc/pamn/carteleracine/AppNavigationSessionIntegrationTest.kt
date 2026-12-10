@@ -41,7 +41,7 @@ class AppNavigationSessionIntegrationTest {
 
         sessionStore.clear()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Inicio de sesión").assertIsDisplayed()
+        composeRule.onNodeWithText(composeRule.activity.getString(R.string.login_subtitle)).assertIsDisplayed()
 
         val activity = composeRule.activity
         activity.runOnUiThread {
