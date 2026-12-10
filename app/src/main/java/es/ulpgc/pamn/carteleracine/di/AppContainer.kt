@@ -1,8 +1,13 @@
 package es.ulpgc.pamn.carteleracine.di
 
+import android.content.Context
 import es.ulpgc.pamn.carteleracine.BuildConfig
 import es.ulpgc.pamn.carteleracine.data.auth.AuthRepository
 import es.ulpgc.pamn.carteleracine.data.booking.BookingRepository
+import es.ulpgc.pamn.carteleracine.data.catalog.AndroidLocationProvider
+import es.ulpgc.pamn.carteleracine.data.catalog.CatalogRepository
+import es.ulpgc.pamn.carteleracine.data.catalog.JsonCatalogCache
+import es.ulpgc.pamn.carteleracine.data.detail.MovieDetailRepository
 import es.ulpgc.pamn.carteleracine.data.remote.ApiJson
 import es.ulpgc.pamn.carteleracine.data.remote.ApiService
 import es.ulpgc.pamn.carteleracine.data.remote.AuthInterceptor
@@ -12,13 +17,16 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import java.io.File
 
 /**
  * Inyección de dependencias a mano (como en el backend, ADR-020): se crea una
  * sola vez en [es.ulpgc.pamn.carteleracine.CarteleraApplication] y los
  * ViewModel reciben de aquí lo que necesitan por constructor.
  */
-class AppContainer {
+class AppContainer(context: Context) {
+    private val appContext = context.applicationContext
+
     val sessionStore: SessionStore = InMemorySessionStore()
 
     private val httpClient = OkHttpClient.Builder()
@@ -34,4 +42,12 @@ class AppContainer {
 
     val authRepository = AuthRepository(apiService, sessionStore)
     val bookingRepository = BookingRepository(apiService, sessionStore)
+
+    val catalogRepository = CatalogRepository(
+        apiService,
+        JsonCatalogCache(File(appContext.filesDir, "catalog.json")),
+        AndroidLocationProvider(appContext),
+    )
+
+    val movieDetailRepository = MovieDetailRepository(apiService, catalogRepository)
 }
