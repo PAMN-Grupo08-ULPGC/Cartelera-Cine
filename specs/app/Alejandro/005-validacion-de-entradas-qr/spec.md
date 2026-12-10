@@ -1,6 +1,6 @@
 # Spec app/Alejandro/005: Validación de entradas por QR
 
-> **Estado**: Clarificada (2026-12-10) — pendiente de aprobación del Gate 1
+> **Estado**: Gate 1 aprobado (2026-12-10)
 > **Fecha**: 2026-12-10
 > **Trazabilidad**: HU-09; RF-10; RNF-05, RNF-07 y RNF-09; CU-02.
 > **Capa**: app · **Persona**: Alejandro
