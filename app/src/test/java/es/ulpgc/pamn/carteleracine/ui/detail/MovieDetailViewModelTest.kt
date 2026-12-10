@@ -13,6 +13,7 @@ import es.ulpgc.pamn.carteleracine.support.FakeLocationProvider
 import es.ulpgc.pamn.carteleracine.support.InMemoryCatalogCache
 import es.ulpgc.pamn.carteleracine.support.MainDispatcherRule
 import es.ulpgc.pamn.carteleracine.support.problem
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -25,6 +26,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class MovieDetailViewModelTest {
     @get:Rule val mainDispatcherRule = MainDispatcherRule()
 
