@@ -333,7 +333,7 @@ private fun PurchaseCard(
 }
 
 @Composable
-private fun LoadingState() {
+internal fun LoadingState() {
     Column(
         Modifier.fillMaxSize().testTag(TICKETS_LOADING_TAG),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -363,7 +363,7 @@ private fun OfflineNotice(onRetry: () -> Unit) {
 }
 
 @Composable
-private fun MessageState(message: String, action: String? = null, onAction: (() -> Unit)? = null) {
+internal fun MessageState(message: String, action: String? = null, onAction: (() -> Unit)? = null) {
     Column(
         Modifier.fillMaxSize().padding(24.dp).testTag(TICKETS_MESSAGE_TAG),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -390,7 +390,8 @@ private fun MessageState(message: String, action: String? = null, onAction: (() 
     }
 }
 
-private fun TicketsUiError?.messageRes(): Int = when (this) {
+internal fun TicketsUiError?.messageRes(): Int = when (this) {
     TicketsUiError.NETWORK -> R.string.error_network
+    TicketsUiError.NOT_FOUND -> R.string.tickets_ticket_not_found
     TicketsUiError.UNEXPECTED, null -> R.string.error_unexpected
 }

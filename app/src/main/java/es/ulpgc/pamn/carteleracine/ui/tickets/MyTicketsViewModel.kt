@@ -106,10 +106,13 @@ class MyTicketsViewModel(private val repository: TicketRepository) : ViewModel()
     }
 }
 
-private fun TicketError.toUiError(): TicketsUiError =
-    if (this == TicketError.NETWORK) TicketsUiError.NETWORK else TicketsUiError.UNEXPECTED
+internal fun TicketError.toUiError(): TicketsUiError = when (this) {
+    TicketError.NETWORK -> TicketsUiError.NETWORK
+    TicketError.NOT_FOUND -> TicketsUiError.NOT_FOUND
+    else -> TicketsUiError.UNEXPECTED
+}
 
-private fun TicketError.toNavigation(): TicketsNavigation? = when (this) {
+internal fun TicketError.toNavigation(): TicketsNavigation? = when (this) {
     TicketError.UNAUTHORIZED -> TicketsNavigation.Login
     TicketError.FORBIDDEN -> TicketsNavigation.RoleHome
     else -> null

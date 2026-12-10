@@ -71,13 +71,13 @@ class TicketRepository(
         cachedTicket(id)?.let { return TicketResult.Loaded(it, fromCache = true) }
         val upcoming = loadUpcoming()
         val purchases = loadPurchases()
-        val authError = listOfNotNull(
+        cachedTicket(id)?.let { return TicketResult.Loaded(it, fromCache = false) }
+        val failure = listOfNotNull(
             (upcoming as? TicketsResult.Failed)?.error,
             (purchases as? PurchasesResult.Failed)?.error,
         ).firstOrNull { it == TicketError.UNAUTHORIZED || it == TicketError.FORBIDDEN }
-        if (authError != null) return TicketResult.Failed(authError)
-        return cachedTicket(id)?.let { TicketResult.Loaded(it, fromCache = false) }
-            ?: TicketResult.Failed(TicketError.NOT_FOUND)
+            ?: (upcoming as? TicketsResult.Failed)?.error
+        return failure?.let { TicketResult.Failed(it) } ?: TicketResult.Failed(TicketError.NOT_FOUND)
     }
 }
 

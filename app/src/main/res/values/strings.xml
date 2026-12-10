@@ -104,4 +104,7 @@
     <string name="ticket_seat">Fila %1$s · Asiento %2$d</string>
     <string name="ticket_used_on">Usada el %1$s</string>
     <string name="ticket_poster_description">Póster de %1$s</string>
+    <string name="ticket_detail_title">Entrada</string>
+    <string name="ticket_qr_description">Código QR de la entrada</string>
+    <string name="tickets_ticket_not_found">No se ha encontrado la entrada.</string>
 </resources>

@@ -6,7 +6,7 @@ import es.ulpgc.pamn.carteleracine.data.remote.dto.Ticket
 enum class TicketsTab { UPCOMING, HISTORY }
 enum class TicketListStatus { LOADING, CONTENT, EMPTY, OFFLINE, ERROR }
 enum class PurchaseListStatus { LOADING, CONTENT, EMPTY, ERROR }
-enum class TicketsUiError { NETWORK, UNEXPECTED }
+enum class TicketsUiError { NETWORK, NOT_FOUND, UNEXPECTED }
 
 /** Navegación de un solo uso que pide el ViewModel. */
 sealed interface TicketsNavigation {
