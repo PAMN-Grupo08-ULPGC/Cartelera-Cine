@@ -1,6 +1,6 @@
 # Tareas app/Joel/003: Pago de la reserva (app)
 
-> **Estado**: Gate 3 aprobado (2026-12-10).  
+> **Estado**: Todas las tareas completadas y validadas (2026-12-10).  
 > **Fecha**: 2026-12-10  
 > **Spec**: [`spec.md`](spec.md) · **Plan**: [`plan.md`](plan.md) · **Issue**: #18  
 > **Rama**: `feature/18-pago-app`.
@@ -50,12 +50,17 @@ Reglas para todas las tareas:
 
 ## Integración
 
-### T4.1 Navegación y prueba en el emulador
+### T4.1 Navegación y prueba en el emulador ✅
 - Ruta de pago en `AppNavigation.kt`, con los datos guardados en `CheckoutStore` y la pila limpia tras pagar.
 - Prueba contra el backend local: pagar, volver atrás sin pagar, pagar sin conexión y reintentar, y dejar caducar una reserva (CP-06).
 - **Commit**: `feat: conectar el pago en la navegación`
+- **Prueba en el emulador (2026-12-10)**, contra el backend local: volver atrás sin pagar (la reserva queda cancelada y los asientos libres), pago completo, fallo de red y reintento sin duplicar entradas, reserva dada por caducada por el servidor (`410`), cuenta atrás hasta cero (CP-06), «Ver mis entradas» y atrás desde la confirmación.
+- El backend todavía no tiene las rutas del catálogo (`/cinemas`…): para la prueba se sirvieron aparte desde los datos de prueba.
 
-### T4.2 Validación
+### T4.2 Validación ✅
 - Revisión frente a los ocho escenarios de la spec; tests unitarios, instrumentados y APK de debug en verde.
 - No se cambia `docs/spec/openapi.yaml` ni specs de otra persona.
 - **Commit**: `docs: cerrar la spec de app del pago`
+- Revisión frente a la spec: escenarios 1 a 5 y 7 comprobados en el emulador y los ocho cubiertos por tests unitarios (el 6 y el 8 solo por tests).
+- 147 tests unitarios, 17 instrumentados y APK de debug en verde.
+- La revisión la hizo quien implementó: falta la mirada independiente, que llega con la revisión del PR.

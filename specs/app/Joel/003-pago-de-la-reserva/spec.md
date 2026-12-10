@@ -1,6 +1,6 @@
 # Spec app/Joel/003: Pago de la reserva (app)
 
-> **Estado**: Gate 1 aprobado (2026-12-10).  
+> **Estado**: Implementada y validada (2026-12-10).  
 > **Fecha**: 2026-12-10  
 > **Trazabilidad**: HU-07 · RF-08 · RF-11 · RNF-03 · RNF-07 · RNF-09 · CU-01 (pasos 6–7 y flujos 6a y 6b) · CP-06 (según `docs/memoria/memoria.tex`)  
 > **Capa**: app · **Persona**: Joel Morera Apaza  
