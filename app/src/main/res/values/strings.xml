@@ -95,4 +95,25 @@
     <string name="payment_done_title">Compra confirmada</string>
     <string name="payment_seats">Asientos: %1$s</string>
     <string name="payment_view_tickets">Ver mis entradas</string>
+    <string name="payment_title">Pago simulado</string>
+    <string name="payment_test_mode">Modo de prueba · Sin cargos reales</string>
+    <plurals name="payment_tickets">
+        <item quantity="one">%1$d entrada × %2$s</item>
+        <item quantity="other">%1$d entradas × %2$s</item>
+    </plurals>
+    <string name="payment_card_title">Tarjeta de prueba</string>
+    <string name="payment_card_holder">Titular</string>
+    <string name="payment_card_number">Número de tarjeta</string>
+    <string name="payment_card_expiry">Caducidad</string>
+    <string name="payment_card_cvv">CVV de prueba</string>
+    <string name="payment_test_holder" translatable="false">Usuario de prueba</string>
+    <string name="payment_test_number" translatable="false">4242 4242 4242 4242</string>
+    <string name="payment_test_expiry" translatable="false">12 / 30</string>
+    <string name="payment_test_cvv" translatable="false">123</string>
+    <string name="payment_card_warning">Datos ficticios. No se realizará ningún cobro.</string>
+    <string name="payment_time_left">Tiempo para pagar: %1$d:%2$02d</string>
+    <string name="payment_pay">Simular pago · %1$s</string>
+    <string name="payment_expired">Tu reserva ha caducado y los asientos se han liberado.</string>
+    <string name="payment_back_to_seats">Volver a los asientos</string>
+    <string name="payment_unavailable">Ya no tenemos los datos de tu reserva.</string>
 </resources>
