@@ -1,6 +1,6 @@
 # Spec app/Alejandro/004: Mis entradas e historial
 
-> **Estado**: Clarificada (2026-12-10); pendiente de aprobación del Gate 1
+> **Estado**: Gate 1 aprobado (2026-12-10)
 > **Fecha**: 2026-12-10
 > **Trazabilidad**: HU-08; RF-09; RNF-06, RNF-07 y RNF-09; CU-01.
 > **Capa**: app · **Persona**: Alejandro
