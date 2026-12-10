@@ -109,7 +109,7 @@ No se modifica `docs/spec/openapi.yaml` en este plan. Se usa la ruta ya definida
 1. **Librería de cámara y QR**: CameraX + ML Kit Barcode Scanning (modelo empaquetado). **Aprobada por Alejandro el 2026-12-10** (opción A). Motivo: lectura robusta en la puerta de un cine y menos código propio; el modelo empaquetado funciona sin conexión ni Play Services.
 
 2. **Cambio del contrato `docs/spec/openapi.yaml`** (requiere la aprobación de los dos miembros): añadir `showtimeId` a `TicketValidation` para poder abrir el aforo de la sesión validada desde el resultado.
-   - **Opción A (recomendada)**: añadirlo al esquema y a su lista de obligatorios. Es un campo aditivo, la ruta aún no tiene backend implementado y lo necesita el enlace al aforo aprobado en el Gate 1.
+   - **Opción A (recomendada)**: añadirlo al esquema y a su lista de obligatorios. Es un campo aditivo, la ruta aún no tiene backend implementado y lo necesita el enlace al aforo aprobado en el Gate 1. **Elegida por Alejandro el 2026-12-10; pendiente de la aprobación de Joel antes de modificar el contrato.**
    - **Opción B**: no tocar el contrato y quitar de esta spec el enlace al aforo desde el resultado (se retomaría en la spec 006 con otra navegación).
 
    ```diff
