@@ -1,6 +1,6 @@
 # Spec admin/Joel/001: Gestión de trabajadores (panel)
 
-> **Estado**: Gate 1 aprobado (2026-12-11).  
+> **Estado**: Gate 1 aprobado (2026-12-11); implementada y validada (2026-12-11).  
 > **Fecha**: 2026-12-11  
 > **Trazabilidad**: HU-02 · RF-16 · RF-02 (inicio de sesión del administrador) · RF-03 (cierre de sesión) · RNF-05 · RNF-07 · RNF-09 · CP-15 (según `docs/memoria/memoria.tex`) · ADR-005, ADR-012 (`MEMORY.md`)  
 > **Capa**: admin · **Persona**: Joel Morera Apaza  

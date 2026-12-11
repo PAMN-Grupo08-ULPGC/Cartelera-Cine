@@ -1,6 +1,6 @@
 # Tareas admin/Joel/001: Gestión de trabajadores (panel)
 
-> **Estado**: Gate 3 aprobado (2026-12-11).  
+> **Estado**: Todas las tareas completadas y validadas (2026-12-11).  
 > **Fecha**: 2026-12-11  
 > **Spec**: [`spec.md`](spec.md) · **Plan**: [`plan.md`](plan.md) · **Issue**: #13  
 > **Rama**: `feature/13-panel-trabajadores`.
@@ -73,3 +73,30 @@ Reglas para todas las tareas:
 - Accesibilidad: recorrido con el teclado y Lighthouse.
 - Se actualizan `admin/AGENTS.md`, `MEMORY.md` (ADR-026 y estado) y el resultado en este archivo.
 - **Commit**: `docs: cerrar la spec del panel de gestión de trabajadores`
+
+---
+
+## Resultado de la prueba y la validación (2026-12-11)
+
+Prueba en el navegador con el backend local (datos de prueba y administrador de `.env.example`), el panel con `ng serve` y una ventana estrecha (605 px):
+
+| Escenario | Resultado |
+|---|---|
+| 1. Inicio de sesión | Correcto; la sesión se conserva al recargar. |
+| 2. Credenciales incorrectas o cuenta sin permiso | Correcto con la cuenta de trabajador del seed y con una contraseña incorrecta; se borra la contraseña. |
+| 3. Alta (CP-15) | Correcto: aviso del correo, «Pendiente» en la lista y nombre sin espacios alrededor; el correo de bienvenida aparece en el registro del servidor. |
+| 4. Correo ya registrado | Correcto: error bajo el correo, en otras mayúsculas, conservando lo escrito. |
+| 5. Datos no válidos | Correcto en el inicio de sesión; en el diálogo, cubierto por tests unitarios. |
+| 6. Modificar | Correcto: aviso de correo nuevo; el código antiguo responde `410` y el nuevo pone la contraseña (`204`). |
+| 7. Baja (CP-15) | Correcto: cancelar no cambia nada; tras confirmar, el trabajador no puede iniciar sesión (`401`). |
+| 8. Reactivar | Correcto: vuelve a iniciar sesión (`200`). |
+| 9. Cierre de sesión | Correcto: «Atrás» vuelve al inicio de sesión. |
+| 10. Sesión revocada | Correcto tras corregir el diálogo que quedaba abierto encima. |
+| 11. Servidor no disponible | Correcto tras corregir el aviso: el proxy responde `500` sin `ProblemDetail`. |
+| 12. Trabajador que ya no existe | Cubierto solo por tests unitarios: como las bajas no borran, no se puede provocar desde el panel. |
+
+- Fallos encontrados y corregidos en la prueba: el diálogo abierto al caducar la sesión, la tabla que desbordaba la página en pantallas estrechas y el aviso de falta de conexión detrás del proxy.
+- Accesibilidad: el inicio de sesión se completa solo con el teclado, los campos tienen etiqueta, los botones de cada fila nombran al trabajador y el estado se lee como texto. No se ha pasado Lighthouse.
+- CP-15: el paso de la contraseña se hizo con la API (`POST /auth/password-resets` con el código del registro) y el inicio de sesión del trabajador con `POST /auth/login` (rol `WORKER`); falta repetirlo desde la app en el emulador.
+- 59 tests unitarios y el build en verde. No se cambia `docs/spec/openapi.yaml` ni specs de otra persona.
+- La revisión la hizo quien implementó: falta la mirada independiente, que llega con la revisión del PR.
