@@ -1,0 +1,80 @@
+<mat-toolbar class="toolbar">
+  <span>Cartelera de Cine · Trabajadores</span>
+  <span class="toolbar__spacer"></span>
+  <button mat-button type="button" (click)="logout()" [disabled]="isLoggingOut()">Cerrar sesión</button>
+</mat-toolbar>
+
+<main class="workers">
+  <div class="workers__header">
+    <h1>Trabajadores</h1>
+    <button mat-flat-button type="button" disabled>Dar de alta trabajador</button>
+  </div>
+
+  @switch (status()) {
+    @case ('loading') {
+      <mat-progress-bar mode="indeterminate" aria-label="Cargando trabajadores" />
+    }
+    @case ('error') {
+      <div class="workers__message workers__message--error" role="alert">
+        <p>{{ messages.loadFailed }}</p>
+        @if (errorDetail(); as detail) {
+          <p>{{ detail }}</p>
+        }
+        <button mat-stroked-button type="button" (click)="load()">Reintentar</button>
+      </div>
+    }
+    @case ('ready') {
+      @if (workers().length === 0) {
+        <p class="workers__message" role="status">{{ messages.empty }}</p>
+      } @else {
+        <table mat-table [dataSource]="workers()" class="workers__table">
+          <caption class="visually-hidden">Trabajadores del cine</caption>
+
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef scope="col">Nombre</th>
+            <td mat-cell *matCellDef="let worker">{{ worker.name }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="email">
+            <th mat-header-cell *matHeaderCellDef scope="col">Correo</th>
+            <td mat-cell *matCellDef="let worker">{{ worker.email }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef scope="col">Estado</th>
+            <td mat-cell *matCellDef="let worker">
+              <span class="badge" [class.badge--inactive]="!worker.isActive">
+                {{ worker.isActive ? 'Activo' : 'De baja' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="password">
+            <th mat-header-cell *matHeaderCellDef scope="col">Contraseña</th>
+            <td mat-cell *matCellDef="let worker">
+              @if (worker.hasPassword) {
+                Puesta
+              } @else {
+                Pendiente
+                <span class="hint">Puede pedirla con «¿Has olvidado tu contraseña?» en la app.</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="createdAt">
+            <th mat-header-cell *matHeaderCellDef scope="col">Alta</th>
+            <td mat-cell *matCellDef="let worker">{{ worker.createdAt | date: 'dd/MM/yyyy' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef scope="col"><span class="visually-hidden">Acciones</span></th>
+            <td mat-cell *matCellDef="let worker"></td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr mat-row *matRowDef="let worker; columns: columns"></tr>
+        </table>
+      }
+    }
+  }
+</main>

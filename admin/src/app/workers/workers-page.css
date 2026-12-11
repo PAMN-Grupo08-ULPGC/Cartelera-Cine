@@ -1,0 +1,55 @@
+.toolbar__spacer {
+  flex: 1;
+}
+
+.workers {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.workers__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.workers__header h1 {
+  margin: 0;
+}
+
+.workers__table {
+  width: 100%;
+}
+
+.workers__message {
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container);
+}
+
+.workers__message--error {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.badge {
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
+
+.badge--inactive {
+  background: var(--mat-sys-surface-container-highest);
+  color: var(--mat-sys-on-surface);
+}
+
+.hint {
+  display: block;
+  font-size: 0.8em;
+  color: var(--mat-sys-on-surface-variant);
+}

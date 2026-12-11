@@ -1,10 +1,17 @@
 import { Routes } from '@angular/router';
 import { adminGuard, guestGuard } from './core/auth/auth-guards';
-import { LoginPage } from './login/login-page';
-import { PlaceholderPage } from './placeholder-page';
 
+/** Cada página se descarga al visitarla, para que la carga inicial sea pequeña. */
 export const routes: Routes = [
-  { path: 'login', component: LoginPage, canActivate: [guestGuard] },
-  { path: 'trabajadores', component: PlaceholderPage, canActivate: [adminGuard] },
+  {
+    path: 'login',
+    loadComponent: () => import('./login/login-page').then((m) => m.LoginPage),
+    canActivate: [guestGuard],
+  },
+  {
+    path: 'trabajadores',
+    loadComponent: () => import('./workers/workers-page').then((m) => m.WorkersPage),
+    canActivate: [adminGuard],
+  },
   { path: '**', redirectTo: 'trabajadores' },
 ];

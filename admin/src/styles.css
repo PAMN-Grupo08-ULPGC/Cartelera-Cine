@@ -1,1 +1,14 @@
-/* You can add global styles to this file, and also import other style files */
+/* Estilos globales del panel; el tema de Material está en material-theme.scss. */
+
+/* Texto solo para el lector de pantalla (RNF-09). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
