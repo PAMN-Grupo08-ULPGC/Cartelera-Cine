@@ -36,6 +36,11 @@
   color: var(--mat-sys-on-error-container);
 }
 
+.workers__actions {
+  text-align: end;
+  white-space: nowrap;
+}
+
 .badge {
   padding: 2px 8px;
   border-radius: 12px;
