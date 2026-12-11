@@ -37,7 +37,7 @@ class AppNavigationSessionIntegrationTest {
         )
 
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Escaneo de entradas").assertIsDisplayed()
+        composeRule.onNodeWithText("Permiso de cámara").assertIsDisplayed()
 
         sessionStore.clear()
         composeRule.waitForIdle()
@@ -47,7 +47,7 @@ class AppNavigationSessionIntegrationTest {
         activity.runOnUiThread {
             activity.onBackPressedDispatcher.onBackPressed()
         }
-        composeRule.onAllNodesWithText("Escaneo de entradas").assertCountEquals(0)
+        composeRule.onAllNodesWithText("Permiso de cámara").assertCountEquals(0)
     }
 
     @After

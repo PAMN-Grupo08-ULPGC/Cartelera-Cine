@@ -72,12 +72,12 @@ fun WorkerScanScreen(
 
     LaunchedEffect(Unit) {
         viewModel.navigation.collect { destination ->
+            viewModel.consumeNavigation()
             when (destination) {
                 ScanNavigation.LOGIN -> onLoginRequired()
                 ScanNavigation.ROLE_HOME -> onRoleHome()
                 null -> Unit
             }
-            viewModel.consumeNavigation()
         }
     }
 
