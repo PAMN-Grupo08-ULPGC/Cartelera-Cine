@@ -1,0 +1,76 @@
+.login {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px 16px;
+  box-sizing: border-box;
+}
+
+.login__panel {
+  width: min(100%, 380px);
+  text-align: center;
+}
+
+.login__logo {
+  display: inline-grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 22px;
+  background: var(--mat-sys-surface-container-high);
+  border: 1px solid var(--mat-sys-outline);
+  color: var(--mat-sys-primary);
+}
+
+.login__logo mat-icon {
+  width: 36px;
+  height: 36px;
+  font-size: 36px;
+}
+
+.login__title {
+  margin: 20px 0 8px;
+  font-size: 1.9rem;
+  font-weight: 700;
+}
+
+.login__subtitle {
+  margin: 0 0 24px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  text-align: start;
+}
+
+.login__submit {
+  height: 48px;
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+.login__footnote {
+  margin: 24px 0 0;
+  font-size: 0.85rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.login__error,
+.login__notice {
+  margin: 0 0 16px;
+  padding: 12px;
+  border-radius: 12px;
+  text-align: start;
+}
+
+.login__error {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.login__notice {
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
