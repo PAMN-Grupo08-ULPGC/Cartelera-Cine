@@ -15,7 +15,6 @@ import es.ulpgc.pamn.carteleracine.data.remote.dto.User
 import es.ulpgc.pamn.carteleracine.data.remote.dto.SeatMap
 import es.ulpgc.pamn.carteleracine.data.remote.dto.CreateBookingRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Booking
-import es.ulpgc.pamn.carteleracine.data.remote.dto.Purchase
 import es.ulpgc.pamn.carteleracine.data.remote.dto.PasswordReset
 import es.ulpgc.pamn.carteleracine.data.remote.dto.PasswordResetRequest
 import okhttp3.MediaType.Companion.toMediaType
