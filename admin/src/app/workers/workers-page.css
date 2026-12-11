@@ -21,8 +21,15 @@
   margin: 0;
 }
 
+/* En pantallas estrechas la tabla se desplaza dentro de su caja, no la página entera. */
+.workers__table-scroll {
+  position: relative; /* contiene los textos ocultos, que tienen posición absoluta */
+  overflow-x: auto;
+}
+
 .workers__table {
   width: 100%;
+  min-width: 720px;
 }
 
 .workers__message {
