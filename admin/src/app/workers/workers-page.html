@@ -69,9 +69,36 @@
           <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef scope="col"><span class="visually-hidden">Acciones</span></th>
             <td mat-cell *matCellDef="let worker" class="workers__actions">
-              <button mat-button type="button" (click)="openForm(worker)" [attr.aria-label]="'Editar a ' + worker.name">
+              <button
+                mat-button
+                type="button"
+                (click)="openForm(worker)"
+                [disabled]="busyWorkerId() === worker.id"
+                [attr.aria-label]="'Editar a ' + worker.name"
+              >
                 Editar
               </button>
+              @if (worker.isActive) {
+                <button
+                  mat-button
+                  type="button"
+                  (click)="confirmDeactivate(worker)"
+                  [disabled]="busyWorkerId() === worker.id"
+                  [attr.aria-label]="'Dar de baja a ' + worker.name"
+                >
+                  Dar de baja
+                </button>
+              } @else {
+                <button
+                  mat-button
+                  type="button"
+                  (click)="reactivate(worker)"
+                  [disabled]="busyWorkerId() === worker.id"
+                  [attr.aria-label]="'Reactivar a ' + worker.name"
+                >
+                  Reactivar
+                </button>
+              }
             </td>
           </ng-container>
 

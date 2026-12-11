@@ -10,6 +10,8 @@ import { Worker } from '../core/api/api-models';
 import { AuthService } from '../core/auth/auth-service';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { PROBLEM_TYPES } from '../core/api/problem';
+import { DeactivateDialog } from './deactivate-dialog';
 import { WorkerFormDialog, WorkerFormResult } from './worker-form-dialog';
 import { WorkersApi } from './workers-api';
 import { WORKERS_MESSAGES, WorkersPage } from './workers-page';
@@ -32,9 +34,12 @@ describe('WorkersPage', () => {
   let list: ReturnType<typeof vi.fn>;
   let logout: ReturnType<typeof vi.fn>;
   let navigate: ReturnType<typeof vi.spyOn>;
-  let dialogResult: WorkerFormResult | undefined;
+  let dialogResult: WorkerFormResult | boolean | undefined;
   let openDialog: ReturnType<typeof vi.fn>;
   let openSnackBar: ReturnType<typeof vi.fn>;
+  let rowAction: Subject<unknown>;
+  let deactivate: ReturnType<typeof vi.fn>;
+  let update: ReturnType<typeof vi.fn>;
 
   async function render(firstList: () => Observable<Worker[]>): Promise<void> {
     list = vi.fn(firstList);
@@ -42,12 +47,15 @@ describe('WorkersPage', () => {
     dialogResult = undefined;
     openDialog = vi.fn(() => ({ afterClosed: () => of(dialogResult) }));
     openSnackBar = vi.fn();
+    rowAction = new Subject<unknown>();
+    deactivate = vi.fn(() => rowAction);
+    update = vi.fn(() => rowAction);
     TestBed.configureTestingModule({
       imports: [WorkersPage],
       providers: [
         provideRouter([]),
         { provide: LOCALE_ID, useValue: 'es' },
-        { provide: WorkersApi, useValue: { list } },
+        { provide: WorkersApi, useValue: { list, deactivate, update } },
         { provide: AuthService, useValue: { logout } },
         { provide: MatDialog, useValue: { open: openDialog } },
         { provide: MatSnackBar, useValue: { open: openSnackBar } },
@@ -136,6 +144,70 @@ describe('WorkersPage', () => {
 
     expect(openSnackBar.mock.calls[0][0]).toBe(WORKERS_MESSAGES.notFound);
     expect(list).toHaveBeenCalledTimes(2);
+  });
+
+  it('da de baja tras confirmar y recarga (escenario 7)', async () => {
+    await render(() => of([luis]));
+    dialogResult = true;
+    button('Dar de baja').click();
+
+    expect(openDialog).toHaveBeenCalledWith(DeactivateDialog, { data: { worker: luis } });
+    expect(deactivate).toHaveBeenCalledWith('w1');
+    rowAction.next(undefined);
+    expect(openSnackBar.mock.calls[0][0]).toBe('Luis Pérez ya no puede iniciar sesión.');
+    expect(list).toHaveBeenCalledTimes(2);
+  });
+
+  it('no da de baja si se cancela la confirmación (escenario 7)', async () => {
+    await render(() => of([luis]));
+    dialogResult = false;
+    button('Dar de baja').click();
+
+    expect(deactivate).not.toHaveBeenCalled();
+  });
+
+  it('reactiva sin confirmación y recarga (escenario 8)', async () => {
+    await render(() => of([marta]));
+    button('Reactivar').click();
+
+    expect(openDialog).not.toHaveBeenCalled();
+    expect(update).toHaveBeenCalledWith('w2', { isActive: true });
+    rowAction.next(marta);
+    expect(openSnackBar.mock.calls[0][0]).toBe('Marta Ruiz vuelve a estar activo.');
+    expect(list).toHaveBeenCalledTimes(2);
+  });
+
+  it('desactiva los botones de la fila mientras la operación está en curso', async () => {
+    await render(() => of([marta]));
+    button('Reactivar').click();
+    await fixture.whenStable();
+
+    expect(button('Reactivar').disabled).toBe(true);
+    expect(button('Editar').disabled).toBe(true);
+    button('Reactivar').click();
+    expect(update).toHaveBeenCalledTimes(1);
+  });
+
+  it('si el trabajador de la fila ya no existe avisa y recarga', async () => {
+    await render(() => of([marta]));
+    button('Reactivar').click();
+    rowAction.error(
+      new HttpErrorResponse({ status: 404, error: { type: PROBLEM_TYPES.notFound, title: 'x', status: 404 } }),
+    );
+
+    expect(openSnackBar.mock.calls[0][0]).toBe(WORKERS_MESSAGES.notFound);
+    expect(list).toHaveBeenCalledTimes(2);
+  });
+
+  it('sin conexión avisa sin recargar y deja reintentar', async () => {
+    await render(() => of([marta]));
+    button('Reactivar').click();
+    rowAction.error(new HttpErrorResponse({ status: 0 }));
+    await fixture.whenStable();
+
+    expect(openSnackBar.mock.calls[0][0]).toBe(WORKERS_MESSAGES.actionFailed);
+    expect(list).toHaveBeenCalledTimes(1);
+    expect(button('Reactivar').disabled).toBe(false);
   });
 
   it('al cancelar el diálogo no avisa ni recarga', async () => {

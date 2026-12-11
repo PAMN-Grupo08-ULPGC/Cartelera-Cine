@@ -8,8 +8,10 @@ import { MatTableModule } from '@angular/material/table';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router } from '@angular/router';
 import { Worker } from '../core/api/api-models';
-import { isNetworkError } from '../core/api/problem';
+import { Observable } from 'rxjs';
+import { isNetworkError, isProblem, PROBLEM_TYPES } from '../core/api/problem';
 import { AuthService } from '../core/auth/auth-service';
+import { DeactivateDialog, DeactivateDialogData } from './deactivate-dialog';
 import { WorkerFormData, WorkerFormDialog, WorkerFormResult } from './worker-form-dialog';
 import { WorkersApi } from './workers-api';
 
@@ -20,6 +22,7 @@ export const WORKERS_MESSAGES = {
   saved: 'Cambios guardados.',
   newEmailSent: 'Hemos enviado un correo nuevo a la dirección nueva.',
   notFound: 'Ese trabajador ya no existe.',
+  actionFailed: 'No se ha podido completar la operación. Inténtalo de nuevo.',
 } as const;
 
 const SNACKBAR_DURATION_MS = 6000;
@@ -59,6 +62,8 @@ export class WorkersPage implements OnInit {
   protected readonly status = signal<PageStatus>('loading');
   protected readonly errorDetail = signal<string | null>(null);
   protected readonly isLoggingOut = signal(false);
+  /** Fila con una baja o reactivación en curso; sus botones se desactivan. */
+  protected readonly busyWorkerId = signal<string | null>(null);
 
   ngOnInit(): void {
     this.load();
@@ -86,9 +91,51 @@ export class WorkersPage implements OnInit {
       .afterClosed()
       .subscribe((result) => {
         if (result === undefined) return;
-        this.snackBar.open(formResultMessage(result), 'Cerrar', { duration: SNACKBAR_DURATION_MS });
+        this.notify(formResultMessage(result));
         this.load();
       });
+  }
+
+  /** Baja con confirmación (escenario 7). */
+  protected confirmDeactivate(worker: Worker): void {
+    const data: DeactivateDialogData = { worker };
+    this.dialog
+      .open<DeactivateDialog, DeactivateDialogData, boolean>(DeactivateDialog, { data })
+      .afterClosed()
+      .subscribe((isConfirmed) => {
+        if (isConfirmed !== true) return;
+        this.runRowAction(worker, this.workersApi.deactivate(worker.id), `${worker.name} ya no puede iniciar sesión.`);
+      });
+  }
+
+  /** Reactivación sin confirmación, porque no quita acceso a nadie (escenario 8). */
+  protected reactivate(worker: Worker): void {
+    this.runRowAction(worker, this.workersApi.update(worker.id, { isActive: true }), `${worker.name} vuelve a estar activo.`);
+  }
+
+  private runRowAction(worker: Worker, request: Observable<unknown>, successMessage: string): void {
+    if (this.busyWorkerId() !== null) return;
+    this.busyWorkerId.set(worker.id);
+    request.subscribe({
+      next: () => {
+        this.busyWorkerId.set(null);
+        this.notify(successMessage);
+        this.load();
+      },
+      error: (error: unknown) => {
+        this.busyWorkerId.set(null);
+        if (isProblem(error, PROBLEM_TYPES.notFound)) {
+          this.notify(WORKERS_MESSAGES.notFound);
+          this.load();
+        } else {
+          this.notify(WORKERS_MESSAGES.actionFailed);
+        }
+      },
+    });
+  }
+
+  private notify(message: string): void {
+    this.snackBar.open(message, 'Cerrar', { duration: SNACKBAR_DURATION_MS });
   }
 
   protected logout(): void {
