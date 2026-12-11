@@ -11,10 +11,16 @@ export const PROBLEM_TYPES = {
   emailAlreadyRegistered: '/problems/email-already-registered',
 } as const;
 
-/** Sin respuesta del servidor: sin red o servidor caído. */
+/**
+ * No se llega al backend: sin red (status 0), o un 5xx sin ProblemDetail, que da el proxy
+ * cuando el backend está caído. Los errores del propio backend siempre traen ProblemDetail.
+ */
 export function isNetworkError(error: unknown): boolean {
-  return error instanceof HttpErrorResponse && error.status === 0;
+  if (!(error instanceof HttpErrorResponse)) return false;
+  return error.status === 0 || (error.status >= SERVER_ERROR_MIN_STATUS && readProblem(error) === null);
 }
+
+const SERVER_ERROR_MIN_STATUS = 500;
 
 /** El ProblemDetail del cuerpo, o null si la respuesta no lo trae. */
 export function readProblem(error: unknown): ProblemDetail | null {

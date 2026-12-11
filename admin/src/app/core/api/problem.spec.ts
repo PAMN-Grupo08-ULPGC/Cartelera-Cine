@@ -34,4 +34,11 @@ describe('problem', () => {
     expect(isNetworkError(errorWith(0, null))).toBe(true);
     expect(isNetworkError(emailTaken)).toBe(false);
   });
+
+  it('trata un 5xx sin ProblemDetail (el proxy con el backend caído) como falta de conexión', () => {
+    expect(isNetworkError(errorWith(500, 'Error occurred while trying to proxy'))).toBe(true);
+    expect(isNetworkError(errorWith(504, null))).toBe(true);
+    const internalError = errorWith(500, { type: '/problems/internal-error', title: 'x', status: 500 });
+    expect(isNetworkError(internalError)).toBe(false);
+  });
 });
