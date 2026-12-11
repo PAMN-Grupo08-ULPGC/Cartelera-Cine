@@ -68,7 +68,7 @@ describe('WorkersPage', () => {
   }
 
   function button(text: string): HTMLButtonElement {
-    const found = [...page.querySelectorAll('button')].find((b) => b.textContent?.trim() === text);
+    const found = [...page.querySelectorAll('button')].find((b) => b.textContent?.trim().endsWith(text));
     if (!found) throw new Error(`No hay botón «${text}»`);
     return found;
   }

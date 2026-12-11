@@ -2,10 +2,10 @@ import { DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
-import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router } from '@angular/router';
 import { Worker } from '../core/api/api-models';
 import { Observable } from 'rxjs';
@@ -45,7 +45,7 @@ export function formResultMessage(result: WorkerFormResult): string {
 /** Lista de trabajadores del panel (RF-16). */
 @Component({
   selector: 'app-workers-page',
-  imports: [DatePipe, MatButtonModule, MatProgressBarModule, MatTableModule, MatToolbarModule],
+  imports: [DatePipe, MatButtonModule, MatIconModule, MatProgressBarModule, MatTableModule],
   templateUrl: './workers-page.html',
   styleUrl: './workers-page.css',
 })

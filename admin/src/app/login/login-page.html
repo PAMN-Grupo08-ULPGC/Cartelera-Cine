@@ -1,45 +1,71 @@
 <main class="login">
-  <mat-card class="login__card" appearance="outlined">
-    <mat-card-header>
-      <mat-card-title><h1>Panel de administración</h1></mat-card-title>
-      <mat-card-subtitle>Cartelera de Cine</mat-card-subtitle>
-    </mat-card-header>
+  <section class="login__panel" aria-labelledby="login-title">
+    <div class="login__logo" aria-hidden="true">
+      <mat-icon>movie</mat-icon>
+    </div>
+    <h1 id="login-title" class="login__title">Cartelera de Cine</h1>
+    <p class="login__subtitle">Panel de administración. Inicia sesión para gestionar a los trabajadores.</p>
 
-    <mat-card-content>
-      @if (isSessionExpired && !errorMessage()) {
-        <p class="login__notice" role="status">{{ messages.expired }}</p>
-      }
-      @if (errorMessage(); as message) {
-        <p class="login__error" role="alert">{{ message }}</p>
-      }
+    @if (isSessionExpired && !errorMessage()) {
+      <p class="login__notice" role="status">{{ messages.expired }}</p>
+    }
+    @if (errorMessage(); as message) {
+      <p class="login__error" role="alert">{{ message }}</p>
+    }
 
-      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-        <mat-form-field appearance="outline">
-          <mat-label>Correo</mat-label>
-          <input matInput type="email" formControlName="email" autocomplete="username" />
-          @if (form.controls.email.hasError('required')) {
-            <mat-error>Escribe tu correo.</mat-error>
-          } @else if (form.controls.email.hasError('email')) {
-            <mat-error>El correo no tiene un formato válido.</mat-error>
-          }
-        </mat-form-field>
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label class="field-label" for="login-email">Correo electrónico</label>
+      <mat-form-field appearance="outline" class="field-filled">
+        <mat-icon matPrefix>mail</mat-icon>
+        <input
+          id="login-email"
+          matInput
+          type="email"
+          formControlName="email"
+          autocomplete="username"
+          placeholder="nombre@correo.com"
+        />
+        @if (form.controls.email.hasError('required')) {
+          <mat-error>Escribe tu correo.</mat-error>
+        } @else if (form.controls.email.hasError('email')) {
+          <mat-error>El correo no tiene un formato válido.</mat-error>
+        }
+      </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label>Contraseña</mat-label>
-          <input matInput type="password" formControlName="password" autocomplete="current-password" />
-          @if (form.controls.password.hasError('required')) {
-            <mat-error>Escribe tu contraseña.</mat-error>
-          }
-        </mat-form-field>
-
-        <button mat-flat-button type="submit" [disabled]="isSubmitting()">
-          @if (isSubmitting()) {
-            <mat-spinner diameter="20" aria-label="Entrando" />
-          } @else {
-            Entrar
-          }
+      <label class="field-label" for="login-password">Contraseña</label>
+      <mat-form-field appearance="outline" class="field-filled">
+        <mat-icon matPrefix>lock</mat-icon>
+        <input
+          id="login-password"
+          matInput
+          [type]="isPasswordVisible() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="current-password"
+        />
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="isPasswordVisible.set(!isPasswordVisible())"
+          [attr.aria-label]="isPasswordVisible() ? 'Ocultar la contraseña' : 'Mostrar la contraseña'"
+          [attr.aria-pressed]="isPasswordVisible()"
+        >
+          <mat-icon>{{ isPasswordVisible() ? 'visibility_off' : 'visibility' }}</mat-icon>
         </button>
-      </form>
-    </mat-card-content>
-  </mat-card>
+        @if (form.controls.password.hasError('required')) {
+          <mat-error>Escribe tu contraseña.</mat-error>
+        }
+      </mat-form-field>
+
+      <button mat-flat-button class="login__submit" type="submit" [disabled]="isSubmitting()">
+        @if (isSubmitting()) {
+          <mat-spinner diameter="20" aria-label="Entrando" />
+        } @else {
+          Iniciar sesión
+        }
+      </button>
+    </form>
+
+    <p class="login__footnote">Solo para la cuenta de administrador del cine.</p>
+  </section>
 </main>

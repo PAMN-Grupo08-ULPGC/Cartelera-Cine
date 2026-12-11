@@ -105,6 +105,19 @@ describe('LoginPage', () => {
     expect(page.querySelector('[role=status]')?.textContent?.trim()).toBe(LOGIN_MESSAGES.expired);
   });
 
+  it('muestra y oculta la contraseña', async () => {
+    await render();
+    const toggle = page.querySelector<HTMLButtonElement>('button[aria-pressed]')!;
+    toggle.click();
+    await fixture.whenStable();
+
+    expect(page.querySelector<HTMLInputElement>('#login-password')!.type).toBe('text');
+    expect(toggle.getAttribute('aria-label')).toBe('Ocultar la contraseña');
+    toggle.click();
+    await fixture.whenStable();
+    expect(page.querySelector<HTMLInputElement>('#login-password')!.type).toBe('password');
+  });
+
   it('envía una sola petición aunque se pulse dos veces', async () => {
     await render();
     await fillAndSubmit();

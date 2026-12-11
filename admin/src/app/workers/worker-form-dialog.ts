@@ -3,6 +3,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { Observable } from 'rxjs';
 import { UpdateWorkerRequest, Worker } from '../core/api/api-models';
@@ -25,13 +26,22 @@ export type WorkerFormResult =
 /** Alta y edición de un trabajador (escenarios 3 a 6 y 12). Sin cambios se cierra sin resultado. */
 @Component({
   selector: 'app-worker-form-dialog',
-  imports: [ReactiveFormsModule, MatButtonModule, MatDialogModule, MatFormFieldModule, MatInputModule],
+  imports: [
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+  ],
   templateUrl: './worker-form-dialog.html',
   styles: `
-    .worker-form { display: flex; flex-direction: column; gap: 8px; }
+    .worker-form { display: flex; flex-direction: column; }
+    .worker-form__intro { margin: 0 0 16px; color: var(--mat-sys-on-surface-variant); }
     .worker-form__error {
+      margin: 0 0 16px;
       padding: 12px;
-      border-radius: 8px;
+      border-radius: 12px;
       background: var(--mat-sys-error-container);
       color: var(--mat-sys-on-error-container);
     }

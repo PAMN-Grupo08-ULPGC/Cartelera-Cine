@@ -17,7 +17,7 @@ export interface DeactivateDialogData {
       <p>¿Dar de baja a {{ worker.name }}? No podrá iniciar sesión desde este momento.</p>
     </mat-dialog-content>
     <mat-dialog-actions align="end">
-      <button mat-button type="button" [mat-dialog-close]="false">Cancelar</button>
+      <button mat-stroked-button type="button" [mat-dialog-close]="false">Cancelar</button>
       <button mat-flat-button type="button" [mat-dialog-close]="true">Dar de baja</button>
     </mat-dialog-actions>
   `,

@@ -3,15 +3,23 @@
 <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
   <mat-dialog-content class="worker-form">
     @if (worker === null) {
-      <p>Le enviaremos un correo para que ponga su contraseña.</p>
+      <p class="worker-form__intro">Le enviaremos un correo para que ponga su contraseña.</p>
     }
     @if (errorMessage(); as message) {
       <p class="worker-form__error" role="alert">{{ message }}</p>
     }
 
-    <mat-form-field appearance="outline">
-      <mat-label>Nombre</mat-label>
-      <input matInput formControlName="name" autocomplete="off" [maxlength]="nameMaxLength" />
+    <label class="field-label" for="worker-name">Nombre</label>
+    <mat-form-field appearance="outline" class="field-filled">
+      <mat-icon matPrefix>person</mat-icon>
+      <input
+        id="worker-name"
+        matInput
+        formControlName="name"
+        autocomplete="off"
+        placeholder="Nombre y apellidos"
+        [maxlength]="nameMaxLength"
+      />
       @if (form.controls.name.hasError('required') || form.controls.name.hasError('pattern')) {
         <mat-error>Escribe el nombre.</mat-error>
       } @else if (form.controls.name.hasError('server')) {
@@ -19,9 +27,18 @@
       }
     </mat-form-field>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Correo</mat-label>
-      <input matInput type="email" formControlName="email" autocomplete="off" [maxlength]="emailMaxLength" />
+    <label class="field-label" for="worker-email">Correo electrónico</label>
+    <mat-form-field appearance="outline" class="field-filled">
+      <mat-icon matPrefix>mail</mat-icon>
+      <input
+        id="worker-email"
+        matInput
+        type="email"
+        formControlName="email"
+        autocomplete="off"
+        placeholder="nombre@correo.com"
+        [maxlength]="emailMaxLength"
+      />
       @if (form.controls.email.hasError('required')) {
         <mat-error>Escribe el correo.</mat-error>
       } @else if (form.controls.email.hasError('email')) {
@@ -35,7 +52,7 @@
   </mat-dialog-content>
 
   <mat-dialog-actions align="end">
-    <button mat-button type="button" mat-dialog-close>Cancelar</button>
+    <button mat-stroked-button type="button" mat-dialog-close>Cancelar</button>
     <button mat-flat-button type="submit" [disabled]="isSubmitting()">
       {{ isSubmitting() ? 'Guardando…' : 'Guardar' }}
     </button>

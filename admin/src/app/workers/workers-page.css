@@ -1,46 +1,82 @@
-.toolbar__spacer {
-  flex: 1;
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container-low);
+}
+
+.topbar__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar__logo {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container-high);
+  border: 1px solid var(--mat-sys-outline);
+  color: var(--mat-sys-primary);
+}
+
+.topbar__name {
+  display: block;
+  font-family: 'Space Grotesk', Inter, sans-serif;
+  font-weight: 700;
+}
+
+.topbar__role {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--mat-sys-on-surface-variant);
 }
 
 .workers {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: 32px 16px;
 }
 
 .workers__header {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 16px;
+  margin-bottom: 24px;
 }
 
 .workers__header h1 {
   margin: 0;
+  font-size: 2rem;
+}
+
+.workers__subtitle {
+  margin: 6px 0 0;
+  color: var(--mat-sys-on-surface-variant);
 }
 
 /* En pantallas estrechas la tabla se desplaza dentro de su caja, no la página entera. */
 .workers__table-scroll {
   position: relative; /* contiene los textos ocultos, que tienen posición absoluta */
   overflow-x: auto;
+  border-radius: 20px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container-high);
 }
 
 .workers__table {
+  --mat-table-background-color: transparent;
+  --mat-table-row-item-outline-color: var(--mat-sys-outline-variant);
+  --mat-table-header-headline-color: var(--mat-sys-on-surface-variant);
   width: 100%;
   min-width: 720px;
-}
-
-.workers__message {
-  padding: 16px;
-  border-radius: 8px;
-  background: var(--mat-sys-surface-container);
-}
-
-.workers__message--error {
-  background: var(--mat-sys-error-container);
-  color: var(--mat-sys-on-error-container);
 }
 
 .workers__actions {
@@ -48,16 +84,33 @@
   white-space: nowrap;
 }
 
+.workers__message {
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: var(--mat-sys-surface-container-high);
+}
+
+.workers__message--error {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+/* Etiquetas de estado como la de «Confirmada» de los prototipos. */
 .badge {
-  padding: 2px 8px;
-  border-radius: 12px;
-  background: var(--mat-sys-primary-container);
-  color: var(--mat-sys-on-primary-container);
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: #1f3a2a;
+  color: #8fe0a8;
 }
 
 .badge--inactive {
   background: var(--mat-sys-surface-container-highest);
-  color: var(--mat-sys-on-surface);
+  color: var(--mat-sys-on-surface-variant);
 }
 
 .hint {

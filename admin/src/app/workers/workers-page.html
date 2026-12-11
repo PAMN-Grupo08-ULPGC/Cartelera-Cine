@@ -1,15 +1,27 @@
-<mat-toolbar class="toolbar">
-  <span>Cartelera de Cine · Trabajadores</span>
-  <span class="toolbar__spacer"></span>
-  <button mat-button type="button" (click)="logout()" [disabled]="isLoggingOut()">
+<header class="topbar">
+  <div class="topbar__brand">
+    <span class="topbar__logo" aria-hidden="true"><mat-icon>movie</mat-icon></span>
+    <span>
+      <span class="topbar__name">Cartelera de Cine</span>
+      <span class="topbar__role">Panel de administración</span>
+    </span>
+  </div>
+  <button mat-stroked-button type="button" (click)="logout()" [disabled]="isLoggingOut()">
+    <mat-icon>logout</mat-icon>
     Cerrar sesión
   </button>
-</mat-toolbar>
+</header>
 
 <main class="workers">
   <div class="workers__header">
-    <h1>Trabajadores</h1>
-    <button mat-flat-button type="button" (click)="openForm(null)">Dar de alta trabajador</button>
+    <div>
+      <h1>Trabajadores</h1>
+      <p class="workers__subtitle">Quienes validan las entradas en el acceso a las salas.</p>
+    </div>
+    <button mat-flat-button type="button" (click)="openForm(null)">
+      <mat-icon>person_add</mat-icon>
+      Dar de alta trabajador
+    </button>
   </div>
 
   @switch (status()) {
