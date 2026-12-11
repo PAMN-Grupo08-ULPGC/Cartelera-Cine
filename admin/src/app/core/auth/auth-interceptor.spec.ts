@@ -2,6 +2,7 @@ import { HttpClient, HttpHeaders, provideHttpClient, withInterceptors } from '@a
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
 import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 import { authInterceptor } from './auth-interceptor';
@@ -14,14 +15,17 @@ describe('authInterceptor', () => {
   let http: HttpTestingController;
   let store: SessionStore;
   let navigate: ReturnType<typeof vi.spyOn>;
+  let closeAllDialogs: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     localStorage.clear();
+    closeAllDialogs = vi.fn();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         provideHttpClient(withInterceptors([authInterceptor])),
         provideHttpClientTesting(),
+        { provide: MatDialog, useValue: { closeAll: closeAllDialogs } },
       ],
     });
     client = TestBed.inject(HttpClient);
@@ -57,6 +61,7 @@ describe('authInterceptor', () => {
     await expect(result).rejects.toMatchObject({ status: 401 });
     expect(store.isLoggedIn()).toBe(false);
     expect(navigate).toHaveBeenCalledWith(['/login'], { queryParams: { caducada: 1 } });
+    expect(closeAllDialogs).toHaveBeenCalledTimes(1);
   });
 
   it('el 401 del inicio de sesión no cuenta como sesión caducada', async () => {

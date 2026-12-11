@@ -1,5 +1,6 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { API_BASE_URL } from '../api/api-config';
@@ -14,6 +15,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
 
   const sessionStore = inject(SessionStore);
   const router = inject(Router);
+  const dialog = inject(MatDialog);
   const token = sessionStore.session()?.token;
   const withToken =
     token !== undefined && !request.headers.has('Authorization')
@@ -28,6 +30,8 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
         !ROUTES_WITHOUT_SESSION.includes(request.url);
       if (isExpiredSession) {
         sessionStore.clear();
+        // Un diálogo abierto no se cierra solo al navegar: se quedaría sobre el inicio de sesión.
+        dialog.closeAll();
         void router.navigate(['/login'], { queryParams: { caducada: 1 } });
       }
       return throwError(() => error);
