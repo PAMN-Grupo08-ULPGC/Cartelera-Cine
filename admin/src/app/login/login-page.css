@@ -1,0 +1,40 @@
+.login {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.login__card {
+  width: min(100%, 400px);
+}
+
+.login__card h1 {
+  margin: 0;
+  font: inherit;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.login__error,
+.login__notice {
+  margin: 16px 0 0;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+.login__error {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.login__notice {
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
