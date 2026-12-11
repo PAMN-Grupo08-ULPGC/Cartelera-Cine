@@ -12,7 +12,7 @@ El equipo ha delegado estas decisiones en el implementador (2026-12-11).
 
 | Decisión | Elección | Motivo |
 |---|---|---|
-| Versión | Angular 22 (la actual) con Node 24 | Versión con soporte; Node 24 ya está instalado y es LTS. |
+| Versión | Angular 21 con Node 24 | Angular 22 exige Node 24.15 o superior; la 21 funciona con el Node 24 que ya está instalado y tiene soporte hasta mayo de 2027. |
 | Estilo de componentes | Componentes *standalone*, *signals* para el estado y sin `zone.js` | Es lo que genera `ng new` hoy; sin módulos `NgModule` hay menos piezas que explicar. |
 | Interfaz | Angular Material | Librería oficial del equipo de Angular. Sus campos, tablas y diálogos ya cumplen la accesibilidad de RNF-09: teclado, etiquetas y anuncios al lector de pantalla. |
 | Formularios | Formularios reactivos tipados | Validan en el cliente con los mismos límites del contrato y muestran el error bajo cada campo. |
@@ -35,8 +35,8 @@ Los modelos TypeScript copian los esquemas sin `any`: `User`, `Role`, `AuthSessi
 ## 3. Creación del proyecto
 
 ```powershell
-npx @angular/cli@22 new cartelera-admin --directory admin --style css --routing --ssr false --skip-git
-npx ng add @angular/material
+npx @angular/cli@21 new cartelera-admin --directory admin --style css --routing --ssr false --skip-git
+npx ng add @angular/material@21
 ```
 
 Se conserva `admin/AGENTS.md`. Se añaden `proxy.conf.json` (enlazado en `angular.json`, para `ng serve`) y el idioma `es` en `index.html`.
