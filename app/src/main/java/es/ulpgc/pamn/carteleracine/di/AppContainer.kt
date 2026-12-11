@@ -16,6 +16,7 @@ import es.ulpgc.pamn.carteleracine.data.session.InMemorySessionStore
 import es.ulpgc.pamn.carteleracine.data.session.SessionStore
 import es.ulpgc.pamn.carteleracine.data.tickets.JsonTicketCache
 import es.ulpgc.pamn.carteleracine.data.tickets.TicketRepository
+import es.ulpgc.pamn.carteleracine.data.validation.TicketValidationRepository
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
@@ -59,4 +60,6 @@ class AppContainer(context: Context) {
         apiService,
         JsonTicketCache(File(appContext.filesDir, "tickets.json")),
     )
+
+    val ticketValidationRepository = TicketValidationRepository(apiService)
 }

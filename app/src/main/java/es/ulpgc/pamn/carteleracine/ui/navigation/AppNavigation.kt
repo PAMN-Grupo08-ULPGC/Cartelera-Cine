@@ -33,6 +33,9 @@ import es.ulpgc.pamn.carteleracine.ui.seats.SeatSelectionScreen
 import es.ulpgc.pamn.carteleracine.ui.tickets.MyTicketsScreen
 import es.ulpgc.pamn.carteleracine.ui.tickets.TicketDetailScreen
 import es.ulpgc.pamn.carteleracine.ui.tickets.TicketsTab
+import es.ulpgc.pamn.carteleracine.ui.worker.scan.ValidationResultScreen
+import es.ulpgc.pamn.carteleracine.ui.worker.scan.WorkerScanScreen
+import es.ulpgc.pamn.carteleracine.ui.worker.scan.WorkerScanViewModel
 
 private const val MOVIE_TITLE_KEY = "movieTitle"
 
@@ -227,10 +230,23 @@ fun AppNavigation(
             PlaceholderDestination("Perfil")
         }
         composable(AppRoute.WORKER_SCAN) {
-            PlaceholderDestination("Escaneo de entradas")
+            WorkerScanScreen(
+                viewModel = viewModel(factory = WorkerScanViewModel.Factory),
+                onLoginRequired = { navigateTo(AppRoute.LOGIN) },
+                onRoleHome = { navigateTo(initialRouteFor(role)) },
+                onResult = { navController.navigate(AppRoute.VALIDATION_RESULT) },
+            )
         }
         composable(AppRoute.VALIDATION_RESULT) {
-            PlaceholderDestination("Resultado de validación")
+            val scanEntry = remember { navController.getBackStackEntry(AppRoute.WORKER_SCAN) }
+            ValidationResultScreen(
+                viewModel = viewModel(
+                    viewModelStoreOwner = scanEntry,
+                    factory = WorkerScanViewModel.Factory,
+                ),
+                onScanAnother = { navController.popBackStack() },
+                onAforo = { showtimeId -> navigateTo(AppRoute.occupancy(showtimeId)) },
+            )
         }
         composable(
             route = AppRoute.OCCUPANCY,

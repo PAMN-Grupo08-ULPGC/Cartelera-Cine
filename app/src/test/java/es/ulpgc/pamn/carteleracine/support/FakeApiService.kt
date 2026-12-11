@@ -11,6 +11,8 @@ import es.ulpgc.pamn.carteleracine.data.remote.dto.Purchase
 import es.ulpgc.pamn.carteleracine.data.remote.dto.RegisterRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Role
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Ticket
+import es.ulpgc.pamn.carteleracine.data.remote.dto.TicketValidation
+import es.ulpgc.pamn.carteleracine.data.remote.dto.TicketValidationRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.User
 import es.ulpgc.pamn.carteleracine.data.remote.dto.SeatMap
 import es.ulpgc.pamn.carteleracine.data.remote.dto.CreateBookingRequest
@@ -46,8 +48,15 @@ class FakeApiService : ApiService {
     var ticketsCalls = 0
     var purchasesCalls = 0
 
+    var onValidateTicket: () -> TicketValidation = { error("validateTicket sin configurar") }
+    val validatedQrCodes = mutableListOf<String>()
+
     override suspend fun getMyTickets(): List<Ticket> { ticketsCalls++; return onMyTickets() }
     override suspend fun getMyPurchases(): List<Purchase> { purchasesCalls++; return onMyPurchases() }
+    override suspend fun validateTicket(request: TicketValidationRequest): TicketValidation {
+        validatedQrCodes += request.qrCode
+        return onValidateTicket()
+    }
 
     override suspend fun getSeatMap(showtimeId: String): SeatMap { seatMapCalls++; return onSeatMap() }
     override suspend fun createBooking(request: CreateBookingRequest): Booking {
@@ -99,8 +108,9 @@ class FakeApiService : ApiService {
 fun sessionOf(role: Role) = AuthSession("token-$role", User("id-1", "Ana", "ana@correo.com", role))
 
 /** Error del contrato; [errorsJson] es el array `errors` en JSON, si lo lleva. */
-fun problem(status: Int, type: String, errorsJson: String? = null): HttpException {
+fun problem(status: Int, type: String, errorsJson: String? = null, extraJson: String? = null): HttpException {
     val errors = errorsJson?.let { ""","errors":$it""" }.orEmpty()
-    val body = """{"type":"$type","title":"x","status":$status$errors}"""
+    val extra = extraJson?.let { ",$it" }.orEmpty()
+    val body = """{"type":"$type","title":"x","status":$status$errors$extra}"""
     return HttpException(Response.error<Unit>(status, body.toResponseBody("application/problem+json".toMediaType())))
 }
