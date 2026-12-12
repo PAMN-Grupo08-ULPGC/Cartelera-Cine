@@ -1,6 +1,6 @@
 # Plan técnico app/Alejandro/006: Consulta de aforo
 
-> **Estado**: Borrador (Gate 2 pendiente)
+> **Estado**: Gate 2 aprobado (2026-12-12)
 > **Spec**: [`spec.md`](spec.md) (Gate 1 aprobado el 2026-12-12)
 > **Issue**: #50
 > **Arquitectura**: MVVM con `StateFlow`, Retrofit, Navigation Compose y DI manual con `AppContainer` (ADR-008 y ADR-025). Sin librerías nuevas de terceros y sin cambios en `docs/spec/openapi.yaml` (sigue en la versión 1.4.0). Una dependencia AndroidX ya presente de forma transitiva se declara de forma explícita para el refresco ligado al ciclo de vida (§8, decisión 2).
