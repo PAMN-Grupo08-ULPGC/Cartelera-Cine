@@ -1,6 +1,6 @@
 # Spec app/Alejandro/006: Consulta de aforo
 
-> **Estado**: Borrador (Gate 1 pendiente)
+> **Estado**: Gate 1 aprobado (2026-12-12)
 > **Fecha**: 2026-12-12
 > **Trazabilidad**: HU-11; RF-14; RNF-02, RNF-07 y RNF-09; CU-02.
 > **Capa**: app · **Persona**: Alejandro
