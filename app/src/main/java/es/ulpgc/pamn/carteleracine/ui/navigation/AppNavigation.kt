@@ -33,6 +33,11 @@ import es.ulpgc.pamn.carteleracine.ui.seats.SeatSelectionScreen
 import es.ulpgc.pamn.carteleracine.ui.tickets.MyTicketsScreen
 import es.ulpgc.pamn.carteleracine.ui.tickets.TicketDetailScreen
 import es.ulpgc.pamn.carteleracine.ui.tickets.TicketsTab
+import es.ulpgc.pamn.carteleracine.ui.worker.occupancy.OccupancyContext
+import es.ulpgc.pamn.carteleracine.ui.worker.occupancy.OccupancyScreen
+import es.ulpgc.pamn.carteleracine.ui.worker.occupancy.OccupancySessionsScreen
+import es.ulpgc.pamn.carteleracine.ui.worker.occupancy.readOccupancyContext
+import es.ulpgc.pamn.carteleracine.ui.worker.occupancy.saveOccupancyContext
 import es.ulpgc.pamn.carteleracine.ui.worker.scan.ValidationResultScreen
 import es.ulpgc.pamn.carteleracine.ui.worker.scan.WorkerScanScreen
 import es.ulpgc.pamn.carteleracine.ui.worker.scan.WorkerScanViewModel
@@ -238,7 +243,18 @@ fun AppNavigation(
                 onAforo = { navigateTo(AppRoute.WORKER_OCCUPANCY) },
             )
         }
-        composable(AppRoute.VALIDATION_RESULT) {
+        composable(AppRoute.WORKER_OCCUPANCY) { entry ->
+            OccupancySessionsScreen(
+                onBack = { navController.popBackStack() },
+                onSessionSelected = { context, showtimeId ->
+                    entry.savedStateHandle.saveOccupancyContext(context)
+                    navigateTo(AppRoute.occupancy(showtimeId))
+                },
+                onLogin = { navigateTo(AppRoute.LOGIN) },
+                onRoleHome = { navigateTo(initialRouteFor(role)) },
+            )
+        }
+        composable(AppRoute.VALIDATION_RESULT) { entry ->
             val scanEntry = remember { navController.getBackStackEntry(AppRoute.WORKER_SCAN) }
             ValidationResultScreen(
                 viewModel = viewModel(
@@ -246,14 +262,32 @@ fun AppNavigation(
                     factory = WorkerScanViewModel.Factory,
                 ),
                 onScanAnother = { navController.popBackStack() },
-                onAforo = { ticket -> navigateTo(AppRoute.occupancy(ticket.showtimeId)) },
+                onAforo = { ticket ->
+                    entry.savedStateHandle.saveOccupancyContext(
+                        OccupancyContext(
+                            movieTitle = ticket.movieTitle,
+                            cinemaName = ticket.cinemaName,
+                            hallName = ticket.hallName,
+                            startsAt = ticket.startsAt,
+                        ),
+                    )
+                    navigateTo(AppRoute.occupancy(ticket.showtimeId))
+                },
             )
         }
         composable(
             route = AppRoute.OCCUPANCY,
             arguments = listOf(navArgument("showtimeId") { type = NavType.StringType }),
-        ) {
-            PlaceholderDestination("Aforo")
+        ) { entry ->
+            val context = remember(entry) {
+                navController.previousBackStackEntry?.savedStateHandle?.readOccupancyContext()
+            }
+            OccupancyScreen(
+                context = context,
+                onBack = { navController.popBackStack() },
+                onLogin = { navigateTo(AppRoute.LOGIN) },
+                onRoleHome = { navigateTo(initialRouteFor(role)) },
+            )
         }
     }
     // Después del NavHost, para que el grafo ya exista cuando la app arranca desde el enlace

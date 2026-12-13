@@ -56,7 +56,7 @@ import java.time.ZoneId
 @Composable
 fun OccupancySessionsScreen(
     onBack: () -> Unit,
-    onSessionSelected: (CinemaShowtime) -> Unit,
+    onSessionSelected: (OccupancyContext, String) -> Unit,
     onLogin: () -> Unit,
     onRoleHome: () -> Unit,
     viewModel: OccupancySessionsViewModel = viewModel(factory = OccupancySessionsViewModel.Factory),
@@ -76,7 +76,19 @@ fun OccupancySessionsScreen(
         onPreviousDay = viewModel::onPreviousDay,
         onNextDay = viewModel::onNextDay,
         onRetry = viewModel::retry,
-        onSessionSelected = onSessionSelected,
+        onSessionSelected = { showtime ->
+            uiState.selectedCinema?.let { cinema ->
+                onSessionSelected(
+                    OccupancyContext(
+                        movieTitle = showtime.movieTitle,
+                        cinemaName = cinema.name,
+                        hallName = showtime.hallName,
+                        startsAt = showtime.startsAt,
+                    ),
+                    showtime.id,
+                )
+            }
+        },
     )
 }
 
