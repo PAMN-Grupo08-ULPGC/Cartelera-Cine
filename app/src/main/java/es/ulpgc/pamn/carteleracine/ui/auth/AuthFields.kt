@@ -10,7 +10,6 @@ import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,6 +23,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import es.ulpgc.pamn.carteleracine.R
+import es.ulpgc.pamn.carteleracine.ui.components.AppTextField
 
 /** Texto de cada error de campo (la validación devuelve el tipo, la vista elige el texto). */
 @Composable
@@ -41,15 +41,16 @@ fun InputError.message(): String = stringResource(
 
 @Composable
 fun EmailField(value: String, onValueChange: (String) -> Unit, error: InputError?, modifier: Modifier = Modifier) {
-    OutlinedTextField(
-        value = value, onValueChange = onValueChange, modifier = modifier.fillMaxWidth(),
-        label = { Text(stringResource(R.string.field_email)) },
-        placeholder = { Text(stringResource(R.string.field_email_placeholder)) },
-        leadingIcon = { Icon(Icons.Outlined.Email, contentDescription = null) },   // decorativo: ya hay etiqueta
+    AppTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = stringResource(R.string.field_email),
+        placeholder = stringResource(R.string.field_email_placeholder),
+        leadingIcon = Icons.Outlined.Email,   // decorativo: ya hay etiqueta
         isError = error != null,
-        supportingText = error?.let { { Text(it.message()) } },
-        singleLine = true,
+        supportingText = error?.message(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+        modifier = modifier.fillMaxWidth(),
     )
 }
 
@@ -60,10 +61,11 @@ fun PasswordField(
     label: String = stringResource(R.string.field_password), imeAction: ImeAction = ImeAction.Done,
 ) {
     var isVisible by rememberSaveable { mutableStateOf(false) }
-    OutlinedTextField(
-        value = value, onValueChange = onValueChange, modifier = modifier.fillMaxWidth(),
-        label = { Text(label) },
-        leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
+    AppTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = label,
+        leadingIcon = Icons.Outlined.Lock,
         trailingIcon = {
             IconButton(onClick = { isVisible = !isVisible }) {          // IconButton ya mide 48 dp (RNF-09)
                 Icon(
@@ -74,9 +76,9 @@ fun PasswordField(
         },
         visualTransformation = if (isVisible) VisualTransformation.None else PasswordVisualTransformation(),
         isError = error != null,
-        supportingText = (error?.message() ?: hint)?.let { { Text(it) } },
-        singleLine = true,
+        supportingText = error?.message() ?: hint,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = imeAction),
         keyboardActions = KeyboardActions(onDone = { onDone() }),
+        modifier = modifier.fillMaxWidth(),
     )
 }

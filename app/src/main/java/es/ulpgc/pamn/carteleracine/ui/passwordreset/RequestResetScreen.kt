@@ -1,9 +1,7 @@
 package es.ulpgc.pamn.carteleracine.ui.passwordreset
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -11,11 +9,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import es.ulpgc.pamn.carteleracine.R
 import es.ulpgc.pamn.carteleracine.ui.auth.EmailField
 import es.ulpgc.pamn.carteleracine.ui.auth.InputError
+import es.ulpgc.pamn.carteleracine.ui.components.OutlinedActionButton
 import es.ulpgc.pamn.carteleracine.ui.theme.CarteleraCineTheme
 
 /** Primer paso de la recuperación: escribir el correo. */
@@ -46,9 +44,11 @@ fun RequestResetContent(
         }
         if (uiState.isSent) ResetNotice(stringResource(R.string.reset_request_sent))
         SubmitButton(stringResource(R.string.reset_request_submit), uiState.isSubmitting, onSubmit)
-        OutlinedButton(onClick = onEnterCode, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Text(stringResource(R.string.reset_request_have_code))
-        }
+        OutlinedActionButton(
+            text = stringResource(R.string.reset_request_have_code),
+            onClick = onEnterCode,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
