@@ -66,6 +66,11 @@ class TicketRepository(
         (cached.upcoming + cached.seen).firstOrNull { it.id == id }
     }
 
+    /** Todas las entradas guardadas, para reprogramar los avisos. */
+    suspend fun cachedTickets(): List<Ticket> = cache.load()?.let { cached ->
+        (cached.upcoming + cached.seen).distinctBy { it.id }
+    }.orEmpty()
+
     /** Aviso previo de una entrada; activo por defecto (RF-12). */
     suspend fun isReminderEnabled(ticketId: String): Boolean =
         cache.load()?.reminders?.get(ticketId) ?: true

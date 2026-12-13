@@ -13,6 +13,9 @@ import es.ulpgc.pamn.carteleracine.data.occupancy.OccupancyRepository
 import es.ulpgc.pamn.carteleracine.data.remote.ApiJson
 import es.ulpgc.pamn.carteleracine.data.remote.ApiService
 import es.ulpgc.pamn.carteleracine.data.remote.AuthInterceptor
+import es.ulpgc.pamn.carteleracine.data.reminders.AlarmReminderScheduler
+import es.ulpgc.pamn.carteleracine.data.reminders.ReminderPlanner
+import es.ulpgc.pamn.carteleracine.data.reminders.ReminderScheduler
 import es.ulpgc.pamn.carteleracine.data.session.InMemorySessionStore
 import es.ulpgc.pamn.carteleracine.data.session.SessionStore
 import es.ulpgc.pamn.carteleracine.data.tickets.JsonTicketCache
@@ -63,6 +66,9 @@ class AppContainer(context: Context) {
         apiService,
         JsonTicketCache(File(appContext.filesDir, "tickets.json")),
     )
+
+    val reminderScheduler: ReminderScheduler = AlarmReminderScheduler(appContext)
+    val reminderPlanner = ReminderPlanner(reminderScheduler)
 
     val ticketValidationRepository = TicketValidationRepository(apiService)
 }

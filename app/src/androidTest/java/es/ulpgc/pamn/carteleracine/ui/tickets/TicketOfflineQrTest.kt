@@ -54,6 +54,8 @@ class TicketOfflineQrTest {
                         ),
                         onBack = {},
                         onRetry = {},
+                        onReminderChange = {},
+                        onOpenSettings = {},
                     )
                 }
             }
