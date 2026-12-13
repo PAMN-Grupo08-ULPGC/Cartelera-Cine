@@ -16,9 +16,14 @@
 \usepackage{fancyhdr}
 \usepackage{titlesec}
 \usepackage[section]{placeins} % las figuras no saltan a la sección siguiente
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
 \usepackage[hidelinks]{hyperref}
+% Enlaces a GitHub sin imprimir la dirección del repositorio (se entrega aparte, en un .txt)
+\newcommand{\gh}[2]{\href{https://github.com/PAMN-Grupo08-ULPGC/Cartelera-Cine/#1}{#2}}
 
 \graphicspath{{figuras/}}
+\emergencystretch=3em
 
 % --- Páginas de flotantes alineadas arriba (no centradas verticalmente) ---
 \makeatletter
@@ -82,13 +87,7 @@
     \begin{flushleft}
         \textbf{Asignatura:} Programación de Aplicaciones Móviles Nativas\\
         \textbf{Plataforma y lenguaje:} Android (Kotlin)\\[0.4cm]
-        \textbf{Integrantes del equipo:}
-        \begin{itemize}[leftmargin=1.5cm]
-            \item Alejandro Celis Hernández Delgado
-            \item Joel Morera Apaza
-        \end{itemize}
-        \vspace{0.4cm}
-        \textbf{Repositorio de GitHub:} \url{https://github.com/PAMN-Grupo08-ULPGC/Cartelera-Cine}
+        \textbf{Grupo:} 08
     \end{flushleft}
 
     \vfill
@@ -287,7 +286,7 @@ La figura~\ref{fig:casos-uso} resume los casos de uso de cada actor. El cliente 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.8\textwidth]{casos-de-uso.png}
-\caption{Diagrama de casos de uso (provisional).}
+\caption{Diagrama de casos de uso.}
 \label{fig:casos-uso}
 \end{figure}
 
@@ -448,20 +447,54 @@ Los prototipos se han diseñado en Figma con un tema oscuro, pensado para usarse
 \label{fig:mockups-trabajador}
 \end{figure}
 
-\textbf{Cambios ya decididos respecto a los prototipos:}
+\textbf{Cambios respecto a los prototipos:}
 \begin{itemize}
-    \item El formulario de registro dejará de pedir el código de trabajador, porque esas cuentas las crea el administrador (RF-16).
-    \item El aviso previo a la sesión llegará una hora antes (RF-12), no 30 minutos como indica el prototipo del detalle de la entrada.
-    \item El botón «Acceso de empleado · Demo» de la pantalla de inicio de sesión es provisional y solo sirve para probar el recorrido del trabajador durante el desarrollo.
+    \item El formulario de registro ya no pide el código de trabajador, porque esas cuentas las crea el administrador (RF-16).
+    \item El aviso previo a la sesión llega una hora antes (RF-12), no 30 minutos como indica el prototipo del detalle de la entrada.
+    \item Se ha eliminado el botón «Acceso de empleado · Demo» del inicio de sesión: el trabajador entra con su propia cuenta.
 \end{itemize}
 
-\pendiente{Incluir las capturas de las pantallas finales y explicar el resto de cambios respecto al diseño inicial con su justificación.}
+\subsection{Pantallas finales y cambios respecto al diseño inicial}
+Las figuras~\ref{fig:capturas-consulta} y~\ref{fig:capturas-compra} son capturas de la aplicación ejecutándose contra el servidor local con los datos de prueba, en el tema claro que tenía configurado el emulador.
+
+\newcommand{\captura}[2]{%
+  \begin{minipage}[t]{0.23\textwidth}\centering
+    \includegraphics[width=\linewidth]{capturas/#1.png}
+    \par\smallskip{\small #2}
+  \end{minipage}}
+
+\begin{figure}[htbp]
+\centering
+\captura{cartelera}{(a) Cartelera}\hfill
+\captura{login}{(b) Inicio de sesión}\hfill
+\captura{detalle}{(c) Detalle y sesiones}\hfill
+\captura{sin-conexion}{(d) Sin conexión}
+\caption{Capturas de la consulta de la cartelera.}
+\label{fig:capturas-consulta}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\captura{asientos}{(a) Mapa de asientos}\hfill
+\captura{asiento-no-disponible}{(b) Asiento no disponible}\hfill
+\captura{pago}{(c) Pago simulado}\hfill
+\captura{confirmacion}{(d) Compra confirmada}
+\caption{Capturas del recorrido de compra.}
+\label{fig:capturas-compra}
+\end{figure}
+
+Además de los cambios anteriores, al implementar el diseño se decidió:
+\begin{itemize}
+    \item Usar el tema oscuro de los prototipos y ofrecer una paleta clara equivalente para respetar el ajuste del sistema.
+    \item Desactivar el color dinámico de Android para que la aplicación tenga siempre la misma identidad visual.
+    \item Usar la tipografía del sistema, de modo que se respeta el tamaño de letra elegido por el usuario (RNF-09).
+    \item Mantener solo las transiciones estándar, sin animaciones propias.
+\end{itemize}
 
 \subsection{Accesibilidad, legibilidad y adaptación a pantallas}
 Se aplican los criterios del requisito RNF-09: contraste adecuado, tamaños táctiles mínimos de 48\,dp y descripciones de contenido en los elementos no textuales. Los estados no dependen únicamente del color: los asientos libres, ocupados y seleccionados se distinguen también por su forma o etiqueta, y el resultado de la validación incluye un texto (entrada válida o no válida) además del color verde o rojo. El código QR se muestra con un tamaño y contraste suficientes para ser leído por la cámara de otro dispositivo. Los diseños deben adaptarse a distintos tamaños de pantalla de móvil.
 
 \section{Arquitectura de la aplicación}
-\textit{Identificar y justificar la arquitectura adoptada. Incluir un diagrama de componentes o capas, sus responsabilidades y su comunicación, relacionándolo con la implementación real.}
 
 \subsection{Visión general del sistema}
 El sistema se compone de tres partes:
@@ -472,21 +505,84 @@ El sistema se compone de tres partes:
 \end{itemize}
 La aplicación y el panel se comunican con el servidor mediante la API definida en el contrato del repositorio (\texttt{docs/spec/openapi.yaml}). Como ambos trabajan sobre la misma base de datos a través del servidor, un trabajador creado desde el panel puede iniciar sesión en la aplicación de inmediato.
 
-\pendiente{Justificar la elección de un servidor propio frente a servicios gestionados como Firebase o Supabase, que recomienda el enunciado: por ejemplo, el control de la concurrencia en la reserva de asientos (RNF-03), la firma de los códigos QR (RNF-05) y la liberación periódica de reservas (RF-11).}
+\subsection{Servidor propio frente a servicios gestionados}
+El enunciado recomienda servicios como Firebase o Supabase. Se optó por un servidor propio porque las reglas más delicadas de la aplicación son lógica de negocio que interesaba controlar y poder explicar:
+\begin{itemize}
+    \item la reserva de varios asientos en una sola transacción, todo o nada, sin ventas dobles (RNF-03);
+    \item la firma de los códigos QR con una clave que nunca llega al móvil (RNF-05);
+    \item la liberación periódica de las reservas caducadas (RF-11);
+    \item las cuentas de trabajador creadas solo por el administrador (RF-16).
+\end{itemize}
+Además, permite usar Kotlin en la aplicación y en el servidor y probar todo en local contra una base de datos real. El coste es que hay que programar la autenticación y mantener el servidor, y que el proyecto no incluye un despliegue en la nube.
 
 \subsection{Justificación del patrón arquitectónico (MVVM)}
 La aplicación Android sigue el patrón \textbf{MVVM} (Modelo--Vista--VistaModelo): la Vista muestra el estado y recoge las acciones del usuario, el VistaModelo prepara ese estado y reacciona a las acciones, y el Modelo agrupa los datos y el acceso a ellos. Esta separación responde a RNF-01, porque la interfaz no accede directamente a la red ni a la base de datos, y facilita contemplar los estados de carga, éxito, vacío y error de RNF-07.
 
-\pendiente{Justificar la elección de MVVM frente a otras alternativas y explicar cómo se aplica en la implementación real.}
+Frente a MVC o MVP, el VistaModelo no guarda ninguna referencia a la vista: publica el estado y la interfaz, escrita con Jetpack Compose, se redibuja cuando cambia. Además sobrevive a los cambios de configuración. MVI ofrece un flujo aún más estricto, pero exige más código para el tamaño de esta aplicación. En la implementación:
+\begin{itemize}
+    \item \textbf{Vista} (\texttt{ui/}): funciones \textit{composable} que reciben el estado y notifican las acciones.
+    \item \textbf{VistaModelo}: una clase por pantalla (por ejemplo, \texttt{CatalogViewModel}) que expone un \texttt{StateFlow} de solo lectura.
+    \item \textbf{Modelo} (\texttt{data/}): repositorios que deciden si los datos salen de la API o de la copia local y traducen los errores.
+\end{itemize}
 
 \subsection{Diagrama de capas y flujo de datos}
-\pendiente{Incluir el diagrama de capas y el flujo de datos cuando esté definida la implementación.}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=5mm and 14mm,
+  caja/.style={draw=ulpgcblue, rounded corners, align=center, minimum width=50mm, minimum height=10mm, font=\small},
+  flecha/.style={-{Stealth}, thick}]
+  \node[caja] (vista) {Vista (Compose)};
+  \node[caja, below=of vista] (vm) {VistaModelo\\\texttt{StateFlow}};
+  \node[caja, below=of vm] (repo) {Repositorios};
+  \node[caja, below=of repo] (red) {Retrofit \textbar{} ficheros JSON locales};
+  \node[caja, right=of vista] (panel) {Panel web (Angular)};
+  \node[caja, right=of vm] (rutas) {Rutas Ktor};
+  \node[caja, right=of repo] (serv) {Servicios};
+  \node[caja, right=of red] (datos) {Repositorios (Exposed)\\PostgreSQL};
+  \draw[flecha] (vista) -- (vm);
+  \draw[flecha] (vm) -- (repo);
+  \draw[flecha] (repo) -- (red);
+  \draw[flecha] (panel) -- (rutas);
+  \draw[flecha] (red.east) -- ++(6mm,0) |- node[pos=0.25, rotate=90, above, font=\scriptsize] {HTTP/JSON} (rutas.west);
+  \draw[flecha] (rutas) -- (serv);
+  \draw[flecha] (serv) -- (datos);
+\end{tikzpicture}
+\caption{Capas de la aplicación (izquierda) y del servidor (derecha).}
+\end{figure}
+
+El flujo de una acción es siempre el mismo: la vista avisa al VistaModelo, este llama a un repositorio, el repositorio pide los datos a la API y el resultado vuelve como un estado nuevo que la vista dibuja. En el servidor, cada funcionalidad (\texttt{auth}, \texttt{catalog}, \texttt{bookings}, \texttt{admin}) agrupa sus rutas, su servicio con las reglas de negocio y su repositorio de acceso a datos.
 
 \section{Gestión y persistencia de datos}
-\textit{Explicar los datos y su modelo, relaciones y mecanismos de almacenamiento. Si existe base de datos, documentar su diseño. Si no es necesaria, justificarlo y describir la gestión del estado y de otros datos relevantes.}
 
 \subsection{Modelo de datos y entidades}
-\pendiente{Describir las entidades, sus relaciones y el esquema de la base de datos (migraciones en \texttt{backend/src/main/resources/db/migration/}).}
+La base de datos tiene once tablas, creadas con migraciones versionadas (\path{backend/src/main/resources/db/migration/}):
+
+\begin{longtable}{L{4.2cm} L{10.6cm}}
+\caption{Tablas de la base de datos.}\\
+\toprule
+\textbf{Tabla} & \textbf{Contenido y relaciones} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Tabla} & \textbf{Contenido y relaciones} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\texttt{users} & Clientes, trabajadores y administrador, con su rol y el hash de la contraseña. \\
+\texttt{sessions} & Sesiones abiertas de un usuario; solo se guarda el hash del token. \\
+\texttt{password\_reset\_tokens} & Códigos de recuperación de un solo uso, con caducidad. \\
+\texttt{cinemas}, \texttt{halls}, \texttt{seats} & Un cine tiene salas y cada sala, asientos colocados en una cuadrícula. \\
+\texttt{movies}, \texttt{showtimes} & Cada sesión une una película y una sala, con hora y precio. \\
+\texttt{bookings} & Reserva de un cliente para una sesión (\texttt{PENDING}, \texttt{PAID}, \texttt{CANCELLED} o \texttt{EXPIRED}). Una compra es una reserva pagada. \\
+\texttt{booking\_seats} & Asientos de las reservas vivas. Su clave primaria (sesión, asiento) impide la venta doble. \\
+\texttt{tickets} & Una entrada por asiento pagado; guarda cuándo se usó y quién la validó. \\
+\end{longtable}
+
+No se guardan los datos que se pueden calcular: el estado de cada asiento, la hora de fin de la sesión y el contenido del QR.
+
+\subsection{Concurrencia}
+El control de concurrencia está en la base de datos y no depende solo del código. Al reservar, en una única transacción se liberan las reservas caducadas de esos asientos, se cancela la reserva sin pagar anterior del cliente y se insertan los asientos; si otro cliente se adelantó, la clave primaria de \texttt{booking\_seats} rechaza la inserción y se deshace todo. Un índice único parcial garantiza una sola reserva sin pagar por cliente, y el pago solo actualiza reservas que siguen vigentes. Un test lanza 50 reservas simultáneas del mismo asiento y comprueba que solo una tiene éxito (RNF-03).
 
 \subsection{Estrategia de persistencia (Local / Remota)}
 La persistencia es combinada:
@@ -494,23 +590,77 @@ La persistencia es combinada:
     \item \textbf{Remota:} una base de datos PostgreSQL, a la que solo accede el servidor Ktor, guarda usuarios, cines, películas, sesiones, reservas y entradas. El servidor es quien garantiza que un asiento no se venda dos veces (RNF-03).
     \item \textbf{Local:} la aplicación guarda en el dispositivo la última cartelera y las entradas compradas para mostrarlas sin conexión (RF-04, RF-09, RNF-06).
 \end{itemize}
-\pendiente{Indicar el mecanismo de almacenamiento local elegido.}
+El almacenamiento local usa ficheros privados de la aplicación: \texttt{catalog.json} guarda los cines, el cine elegido y la última cartelera, y \texttt{tickets.json}, las entradas consultadas y la preferencia de aviso de cada una. Se serializan con \texttt{kotlinx.serialization}. Para este volumen de datos, que se lee y escribe entero, una base de datos local no aporta ventajas.
+
+La sesión se guarda solo en memoria, detrás de la interfaz \texttt{SessionStore}: al cerrar la aplicación hay que volver a iniciarla. Es una limitación conocida, porque sin conexión no se puede iniciar sesión y, por tanto, no se llega a las entradas guardadas.
 
 \section{Desarrollo e implementación}
-\textit{Explicar la estructura de carpetas, ficheros y componentes principales, la gestión del estado, los patrones y las librerías. Describir la programación asíncrona utilizada (corrutinas en Kotlin). Documentar servicios, APIs o funciones del dispositivo y las decisiones técnicas relevantes.}
 
 \subsection{Estructura de paquetes del proyecto}
+El repositorio contiene tres proyectos, \texttt{app/} (Android), \texttt{backend/} (Ktor) y \texttt{admin/} (Angular), y el contrato común en \texttt{docs/spec/openapi.yaml}.
+
+\begin{table}[h!]
+\centering
+\begin{tabularx}{\textwidth}{L{5.0cm} Y}
+\toprule
+\textbf{Carpeta} & \textbf{Contenido} \\
+\midrule
+\texttt{app/\dots/ui/} & Pantallas y VistaModelos por funcionalidad, navegación, componentes comunes y tema. \\
+\texttt{app/\dots/data/} & Repositorios, cliente de la API, copias locales, sesión y avisos. \\
+\texttt{app/\dots/di/} & \texttt{AppContainer}: crea las dependencias y se las pasa a los VistaModelos. \\
+\texttt{app/\dots/notifications/} & Notificación del aviso previo. \\
+\texttt{backend/\dots/} & \texttt{auth}, \texttt{catalog}, \texttt{bookings}, \texttt{tickets}, \texttt{admin}, \texttt{email}, \texttt{database}, \texttt{errors}, \texttt{config} y \texttt{health}. \\
+\texttt{admin/src/app/} & \texttt{core} (API y sesión), \texttt{login} y \texttt{workers}. \\
+\bottomrule
+\end{tabularx}
+\caption{Organización del código.}
+\end{table}
+
+La inyección de dependencias se hace a mano, por constructor, en la aplicación y en el servidor: con este tamaño, una librería solo añadiría complejidad.
+
 \subsection{Gestión del estado reactivo y programación asíncrona (Corrutinas)}
+Cada VistaModelo mantiene un \texttt{MutableStateFlow} privado y expone un \texttt{StateFlow} que la vista observa. El estado distingue la carga, el contenido, el vacío y el error (RNF-07). Las llamadas a la API son funciones \texttt{suspend} lanzadas en \texttt{viewModelScope}, por lo que no bloquean el hilo principal (RNF-02) y se cancelan cuando se cierra la pantalla. Los repositorios vuelven a lanzar \texttt{CancellationException} para no confundir una cancelación con un error. En el servidor, el acceso a la base de datos se hace fuera de los hilos que atienden peticiones, los correos se envían desde una cola y una corrutina periódica libera cada minuto las reservas caducadas (RF-11).
+
 \subsection{Servicios externos, librerías y recursos del dispositivo}
+\begin{table}[h!]
+\centering
+\begin{tabularx}{\textwidth}{L{2.2cm} Y}
+\toprule
+\textbf{Parte} & \textbf{Librerías principales} \\
+\midrule
+Aplicación & Jetpack Compose y Material 3, Navigation Compose, Retrofit y OkHttp, kotlinx.serialization, Coil (carteles), ZXing (dibujar el QR), CameraX y ML Kit (leerlo). \\
+Servidor & Ktor, Exposed, HikariCP, Flyway, Password4j (Argon2id) y Jakarta Mail. \\
+Panel & Angular 21 y Angular Material. \\
+Pruebas & JUnit, Testcontainers y Vitest. \\
+\bottomrule
+\end{tabularx}
+\caption{Librerías utilizadas.}
+\end{table}
+
+\textbf{Funciones del dispositivo:}
 \begin{itemize}
-    \item \textbf{Envío de correo electrónico:} el servidor envía los correos de recuperación de contraseña (RF-15) y de alta de trabajadores (RF-16) a través de una cuenta de Gmail del proyecto. Las credenciales de esa cuenta no se suben al repositorio (RNF-10): se configuran fuera del control de versiones y el repositorio solo incluye un fichero de ejemplo.
-    \item \textbf{Panel de administración:} aplicación web sencilla en Angular con las operaciones de alta, consulta, modificación y baja de trabajadores. Usa la API del servidor, que guarda los cambios en la misma base de datos PostgreSQL que usa la aplicación, de modo que se aplican al momento.
+    \item \textbf{Ubicación} para elegir el cine más cercano; si se deniega, se usa el selector (RF-13).
+    \item \textbf{Cámara} para que el trabajador lea el QR, con el modelo de ML Kit incluido en la aplicación (RF-10).
+    \item \textbf{Alarmas y notificaciones} para el aviso una hora antes de la sesión (RF-12).
+    \item \textbf{Compartir} la entrada como imagen con otras aplicaciones (RF-17).
+    \item \textbf{Enlaces profundos} (\texttt{cartelera://}) para abrir desde el correo la pantalla de contraseña nueva (RF-15).
 \end{itemize}
 
-\pendiente{Concretar si el correo se envía con la API de Gmail o por SMTP, y completar las librerías y los recursos del dispositivo (cámara, ubicación, notificaciones, compartir) durante el desarrollo.}
+\textbf{Otras decisiones técnicas:}
+\begin{itemize}
+    \item \textbf{Contrato primero:} la API se acordó en OpenAPI antes de programar, y la aplicación pudo avanzar contra un servidor simulado.
+    \item \textbf{Autenticación:} token aleatorio guardado como hash en el servidor, que permite invalidarlo al cerrar sesión; las contraseñas se guardan con Argon2id.
+    \item \textbf{Códigos QR:} identificador de la entrada firmado con HMAC-SHA256; un código alterado se rechaza.
+    \item \textbf{Errores:} formato común RFC 7807 en todas las respuestas de error.
+    \item \textbf{Correo:} SMTP de Gmail con contraseña de aplicación. En desarrollo los mensajes se escriben en el registro del servidor. Las credenciales se leen del entorno y no se suben al repositorio (RNF-10).
+    \item \textbf{Panel de administración:} alta, consulta, modificación, baja y reactivación de trabajadores sobre la misma API.
+\end{itemize}
 
 \section{Pruebas y validación}
-\textit{Registrar casos de prueba con condiciones, acciones, resultado esperado y resultado obtenido. Identificar dispositivos o emuladores y versiones probadas, errores detectados y correcciones. Aportar evidencias de las funcionalidades principales y de errores relevantes; describir tests automatizados si los hay.}
+\subsection{Entorno de pruebas}
+Las pruebas se ejecutaron el 13 de diciembre de 2026 en un emulador de Android con Android 17 (API 37) y pantalla de 1080$\times$2400, contra el servidor en local (JDK 25) y PostgreSQL 18 en Docker, con los datos de prueba. La interacción con la aplicación se automatizó con ayuda del asistente de IA (apartado~9).
+
+\subsection{Casos de prueba}
 
 \begin{longtable}{L{1.3cm} L{1.9cm} L{3.9cm} L{4.6cm} L{1.9cm}}
 \caption{Registro de pruebas funcionales y de error.}\\
@@ -526,85 +676,181 @@ La persistencia es combinada:
 \bottomrule
 \endlastfoot
 
-\textbf{CP-01} & RF-01 & Introducir un correo sin formato válido y pulsar registrarse. & \textbf{Esperado:} muestra un error de validación bajo el campo.\newline \textbf{Obtenido:} -- & Pendiente \\
+\textbf{CP-01} & RF-01 & Introducir un correo sin formato válido y pulsar registrarse. & \textbf{Esperado:} muestra un error de validación bajo el campo.\newline \textbf{Obtenido:} Muestra «Escribe un correo válido» bajo el campo. & Superada \\
 \midrule
-\textbf{CP-02} & RF-02 & Iniciar sesión con credenciales incorrectas. & \textbf{Esperado:} muestra «Correo o contraseña incorrectos».\newline \textbf{Obtenido:} -- & Pendiente \\
+\textbf{CP-02} & RF-02 & Iniciar sesión con credenciales incorrectas. & \textbf{Esperado:} muestra «Correo o contraseña incorrectos».\newline \textbf{Obtenido:} Muestra «Correo o contraseña incorrectos». & Superada \\
 \midrule
-\textbf{CP-03} & RF-04 & Abrir la aplicación sin iniciar sesión y seleccionar una película. & \textbf{Esperado:} se ve la cartelera y al seleccionar la película se dirige al inicio de sesión.\newline \textbf{Obtenido:} -- & Pendiente \\
+\textbf{CP-03} & RF-04 & Abrir la aplicación sin iniciar sesión y seleccionar una película. & \textbf{Esperado:} se ve la cartelera y al seleccionar la película se dirige al inicio de sesión.\newline \textbf{Obtenido:} La cartelera se ve sin sesión; al abrir una película pide iniciar sesión y después muestra su detalle. & Superada \\
 \midrule
-\textbf{CP-04} & RF-04, RNF-06 & Activar modo avión con la cartelera ya consultada y abrir la aplicación. & \textbf{Esperado:} muestra la cartelera guardada con un aviso, sin cerrar la aplicación.\newline \textbf{Obtenido:} -- & Pendiente \\
+\textbf{CP-04} & RF-04, RNF-06 & Activar modo avión con la cartelera ya consultada y abrir la aplicación. & \textbf{Esperado:} muestra la cartelera guardada con un aviso, sin cerrar la aplicación.\newline \textbf{Obtenido:} Muestra la cartelera guardada y el aviso «Sin conexión», con opción de reintentar. & Superada \\
 \midrule
-\textbf{CP-05} & RF-07 & Dos clientes seleccionan el mismo asiento y el segundo confirma después. & \textbf{Esperado:} el segundo recibe «Algún asiento ya no está disponible» y el mapa se actualiza.\newline \textbf{Obtenido:} -- & Pendiente \\
+\textbf{CP-05} & RF-07 & Dos clientes seleccionan el mismo asiento y el segundo confirma después. & \textbf{Esperado:} el segundo recibe «Algún asiento ya no está disponible» y el mapa se actualiza.\newline \textbf{Obtenido:} Con un segundo cliente creado por la API, aparece «Algún asiento ya no está disponible» y el mapa marca el asiento como ocupado. & Superada \\
 \midrule
-\textbf{CP-06} & RF-08, RF-11 & Reservar asientos y esperar más de 8 minutos antes de pagar. & \textbf{Esperado:} se informa de la caducidad, los asientos se liberan y se vuelve al mapa.\newline \textbf{Obtenido:} -- & Pendiente \\
+\textbf{CP-06} & RF-08, RF-11 & Reservar asientos y esperar más de 8 minutos antes de pagar. & \textbf{Esperado:} se informa de la caducidad, los asientos se liberan y se vuelve al mapa.\newline \textbf{Obtenido:} Pasados 8 minutos informa de que la reserva ha caducado, ofrece volver a los asientos y el asiento vuelve a estar libre. & Superada \\
 \midrule
-\textbf{CP-07} & RF-09 & Consultar las entradas sin conexión tras haberlas visto antes. & \textbf{Esperado:} se muestran las entradas con su código QR.\newline \textbf{Obtenido:} -- & Pendiente \\
+\textbf{CP-07} & RF-09 & Consultar las entradas sin conexión tras haberlas visto antes. & \textbf{Esperado:} se muestran las entradas con su código QR.\newline \textbf{Obtenido:} Tras comprar, «Mis entradas» muestra «No se ha encontrado la entrada»: el servidor aún no ofrece la consulta de entradas. & Fallida \\
 \midrule
-\textbf{CP-08} & RF-10 & Escanear con el trabajador el QR de una entrada válida. & \textbf{Esperado:} resultado en verde con sala, fila y asiento, y la entrada queda como usada.\newline \textbf{Obtenido:} -- & Pendiente \\
+\textbf{CP-08} & RF-10 & Escanear con el trabajador el QR de una entrada válida. & \textbf{Esperado:} resultado en verde con sala, fila y asiento, y la entrada queda como usada.\newline \textbf{Obtenido:} No se pudo ejecutar: el servidor aún no ofrece la validación de entradas. & Bloqueada \\
 \midrule
-\textbf{CP-09} & RF-10 & Escanear de nuevo el QR de una entrada ya usada. & \textbf{Esperado:} resultado en rojo con la hora del primer uso.\newline \textbf{Obtenido:} -- & Pendiente \\
+\textbf{CP-09} & RF-10 & Escanear de nuevo el QR de una entrada ya usada. & \textbf{Esperado:} resultado en rojo con la hora del primer uso.\newline \textbf{Obtenido:} No se pudo ejecutar, por el mismo motivo que CP-08. & Bloqueada \\
 \midrule
-\textbf{CP-10} & RF-12 & Comprar una entrada para una sesión que empieza en más de una hora y esperar a la hora del aviso. & \textbf{Esperado:} una hora antes llega una notificación con el título de la película.\newline \textbf{Obtenido:} -- & Pendiente \\
+\textbf{CP-10} & RF-12 & Comprar una entrada para una sesión que empieza en más de una hora y esperar a la hora del aviso. & \textbf{Esperado:} una hora antes llega una notificación con el título de la película.\newline \textbf{Obtenido:} No se pudo ejecutar: el aviso se programa al cargar las entradas, que el servidor aún no ofrece. & Bloqueada \\
 \midrule
-\textbf{CP-11} & RF-12 & Comprar una entrada para una sesión que empieza en menos de una hora. & \textbf{Esperado:} la compra se completa y no se programa ningún aviso.\newline \textbf{Obtenido:} -- & Pendiente \\
+\textbf{CP-11} & RF-12 & Comprar una entrada para una sesión que empieza en menos de una hora. & \textbf{Esperado:} la compra se completa y no se programa ningún aviso.\newline \textbf{Obtenido:} No se pudo comprobar, por el mismo motivo que CP-10. & Bloqueada \\
 \midrule
-\textbf{CP-12} & RF-13 & Abrir la aplicación denegando el permiso de ubicación y elegir un cine en el selector. & \textbf{Esperado:} la aplicación sigue funcionando, muestra el selector de cine y la cartelera se actualiza al cine elegido.\newline \textbf{Obtenido:} -- & Pendiente \\
+\textbf{CP-12} & RF-13 & Abrir la aplicación denegando el permiso de ubicación y elegir un cine en el selector. & \textbf{Esperado:} la aplicación sigue funcionando, muestra el selector de cine y la cartelera se actualiza al cine elegido.\newline \textbf{Obtenido:} Sin permiso muestra la cartelera de un cine y el selector; al elegir otro, la cartelera cambia. & Superada \\
 \midrule
-\textbf{CP-13} & RF-12 & Desactivar el aviso en el detalle de una entrada de una sesión que empieza en más de una hora. & \textbf{Esperado:} no llega ninguna notificación de esa sesión.\newline \textbf{Obtenido:} -- & Pendiente \\
+\textbf{CP-13} & RF-12 & Desactivar el aviso en el detalle de una entrada de una sesión que empieza en más de una hora. & \textbf{Esperado:} no llega ninguna notificación de esa sesión.\newline \textbf{Obtenido:} No se pudo ejecutar, por el mismo motivo que CP-10. & Bloqueada \\
 \midrule
-\textbf{CP-14} & RF-15 & Solicitar la recuperación de contraseña con un correo no registrado y después con uno registrado. & \textbf{Esperado:} en ambos casos se muestra el mismo mensaje; solo el correo registrado recibe el enlace, que deja de funcionar tras usarse una vez.\newline \textbf{Obtenido:} -- & Pendiente \\
+\textbf{CP-14} & RF-15 & Solicitar la recuperación de contraseña con un correo no registrado y después con uno registrado. & \textbf{Esperado:} en ambos casos se muestra el mismo mensaje; solo el correo registrado recibe el enlace, que deja de funcionar tras usarse una vez.\newline \textbf{Obtenido:} Mismo mensaje en los dos casos y solo se genera enlace para la cuenta registrada (leído en el registro del servidor, sin envío por Gmail). Al reutilizarlo: «ha caducado o ya se ha usado». & Superada \\
 \midrule
-\textbf{CP-15} & RF-16 & Crear un trabajador desde el panel, establecer su contraseña e iniciar sesión en la aplicación; después darlo de baja. & \textbf{Esperado:} inicia sesión y llega a la pantalla de escaneo; tras la baja ya no puede iniciar sesión.\newline \textbf{Obtenido:} -- & Pendiente \\
+\textbf{CP-15} & RF-16 & Crear un trabajador desde el panel, establecer su contraseña e iniciar sesión en la aplicación; después darlo de baja. & \textbf{Esperado:} inicia sesión y llega a la pantalla de escaneo; tras la baja ya no puede iniciar sesión.\newline \textbf{Obtenido:} Sin ejecutar de forma manual; el servidor y el panel tienen tests automatizados de estas operaciones. & Pendiente \\
 \end{longtable}
 
-\pendiente{Ejecutar las pruebas y completar el resultado obtenido y el estado de cada caso; indicar los dispositivos o emuladores y versiones de Android probados, los errores detectados y sus correcciones, adjuntar evidencias y describir los tests automatizados si los hay.}
+Las evidencias de los casos superados son las capturas de las figuras~\ref{fig:capturas-consulta} y~\ref{fig:capturas-compra}.
+
+\subsection{Tests automatizados}
+\begin{table}[h!]
+\centering
+\begin{tabularx}{\textwidth}{L{4.2cm} L{1.6cm} Y}
+\toprule
+\textbf{Conjunto} & \textbf{Tests} & \textbf{Qué cubren} \\
+\midrule
+Servidor (integración y unitarios) & 212 & Autenticación, reservas, pago, caducidad, concurrencia, correo, trabajadores y catálogo, contra PostgreSQL real con Testcontainers. \\
+Aplicación (unitarios) & 286 & Repositorios, VistaModelos, validaciones y formatos. \\
+Aplicación (instrumentados) & 65 & Navegación y componentes en el emulador. \\
+Panel (Vitest) & 60 & Inicio de sesión y gestión de trabajadores. \\
+\bottomrule
+\end{tabularx}
+\caption{Tests automatizados; todos superados el 13 de diciembre de 2026.}
+\end{table}
+
+No se ha hecho la prueba de carga con 100 usuarios (RNF-04) ni la revisión con Accessibility Scanner (RNF-09).
+
+\subsection{Errores detectados y correcciones}
+\begin{longtable}{L{8.8cm} L{6.0cm}}
+\caption{Errores relevantes.}\\
+\toprule
+\textbf{Error} & \textbf{Corrección} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Error} & \textbf{Corrección} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Las migraciones agotaban las conexiones del pool y fallaban los tests. & Las migraciones usan sus propias conexiones. \\
+Reservas simultáneas de la misma sesión podían estorbarse entre sí. & Las reservas de una sesión se procesan en fila. \\
+Algunos datos del registro y del inicio de sesión provocaban errores 500. & Se rechazan en la validación. \\
+Podía quedar abierta una sesión con la contraseña anterior. & Se impide al cambiar la contraseña. \\
+Con el servidor caído, la aplicación no avisaba de la falta de conexión. & Se muestra el aviso correspondiente. \\
+La consulta de entradas falla contra el servidor real. & \textbf{Sin corregir:} falta implementarla en el servidor. \\
+En la cartelera, el título se superpone a la barra de estado. & \textbf{Sin corregir.} \\
+\end{longtable}
 
 \section{Proceso de desarrollo y gestión del proyecto}
-\textit{Explicar etapas, organización del equipo, distribución de tareas y cambios de planificación. Incluir enlaces a issues, hitos, ramas y pull requests representativos y una síntesis de las aportaciones individuales.}
-
-El código del proyecto se aloja en el repositorio de GitHub indicado en la portada.
+El proyecto se desarrolló entre octubre y diciembre de 2026 en cuatro etapas, cada una con su hito en GitHub: análisis y diseño (M1), implementación (M2), pruebas (M3) y preparación de la entrega (M4).
 
 \subsection{Organización del equipo y reparto de tareas}
-\pendiente{Describir las etapas del proyecto, el reparto de tareas entre los integrantes del equipo, los cambios de planificación y la síntesis de las aportaciones individuales.}
+El equipo lo forman dos personas, identificadas en el historial como Joel y Alejandro. Las decisiones de arquitectura y el contrato de la API se acordaron entre ambos. El 3 de diciembre se repartieron las historias de usuario de principio a fin (servidor, aplicación o panel y tests):
+
+\begin{table}[h!]
+\centering
+\begin{tabularx}{\textwidth}{L{2.4cm} Y}
+\toprule
+\textbf{Integrante} & \textbf{Aportaciones} \\
+\midrule
+Joel & Infraestructura del servidor; registro, sesión, reserva, pago, recuperación de contraseña y cuentas de trabajador en el servidor; sus pantallas en la aplicación (HU-01, 03, 06, 07 y 12) y el panel de administración (HU-02). \\
+Alejandro & Estructura y navegación de la aplicación; cartelera, cine más cercano, detalle, mis entradas, validación por QR, aforo, aviso previo y compartir en la aplicación (HU-04, 05, 08 a 11 y 13); diseño visual, y la cartelera y el detalle en el servidor. \\
+\bottomrule
+\end{tabularx}
+\caption{Aportaciones individuales.}
+\end{table}
+
+\textbf{Cambios de planificación:}
+\begin{itemize}
+    \item Se pasó de trabajar sobre una sola rama principal a Gitflow, con \texttt{develop} como rama de integración.
+    \item Las especificaciones se reorganizaron por capa y por persona para evitar conflictos entre los dos.
+    \item La implementación se concentró en las dos primeras semanas de diciembre y se alargó más allá de la fecha prevista para M2 (1 de diciembre).
+    \item La consulta de entradas, la validación y el aforo quedaron implementados en la aplicación, pero no en el servidor.
+\end{itemize}
 
 \subsection{Flujo de trabajo en GitHub (Ramas, Issues, Hitos y Pull Requests)}
-\pendiente{Describir el flujo de ramas utilizado e incluir enlaces a issues, hitos y pull requests representativos.}
+\sloppy Cada tarea parte de \texttt{develop} en una rama \texttt{tipo/descripcion} (por ejemplo, \texttt{feature/21-aviso-previo}), usa \textit{commits} en formato Conventional Commits y vuelve con un \textit{pull request} y un \textit{merge commit}. Las historias y tareas se registran como \textit{issues} agrupadas en hitos. La integración continua compila y prueba cada parte que cambia.\par\fussy
+
+Ejemplos representativos:
+\begin{itemize}
+    \item \textit{Issues}: \gh{issues/17}{\#17} (reserva de asientos), \gh{issues/20}{\#20} (validación por QR).
+    \item \textit{Pull requests}: \gh{pull/68}{\#68} (reserva en el servidor), \gh{pull/77}{\#77} (reserva en la aplicación), \gh{pull/83}{\#83} (validación por QR), \gh{pull/84}{\#84} (panel).
+    \item Hitos: \gh{milestones}{M1 a M4}.
+\end{itemize}
+La mayoría de los \textit{pull requests} de código los revisó el otro miembro, aunque algunos, sobre todo al final (\#82 y \#85 a \#89) y varios de documentación al principio, se fusionaron sin revisión registrada.
 
 \subsection{Metodología de especificación (Spec-Driven Development)}
 Cada funcionalidad se especifica antes de implementarla. A partir de las historias de usuario y los requisitos de este documento se redacta una especificación en la carpeta \texttt{specs/} del repositorio, con criterios de aceptación en formato \textit{Dado / Cuando / Entonces}. El trabajo avanza por tres puntos de aprobación explícita del equipo: aprobación de la especificación, aprobación del diseño técnico y del contrato de la API, y aprobación de la lista de tareas antes de programar. Las reglas comunes del proceso se recogen en \texttt{docs/constitution.md}.
 
-\pendiente{Describir cómo se ha aplicado en la práctica y enlazar alguna especificación representativa.}
+Cada especificación vive en una carpeta \texttt{specs/capa/persona/número-nombre/} con tres ficheros: \texttt{spec.md} (qué se quiere y criterios de aceptación), \texttt{plan.md} (diseño técnico) y \texttt{tasks.md} (tareas). Un ejemplo representativo es la reserva de asientos (\gh{tree/develop/specs/backend/Joel/003-reserva-de-asientos}{\texttt{specs/backend/Joel/003-reserva-de-asientos}}).
 
 \section{Uso de herramientas de IA generativa}
-\textit{Declarar si se ha utilizado IA. En caso afirmativo, identificar herramientas, finalidad, partes del proyecto afectadas y ejemplos representativos de instrucciones y resultados. Explicar cómo se revisaron, adaptaron y comprobaron las aportaciones.}
-
 \subsection{Herramientas y finalidad}
-Se ha utilizado Claude Code (Anthropic) como asistente de apoyo en la redacción y revisión de la documentación.
-
-\pendiente{Completar con otras partes del proyecto en las que se use, como programación, depuración o pruebas.}
+Se ha utilizado Claude Code (Anthropic) como asistente en todo el proyecto: redacción de requisitos y documentación, especificaciones, diseño del contrato y de la base de datos, programación del servidor, la aplicación y el panel, tests, depuración, ejecución de las pruebas de este documento y redacción de parte de esta memoria.
 
 \subsection{Forma de trabajo con la IA}
 El uso de la IA se rige por las reglas del fichero \texttt{AGENTS.md} y por los agentes y comandos de la carpeta \texttt{.agents/} del repositorio, que siguen la metodología descrita en el apartado de proceso de desarrollo. Las reglas principales son:
 \begin{itemize}
-    \item La IA no modifica código ni documentación sin que un miembro del equipo revise y apruebe antes la propuesta.
-    \item El código se entrega en bloques pequeños (unas 50 líneas como máximo), explicados antes de aplicarse, para que ambos miembros comprendan y puedan defender todo el código.
-    \item Las decisiones de arquitectura y tecnología las toma el equipo; la IA no las decide por su cuenta.
-    \item Todo cambio llega a la rama principal mediante un \textit{pull request} revisado por el otro miembro.
+    \item La regla general es que la IA propone y un miembro del equipo aprueba antes de aplicar. En parte de las especificaciones se autorizó al asistente a avanzar varias tareas seguidas y la revisión se hizo al final, en el \textit{pull request}.
+    \item El código se organiza en bloques pequeños y explicados, para que se pueda comprender y defender.
+    \item Las decisiones de arquitectura y tecnología las toma el equipo; la IA propone alternativas. La excepción fueron las librerías del panel de administración, cuya elección se delegó en el asistente y se revisó después.
+    \item Los cambios llegan mediante \textit{pull requests} y se comprueban con los tests automatizados.
 \end{itemize}
 
 \subsection{Ejemplos representativos y revisión}
-\pendiente{Incluir ejemplos de instrucciones y resultados, y explicar qué se aceptó, qué se modificó y cómo se comprobó (revisión manual, pruebas, etc.).}
+\begin{longtable}{L{4.4cm} L{5.2cm} L{4.8cm}}
+\caption{Ejemplos de uso de la IA.}\\
+\toprule
+\textbf{Instrucción (resumida)} & \textbf{Resultado} & \textbf{Revisión} \\
+\midrule
+\endfirsthead
+\bottomrule
+\endlastfoot
+Comando \texttt{/sdd-spec} sobre la historia de reserva de asientos. & Especificación con criterios de aceptación y, después, plan y tareas. & Dudas resueltas y aprobación del equipo antes de programar. \\
+Implementar las tareas aprobadas de los datos de prueba. & Los tests fallaban: las migraciones agotaban el pool de conexiones. Se descartó ampliar el pool, porque ocultaba el fallo. & Migraciones con conexiones propias, comprobado con los tests. \\
+«Como vamos, dime que queda por hacer». & Inventario de lo pendiente a partir del repositorio y de GitHub, que detectó rutas del servidor sin implementar. & Contrastado con las \textit{issues} y el código. \\
+«Mejor la memoria». & Borrador de los apartados 3 a 10 y ejecución de las pruebas en el emulador. & Revisión del equipo antes de la entrega. \\
+\end{longtable}
 
 \section{Conclusiones y trabajo futuro}
-\textit{Valorar el cumplimiento de los objetivos con referencia a los resultados. Explicar dificultades, aprendizajes, limitaciones y mejoras pendientes, diferenciándolas de las funcionalidades entregadas.}
+\subsection{Cumplimiento de los objetivos}
+El recorrido principal de compra funciona de principio a fin: consulta de la cartelera, elección de sesión y asientos, pago simulado y confirmación, sin ventas dobles. También están el registro, la recuperación de contraseña y el panel de trabajadores. El objetivo de validar el acceso con QR se ha cumplido solo en parte: las pantallas de entradas, validación y aforo están implementadas y probadas con datos simulados, pero el servidor todavía no ofrece esas operaciones.
 
-\pendiente{Redactar las conclusiones una vez finalizado el desarrollo y las pruebas.}
+\subsection{Dificultades y aprendizajes}
+\begin{itemize}
+    \item La concurrencia es más fiable cuando la garantiza la base de datos con restricciones que cuando depende de comprobaciones en el código.
+    \item Acordar el contrato de la API permitió trabajar en paralelo, pero probar contra un servidor simulado ocultó hasta el final que faltaban rutas reales. Convendría probar antes la integración.
+    \item Repartir por historias completas obliga a que cada persona toque todas las capas.
+\end{itemize}
+
+\subsection{Limitaciones y trabajo futuro}
+\begin{itemize}
+    \item Implementar en el servidor mis entradas, historial, validación de entradas, sesiones por cine y aforo.
+    \item Guardar la sesión de forma segura en el dispositivo, para acceder a las entradas sin conexión.
+    \item Desplegar el servidor y la base de datos en un servicio remoto.
+    \item Hacer la prueba de carga y la revisión de accesibilidad, y corregir el título superpuesto de la cartelera.
+    \item Verificar el correo en el registro e integrar una pasarela de pago real.
+\end{itemize}
 
 \section*{Fuentes consultadas y referencias}
 \addcontentsline{toc}{section}{Fuentes consultadas y referencias}
 \begin{itemize}
     \item Documentación oficial de Android Developers: \url{https://developer.android.com}
     \item Guía de arquitectura de aplicaciones Android: \url{https://developer.android.com/topic/architecture}
+    \item Documentación de Ktor: \url{https://ktor.io/docs}
+    \item Documentación de Exposed: \url{https://www.jetbrains.com/help/exposed}
+    \item Documentación de PostgreSQL: \url{https://www.postgresql.org/docs}
+    \item Documentación de Angular: \url{https://angular.dev}
+    \item OWASP, almacenamiento de contraseñas: \url{https://cheatsheetseries.owasp.org}
+    \item RFC 7807, \textit{Problem Details for HTTP APIs}: \url{https://www.rfc-editor.org/rfc/rfc7807}
 \end{itemize}
 
 \end{document}
