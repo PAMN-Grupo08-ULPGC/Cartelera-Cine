@@ -27,8 +27,9 @@
 
 ## 2. Requisitos Funcionales (RF)
 - **RF-13 (Cines y cine más cercano)**: `GET /api/v1/cinemas` devuelve todos los cines con `id`, `name`, `address`, `latitude` y `longitude`. Es público (no requiere sesión). La ubicación del usuario no se envía al servidor.
-- **RF-04 (Cartelera)**: `GET /api/v1/cinemas/{cinemaId}/movies` devuelve las películas que tienen al menos una sesión futura en ese cine, sin repetir ninguna (aunque tenga varias sesiones), con `id`, `title`, `genre`, `durationMinutes`, `ageRating` y `posterUrl`. Es público. Un cine sin sesiones futuras responde `200` con la lista vacía, no un error.
-- **RF-06 (Detalle de película y sesiones)**: `GET /api/v1/cinemas/{cinemaId}/movies/{movieId}` devuelve los mismos datos de la película más `synopsis` y `showtimes`. Cada sesión trae `id`, `startsAt`, `hallName`, `priceCents` e `isSoldOut`. Solo aparecen sesiones futuras (las que ya han empezado no), ordenadas por fecha y hora de inicio. Una sesión agotada aparece marcada con `isSoldOut: true`, no se oculta.
+- **RF-04 (Cartelera)**: `GET /api/v1/cinemas/{cinemaId}/movies` devuelve las películas que tienen al menos una sesión futura **con asientos disponibles** en ese cine, sin repetir ninguna (aunque tenga varias sesiones), con `id`, `title`, `genre`, `durationMinutes`, `ageRating` y `posterUrl`. Es público. Un cine sin sesiones futuras comprables responde `200` con la lista vacía, no un error: no se ofrecen películas que no se pueden comprar.
+- **RF-06 (Detalle de película y sesiones)**: `GET /api/v1/cinemas/{cinemaId}/movies/{movieId}` devuelve los mismos datos de la película más `synopsis` y `showtimes`. Cada sesión trae `id`, `startsAt`, `hallName`, `priceCents` e `isSoldOut`. Solo aparecen sesiones futuras (las que ya han empezado no), ordenadas por fecha y hora de inicio. Una sesión agotada aparece marcada con `isSoldOut: true` y no se puede seleccionar (contrato), no se oculta.
+- **Sesión agotada**: `isSoldOut` es verdadero cuando ya no queda ningún asiento libre de la sala, estén vendidos o bloqueados por una reserva sin pagar.
 - **Acceso**:
   - La lista de cines y la cartelera son públicas.
   - El detalle de película exige sesión de cliente (`CUSTOMER`): sin sesión `401`, y con rol de trabajador o administrador `403`.
@@ -50,12 +51,12 @@
   - **Entonces** responde `200` con todos los cines y sus cinco campos del contrato.
 
 - **Escenario 2: cartelera de un cine**
-  - **Dado** un cine con sesiones futuras de dos películas (una con dos sesiones) y una película solo con sesiones pasadas,
+  - **Dado** un cine con sesiones futuras de dos películas (una con dos sesiones), una película solo con sesiones pasadas y otra cuya única sesión futura está agotada,
   - **Cuando** se pide `GET /api/v1/cinemas/{id}/movies` sin sesión,
-  - **Entonces** responde `200` con las dos películas con sesión futura, cada una una sola vez, y sin la de sesiones pasadas.
+  - **Entonces** responde `200` con las dos películas comprables, cada una una sola vez, sin la de sesiones pasadas ni la agotada.
 
-- **Escenario 3: cine sin cartelera**
-  - **Dado** un cine sin sesiones futuras,
+- **Escenario 3: cine sin cartelera comprable**
+  - **Dado** un cine sin sesiones futuras o con todas agotadas,
   - **Cuando** se pide su cartelera,
   - **Entonces** responde `200` con la lista vacía.
 
@@ -112,7 +113,7 @@ Rutas ya definidas en `docs/spec/openapi.yaml` (versión 1.4.0); no se modifican
 
 ## 5. Casos Límite y Errores Funcionales Esperados
 
-- Cine con sesiones futuras pero todas agotadas: aparece en la cartelera (hay sesión futura) y en el detalle con `isSoldOut: true`.
+- Cine con sesiones futuras pero todas agotadas: la cartelera sale vacía y el detalle (si se conoce la película) marca las sesiones con `isSoldOut: true`.
 - Sesión que empieza justo ahora: cuenta como pasada (no se ofrece para comprar).
 - Dos sesiones de la misma película en la misma hora en salas distintas: se muestran las dos y se distinguen por la sala.
 - Película con póster vacío o URL rota: el servidor devuelve el texto tal cual; el sustituto visual lo pone la app.
@@ -127,15 +128,18 @@ Rutas ya definidas en `docs/spec/openapi.yaml` (versión 1.4.0); no se modifican
 - **Backend**: pruebas de integración con `testApp { }` contra PostgreSQL real (`TestDatabase`) y las cuentas del seed:
   - Cines: todos con sus campos.
   - Cartelera: sesiones futuras sí y pasadas no; sin duplicados; lista vacía; cine inexistente `404`.
+  - Cartelera: una película con todas sus sesiones futuras agotadas no aparece; orden alfabético.
   - Detalle: datos y sesiones futuras ordenadas; agotada marcada; `404`; `401` sin sesión; `403` con trabajador; identificadores mal formados.
 - **App Android**: no aplica en esta spec (la app ya tiene sus pruebas con una API falsa).
 - **Casos de prueba de la memoria**: CP-03 (cartelera sin sesión) y los de detalle de película.
 
 ---
 
-## 7. Dudas Abiertas para Clarificación (`/sdd-clarify`)
+## 7. Decisiones de clarificación
 
-1. **Sesión agotada**: ¿`isSoldOut` es verdadero cuando ya no queda ningún asiento libre (vendido o bloqueado por una reserva sin pagar) o solo cuando todos están vendidos?
-2. **Cartelera con todo agotado**: ¿la película aparece si su única sesión futura está agotada?
-3. **Orden de la cartelera**: ¿alfabético por título, como lista estable para la app?
-4. **Cine inexistente en el detalle**: ¿mismo `404` que una película sin sesiones en ese cine (sin decir cuál falta), para no revelar datos?
+Respondidas por Alejandro el 2026-12-13.
+
+1. **Sesión agotada**: `isSoldOut` es verdadero cuando no queda ningún asiento libre (vendido o bloqueado por una reserva sin pagar) (opción A).
+2. **Cartelera**: una película no aparece si no tiene ninguna sesión futura con entradas que comprar (decisión propia, no la opción A). En el detalle las sesiones agotadas siguen apareciendo marcadas, como dice el contrato.
+3. **Orden de la cartelera**: alfabético por título (opción A).
+4. **Cine inexistente en el detalle**: mismo `404` genérico que una película sin sesiones, sin revelar cuál falta (opción A).
