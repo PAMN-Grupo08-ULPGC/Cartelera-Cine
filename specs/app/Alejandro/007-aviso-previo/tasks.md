@@ -1,6 +1,6 @@
 # Tareas app/Alejandro/007: Aviso previo a la sesión
 
-> **Estado**: Borrador (Gate 3 pendiente)
+> **Estado**: Gate 3 aprobado (2026-12-13)
 > **Spec**: [`spec.md`](spec.md) (Gate 1) · **Plan**: [`plan.md`](plan.md) (Gate 2)
 > **Issue**: #21 · **Capa**: app · **Persona**: Alejandro
 > **Rama**: `feature/21-aviso-previo`, desde `develop` (`3364f8a`).
