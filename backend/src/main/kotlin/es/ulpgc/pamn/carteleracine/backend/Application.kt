@@ -14,6 +14,9 @@ import es.ulpgc.pamn.carteleracine.backend.bookings.BookingService
 import es.ulpgc.pamn.carteleracine.backend.bookings.RELEASE_INTERVAL
 import es.ulpgc.pamn.carteleracine.backend.bookings.bookingRoutes
 import es.ulpgc.pamn.carteleracine.backend.bookings.launchExpiredBookingsJob
+import es.ulpgc.pamn.carteleracine.backend.catalog.CatalogRepository
+import es.ulpgc.pamn.carteleracine.backend.catalog.CatalogService
+import es.ulpgc.pamn.carteleracine.backend.catalog.catalogRoutes
 import es.ulpgc.pamn.carteleracine.backend.auth.authRoutes
 import es.ulpgc.pamn.carteleracine.backend.auth.configureAuthentication
 import es.ulpgc.pamn.carteleracine.backend.auth.createInitialAdminIfMissing
@@ -67,6 +70,7 @@ fun Application.configureApplication(clock: Clock, emailSender: EmailSender? = n
     val users = UserRepository(database)
     val auth = AuthService(database, users, sessions)
     val bookings = BookingService(database, BookingRepository(), clock, QrCodeSigner(config.qrSecret))
+    val catalog = CatalogService(CatalogRepository(database, clock), clock)
     val expiredBookingsJob = launchExpiredBookingsJob(RELEASE_INTERVAL) { bookings.releaseExpired() }   // RF-11
     val sender = emailSender ?: config.email?.let(::SmtpEmailSender) ?: LogEmailSender
     val resetCodes = PasswordResetRepository()   // la comparten la recuperación y el alta de trabajadores
@@ -92,6 +96,7 @@ fun Application.configureApplication(clock: Clock, emailSender: EmailSender? = n
     routing {
         route(API_PREFIX) {
             healthRoutes(database)
+            catalogRoutes(catalog)
             authRoutes(auth)
             passwordResetRoutes(resetRequests, passwordResets)
             workerRoutes(workers)
