@@ -20,4 +20,14 @@ class JsonTicketCacheTest {
         file.writeText("no es json")
         assertNull(cache.load())
     }
+
+    @Test fun `un fichero sin avisos sigue cargando`() = runTest {
+        file.writeText("""{"upcoming":[],"seen":[]}""")
+        assertEquals(emptyMap<String, Boolean>(), cache.load()?.reminders)
+    }
+
+    @Test fun `guarda los avisos desactivados`() = runTest {
+        cache.save(CachedTickets(reminders = mapOf("t1" to false)))
+        assertEquals(mapOf("t1" to false), cache.load()?.reminders)
+    }
 }

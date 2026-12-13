@@ -82,6 +82,24 @@ class TicketRepositoryTest {
         val result = repository.findTicket("t5") as TicketResult.Failed
         assertEquals(TicketError.NOT_FOUND, result.error)
     }
+
+    @Test fun `el aviso esta activo por defecto`() = runTest {
+        assertEquals(true, repository.isReminderEnabled("t1"))
+    }
+
+    @Test fun `el interruptor del aviso se recuerda`() = runTest {
+        repository.setReminder("t1", false)
+        assertEquals(false, repository.isReminderEnabled("t1"))
+        repository.setReminder("t1", true)
+        assertEquals(true, repository.isReminderEnabled("t1"))
+    }
+
+    @Test fun `cargar las proximas entradas conserva los avisos`() = runTest {
+        cache.saved = CachedTickets(reminders = mapOf("t1" to false))
+        api.onMyTickets = { listOf(ticket("t1")) }
+        repository.loadUpcoming()
+        assertEquals(false, repository.isReminderEnabled("t1"))
+    }
 }
 
 private class InMemoryTicketCache(var saved: CachedTickets? = null) : TicketCache {

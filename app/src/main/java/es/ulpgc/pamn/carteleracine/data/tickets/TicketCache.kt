@@ -16,6 +16,8 @@ import java.io.File
 data class CachedTickets(
     val upcoming: List<Ticket> = emptyList(),
     val seen: List<Ticket> = emptyList(),
+    /** Aviso previo por entrada; si falta, está activado por defecto (RF-12). */
+    val reminders: Map<String, Boolean> = emptyMap(),
 )
 
 interface TicketCache {

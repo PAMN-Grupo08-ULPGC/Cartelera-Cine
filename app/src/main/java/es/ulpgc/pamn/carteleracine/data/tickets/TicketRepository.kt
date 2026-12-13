@@ -66,6 +66,15 @@ class TicketRepository(
         (cached.upcoming + cached.seen).firstOrNull { it.id == id }
     }
 
+    /** Aviso previo de una entrada; activo por defecto (RF-12). */
+    suspend fun isReminderEnabled(ticketId: String): Boolean =
+        cache.load()?.reminders?.get(ticketId) ?: true
+
+    suspend fun setReminder(ticketId: String, enabled: Boolean) {
+        val cached = cache.load() ?: CachedTickets()
+        cache.save(cached.copy(reminders = cached.reminders + (ticketId to enabled)))
+    }
+
     /** Busca en caché y, si no está, recarga las dos listas una vez. */
     suspend fun findTicket(id: String): TicketResult {
         cachedTicket(id)?.let { return TicketResult.Loaded(it, fromCache = true) }
