@@ -1,6 +1,6 @@
 # Plan técnico backend/Alejandro/002: Mis entradas e historial
 
-> **Estado**: Borrador (Gate 2 pendiente)
+> **Estado**: Gate 2 aprobado (2026-12-13)
 > **Spec**: [`spec.md`](spec.md) (Gate 1 aprobado el 2026-12-13)
 > **Issue**: #19
 > **Arquitectura**: Ktor + Exposed + PostgreSQL, DI a mano en `configureApplication` (ADR-020) y `dbQuery` en todo acceso (RNF-02). Sin cambios en `docs/spec/openapi.yaml` (1.4.0) ni migraciones: las tablas ya existen.
@@ -91,14 +91,10 @@ Con un cliente registrado y compras creadas con `BookingFixtures` (reserva + pag
 - `.\gradlew.bat test` (Docker Desktop abierto) y `.\gradlew.bat build`.
 - Prueba de humo con `.\gradlew.bat run` y `curl` con el cliente del seed.
 
-## 6. Decisiones que necesitan aprobación (Gate 2)
+## 6. Decisiones aprobadas (Gate 2)
 
-1. **Dónde se filtra la sesión terminada**:
-   - **Opción A (recomendada)**: en Kotlin, en el servicio, con la duración ya leída. Es legible y fácil de probar.
-   - **Opción B**: en SQL, con una expresión `starts_at + duration > now`. Menos datos al servicio, pero SQL más complejo.
-2. **Entradas de cada compra**:
-   - **Opción A (recomendada)**: una sola consulta para todas las compras y agrupar en memoria.
-   - **Opción B**: una consulta por compra (como `BookingRepository.findTickets`). Más simple de leer, pero N+1.
-3. **Código nuevo**:
-   - **Opción A (recomendada)**: `TicketService` y `TicketRepository` propios en `tickets/`, como las demás funcionalidades.
-   - **Opción B**: reutilizar `BookingRepository` y sus DTO, mezclando responsabilidades.
+Aprobadas el 2026-12-13 (todas las opciones recomendadas).
+
+1. **Filtro de la sesión terminada**: en Kotlin, en el servicio.
+2. **Entradas de cada compra**: una sola consulta agrupada.
+3. **Código**: `TicketService` y `TicketRepository` propios en `tickets/`.
