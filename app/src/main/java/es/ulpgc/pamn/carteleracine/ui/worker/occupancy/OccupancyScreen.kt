@@ -232,6 +232,6 @@ private fun AforoMessage(message: String, actionLabel: String, onAction: () -> U
 }
 
 private fun OccupancyError?.aforoMessageRes(): Int = when (this) {
-    OccupancyError.NETWORK -> R.string.error_network
+    OccupancyError.NETWORK -> R.string.occupancy_offline
     else -> R.string.error_unexpected
 }

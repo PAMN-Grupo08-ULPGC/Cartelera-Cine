@@ -75,8 +75,7 @@ class OccupancySessionsViewModelTest {
         assertEquals(c2.id to "2026-12-10", api.requestedShowtimeQueries.last())
     }
 
-    @Test fun `las flechas mueven un dia y recargan`() = runTest {
-        cache.saved = CachedCatalog(listOf(c1), "c1", null)
+    @Test fun `las flechas mueven un dia y recargan`() = runTest {        cache.saved = CachedCatalog(listOf(c1), "c1", null)
         api.onCinemas = { listOf(c1) }
         api.onCinemaShowtimes = { _, _ -> listOf(early) }
         val viewModel = viewModel()
@@ -90,6 +89,18 @@ class OccupancySessionsViewModelTest {
         advanceUntilIdle()
         assertEquals(LocalDate.of(2026, 12, 9), viewModel.uiState.value.selectedDate)
         assertEquals(c1.id to "2026-12-09", api.requestedShowtimeQueries.last())
+    }
+
+    @Test fun `ordena por hora real aunque cambie el desfase`() = runTest {
+        cache.saved = CachedCatalog(listOf(c1), "c1", null)
+        api.onCinemas = { listOf(c1) }
+        // 21:00Z escrito antes que 20:00Z si se compara el texto
+        val later = CinemaShowtime("sh2", "Dune", "Sala 1", "2026-12-10T19:00:00-02:00")
+        val earlier = CinemaShowtime("sh1", "Dune", "Sala 3", "2026-12-10T20:00:00Z")
+        api.onCinemaShowtimes = { _, _ -> listOf(later, earlier) }
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        assertEquals(listOf(earlier, later), viewModel.uiState.value.sessions)
     }
 
     @Test fun `una lista vacia queda vacia y no es un error`() = runTest {

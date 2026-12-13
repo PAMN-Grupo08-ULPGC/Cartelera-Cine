@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 
 /** Consulta de sesiones por cine y día para el aforo (spec app 006, RF-14). */
@@ -89,7 +90,7 @@ class OccupancySessionsViewModel(
         sessionsJob = viewModelScope.launch {
             when (val result = repository.showtimes(cinema.id, date)) {
                 is ShowtimesResult.Loaded -> _uiState.update {
-                    val showtimes = result.showtimes.sortedBy { showtime -> showtime.startsAt }
+                    val showtimes = result.showtimes.sortedBy { showtime -> sortKey(showtime.startsAt) }
                     it.copy(
                         status = if (showtimes.isEmpty()) {
                             OccupancySessionsStatus.EMPTY
@@ -137,3 +138,7 @@ class OccupancySessionsViewModel(
         }
     }
 }
+
+/** Clave de orden por instante real; una fecha ilegible va al final. */
+private fun sortKey(startsAt: String): Instant =
+    runCatching { Instant.parse(startsAt) }.getOrNull() ?: Instant.MAX

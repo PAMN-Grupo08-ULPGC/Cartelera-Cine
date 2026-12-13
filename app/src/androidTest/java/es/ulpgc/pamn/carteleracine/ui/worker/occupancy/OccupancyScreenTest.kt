@@ -97,7 +97,7 @@ class OccupancyScreenTest {
             OccupancyUiState(status = OccupancyStatus.ERROR, error = OccupancyError.NETWORK),
             onRetry = { retries++ },
         )
-        composeRule.onNodeWithText("No hay conexión", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Se necesita conexión", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("Reintentar").performClick()
         assertEquals(1, retries)
     }

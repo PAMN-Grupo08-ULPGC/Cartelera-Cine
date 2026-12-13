@@ -195,4 +195,5 @@
     <string name="occupancy_refresh_warning">No se pudo actualizar. Se reintentará en unos segundos.</string>
     <string name="occupancy_not_found">Sesión no encontrada. Vuelve atrás y elige otra sesión.</string>
     <string name="occupancy_loading_detail">Cargando el aforo…</string>
+    <string name="occupancy_offline">Se necesita conexión para consultar el aforo.</string>
 </resources>
