@@ -26,12 +26,14 @@ class NavigationAccessTest {
         assertFalse(canAccessRoute(AppRoute.WORKER_SCAN, Role.CUSTOMER))
         assertFalse(canAccessRoute(AppRoute.VALIDATION_RESULT, Role.CUSTOMER))
         assertFalse(canAccessRoute(AppRoute.occupancy("demo"), Role.CUSTOMER))
+        assertFalse(canAccessRoute(AppRoute.WORKER_OCCUPANCY, Role.CUSTOMER))
     }
 
     @Test
     fun workerCannotOpenCustomerRoutes() {
         assertTrue(canAccessRoute(AppRoute.WORKER_SCAN, Role.WORKER))
         assertTrue(canAccessRoute(AppRoute.occupancy("demo"), Role.WORKER))
+        assertTrue(canAccessRoute(AppRoute.WORKER_OCCUPANCY, Role.WORKER))
         assertFalse(canAccessRoute(AppRoute.movieDetail("demo"), Role.WORKER))
         assertFalse(canAccessRoute(AppRoute.UPCOMING_TICKETS, Role.WORKER))
     }
@@ -43,6 +45,7 @@ class NavigationAccessTest {
         assertTrue(canShowCatalogLink(movieDetail, null))
         assertFalse(canAccessRoute(movieDetail, null))
         assertFalse(canShowCatalogLink(AppRoute.WORKER_SCAN, null))
+        assertFalse(canAccessRoute(AppRoute.WORKER_OCCUPANCY, null))
     }
 
     @Test

@@ -3,10 +3,12 @@ package es.ulpgc.pamn.carteleracine.support
 import es.ulpgc.pamn.carteleracine.data.remote.ApiService
 import es.ulpgc.pamn.carteleracine.data.remote.dto.AuthSession
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Cinema
+import es.ulpgc.pamn.carteleracine.data.remote.dto.CinemaShowtime
 import es.ulpgc.pamn.carteleracine.data.remote.dto.HealthResponse
 import es.ulpgc.pamn.carteleracine.data.remote.dto.LoginRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.MovieDetail
 import es.ulpgc.pamn.carteleracine.data.remote.dto.MovieSummary
+import es.ulpgc.pamn.carteleracine.data.remote.dto.Occupancy
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Purchase
 import es.ulpgc.pamn.carteleracine.data.remote.dto.RegisterRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Role
@@ -96,6 +98,21 @@ class FakeApiService : ApiService {
     override suspend fun getMovieDetail(cinemaId: String, movieId: String): MovieDetail {
         requestedMovieDetailIds += cinemaId to movieId
         return onMovieDetail(cinemaId, movieId)
+    }
+    var onCinemaShowtimes: (String, String?) -> List<CinemaShowtime> =
+        { _, _ -> error("showtimes sin configurar") }
+    var onOccupancy: (String) -> Occupancy = { error("aforo sin configurar") }
+    val requestedShowtimeQueries = mutableListOf<Pair<String, String?>>()
+    val requestedOccupancyIds = mutableListOf<String>()
+
+    override suspend fun getCinemaShowtimes(cinemaId: String, date: String?): List<CinemaShowtime> {
+        requestedShowtimeQueries += cinemaId to date
+        return onCinemaShowtimes(cinemaId, date)
+    }
+
+    override suspend fun getShowtimeOccupancy(showtimeId: String): Occupancy {
+        requestedOccupancyIds += showtimeId
+        return onOccupancy(showtimeId)
     }
     override suspend fun login(request: LoginRequest): AuthSession { loginCalls++; return onLogin() }
     override suspend fun register(request: RegisterRequest): AuthSession { registerCalls++; return onRegister() }

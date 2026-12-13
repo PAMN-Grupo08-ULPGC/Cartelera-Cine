@@ -44,6 +44,7 @@ fun canAccessRoute(route: String, role: Role?): Boolean {
 
         route == AppRoute.WORKER_SCAN ||
             route == AppRoute.VALIDATION_RESULT ||
+            route == AppRoute.WORKER_OCCUPANCY ||
             hasPathArgument(route, AppRoute.OCCUPANCY) ->
             role == Role.WORKER
 

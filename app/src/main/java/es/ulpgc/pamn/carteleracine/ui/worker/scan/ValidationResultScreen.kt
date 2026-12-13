@@ -42,7 +42,7 @@ import es.ulpgc.pamn.carteleracine.data.validation.ValidationError
 fun ValidationResultScreen(
     viewModel: WorkerScanViewModel,
     onScanAnother: () -> Unit,
-    onAforo: (String) -> Unit,
+    onAforo: (TicketValidation) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsState()
     ValidationResultContent(
@@ -61,7 +61,7 @@ internal fun ValidationResultContent(
     state: WorkerScanUiState,
     onScanAnother: () -> Unit,
     onRetry: () -> Unit,
-    onAforo: (String) -> Unit,
+    onAforo: (TicketValidation) -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -82,7 +82,7 @@ internal fun ValidationResultContent(
 @Composable
 private fun ValidResult(
     ticket: TicketValidation?,
-    onAforo: (String) -> Unit,
+    onAforo: (TicketValidation) -> Unit,
     onScanAnother: () -> Unit,
 ) {
     if (ticket == null) return
@@ -102,7 +102,7 @@ private fun ValidResult(
     Text(stringResource(R.string.validation_session, formatDateTime(ticket.startsAt)))
     Text(stringResource(R.string.validation_validated_at, formatDateTime(ticket.validatedAt)))
     Spacer(Modifier.height(24.dp))
-    Button(onClick = { onAforo(ticket.showtimeId) }, modifier = Modifier.fillMaxWidth()) {
+    Button(onClick = { onAforo(ticket) }, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.validation_view_occupancy))
     }
     OutlinedButton(onClick = onScanAnother, modifier = Modifier.fillMaxWidth()) {

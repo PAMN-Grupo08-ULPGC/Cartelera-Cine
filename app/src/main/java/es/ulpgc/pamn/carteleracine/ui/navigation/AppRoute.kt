@@ -25,6 +25,7 @@ object AppRoute {
 
     const val PROFILE = "profile"
     const val WORKER_SCAN = "worker/scan"
+    const val WORKER_OCCUPANCY = "worker/occupancy"
     const val VALIDATION_RESULT = "worker/validation-result"
     const val OCCUPANCY = "worker/occupancy/{showtimeId}"
     fun occupancy(showtimeId: String) = "worker/occupancy/$showtimeId"
