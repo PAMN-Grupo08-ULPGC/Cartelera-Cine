@@ -28,11 +28,12 @@ class WorkerScanScreenTest {
             Button(onClick = { onQrCode("v1.t1.firma") }) { Text("Simular QR") }
         },
         onQrCode: (String) -> Unit = {},
+        onAforo: () -> Unit = {},
     ) {
         composeRule.setContent {
             CarteleraCineTheme(dynamicColor = false) {
                 WorkerScanContent(
-                    state, hasCamera, onRequestPermission, onOpenSettings, scanner, onQrCode,
+                    state, hasCamera, onRequestPermission, onOpenSettings, scanner, onQrCode, onAforo,
                 )
             }
         }
@@ -81,5 +82,12 @@ class WorkerScanScreenTest {
         )
         composeRule.onNodeWithText("Validando la entrada…").assertIsDisplayed()
         composeRule.onNodeWithText("Escaner pausado").assertIsDisplayed()
+    }
+
+    @Test fun elBotonDeAforoAbreLaConsulta() {
+        var opened = 0
+        show(WorkerScanUiState(permission = CameraPermission.GRANTED), onAforo = { opened++ })
+        composeRule.onNodeWithText("Aforo").performClick()
+        assertEquals(1, opened)
     }
 }

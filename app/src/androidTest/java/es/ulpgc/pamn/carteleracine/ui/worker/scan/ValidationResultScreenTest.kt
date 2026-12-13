@@ -30,7 +30,7 @@ class ValidationResultScreenTest {
         state: WorkerScanUiState,
         onScanAnother: () -> Unit = {},
         onRetry: () -> Unit = {},
-        onAforo: (String) -> Unit = {},
+        onAforo: (TicketValidation) -> Unit = {},
     ) {
         composeRule.setContent {
             CarteleraCineTheme(dynamicColor = false) {
@@ -46,10 +46,10 @@ class ValidationResultScreenTest {
     }
 
     @Test fun abreElAforoDeLaSesion() {
-        var showtime: String? = null
-        show(WorkerScanUiState(phase = ScanPhase.VALID, ticket = ticket), onAforo = { showtime = it })
+        var selected: TicketValidation? = null
+        show(WorkerScanUiState(phase = ScanPhase.VALID, ticket = ticket), onAforo = { selected = it })
         composeRule.onNodeWithText("Ver aforo").performClick()
-        assertEquals("sh1", showtime)
+        assertEquals("sh1", selected?.showtimeId)
     }
 
     @Test fun muestraLaEntradaYaUsadaConSuHora() {

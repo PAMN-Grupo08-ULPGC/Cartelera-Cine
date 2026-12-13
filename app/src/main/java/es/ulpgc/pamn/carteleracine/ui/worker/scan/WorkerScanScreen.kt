@@ -13,12 +13,18 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,6 +46,7 @@ fun WorkerScanScreen(
     onLoginRequired: () -> Unit,
     onRoleHome: () -> Unit,
     onResult: () -> Unit,
+    onAforo: () -> Unit,
     scanner: @Composable (Boolean, (String) -> Unit) -> Unit = { enabled, onQrCode ->
         QrScannerView(enabled = enabled, onQrCode = onQrCode)
     },
@@ -99,6 +106,7 @@ fun WorkerScanScreen(
         },
         scanner = scanner,
         onQrCode = viewModel::onQrDetected,
+        onAforo = onAforo,
     )
 }
 
@@ -111,6 +119,7 @@ internal fun WorkerScanContent(
     onOpenSettings: () -> Unit,
     scanner: @Composable (Boolean, (String) -> Unit) -> Unit,
     onQrCode: (String) -> Unit,
+    onAforo: () -> Unit,
 ) {
     when {
         !hasCamera -> ScanMessage(stringResource(R.string.scan_camera_unavailable))
@@ -124,6 +133,7 @@ internal fun WorkerScanContent(
             scanning = state.phase == ScanPhase.SCANNING,
             scanner = scanner,
             onQrCode = onQrCode,
+            onAforo = onAforo,
         )
     }
 }
@@ -134,14 +144,28 @@ private fun ScanContent(
     scanning: Boolean,
     scanner: @Composable (Boolean, (String) -> Unit) -> Unit,
     onQrCode: (String) -> Unit,
+    onAforo: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
         scanner(scanning, onQrCode)
-        Text(
-            text = stringResource(R.string.scan_instruction),
-            modifier = Modifier.align(Alignment.TopCenter).padding(16.dp),
-            style = MaterialTheme.typography.titleMedium,
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.scan_instruction),
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            OutlinedButton(onClick = onAforo, modifier = Modifier.heightIn(min = 48.dp)) {
+                Icon(Icons.Outlined.Groups, contentDescription = null)
+                Text(
+                    text = stringResource(R.string.occupancy_sessions_title),
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+        }
         if (validating) {
             Column(
                 modifier = Modifier.align(Alignment.Center).padding(16.dp),

@@ -235,6 +235,7 @@ fun AppNavigation(
                 onLoginRequired = { navigateTo(AppRoute.LOGIN) },
                 onRoleHome = { navigateTo(initialRouteFor(role)) },
                 onResult = { navController.navigate(AppRoute.VALIDATION_RESULT) },
+                onAforo = { navigateTo(AppRoute.WORKER_OCCUPANCY) },
             )
         }
         composable(AppRoute.VALIDATION_RESULT) {
@@ -245,7 +246,7 @@ fun AppNavigation(
                     factory = WorkerScanViewModel.Factory,
                 ),
                 onScanAnother = { navController.popBackStack() },
-                onAforo = { showtimeId -> navigateTo(AppRoute.occupancy(showtimeId)) },
+                onAforo = { ticket -> navigateTo(AppRoute.occupancy(ticket.showtimeId)) },
             )
         }
         composable(
