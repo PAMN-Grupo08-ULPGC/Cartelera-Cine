@@ -19,6 +19,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -29,9 +31,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -44,6 +49,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import es.ulpgc.pamn.carteleracine.R
 import es.ulpgc.pamn.carteleracine.data.remote.dto.TicketStatus
+import kotlinx.coroutines.launch
 
 const val TICKET_DETAIL_QR_TAG = "ticket-detail-qr"
 const val TICKET_REMINDER_SWITCH_TAG = "ticket-reminder-switch"
@@ -57,6 +63,12 @@ fun TicketDetailScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
+    val shareImage = remember(context) { TicketShareImage(context) }
+    val scope = rememberCoroutineScope()
+    DisposableEffect(uiState.ticket?.id) {
+        val ticketId = uiState.ticket?.id
+        onDispose { if (ticketId != null) shareImage.delete(ticketId) }
+    }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { viewModel.refreshPermission() }
@@ -75,18 +87,36 @@ fun TicketDetailScreen(
             else -> Unit
         }
     }
-    TicketDetailContent(
-        uiState = uiState,
-        onBack = onBack,
-        onRetry = viewModel::retry,
-        onReminderChange = viewModel::onReminderChange,
-        onOpenSettings = {
-            context.startActivity(
-                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
-            )
-        },
-    )
+    Box(Modifier.fillMaxSize()) {
+        TicketDetailContent(
+            uiState = uiState,
+            onBack = onBack,
+            onRetry = viewModel::retry,
+            onReminderChange = viewModel::onReminderChange,
+            onOpenSettings = {
+                context.startActivity(
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                )
+            },
+            onShare = viewModel::onShareClick,
+            onShareDismiss = viewModel::onShareDismissed,
+        )
+        val ticketToShare = uiState.ticket
+        if (uiState.isSharing && ticketToShare != null) {
+            TicketShareCapture(ticket = ticketToShare, request = true) { image ->
+                scope.launch {
+                    try {
+                        val file = shareImage.write(image, ticketToShare.id)
+                        context.startActivity(shareTicketIntent(context, file))
+                        viewModel.onShareFinished()
+                    } catch (error: Exception) {
+                        viewModel.onShareError()
+                    }
+                }
+            }
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -97,6 +127,8 @@ fun TicketDetailContent(
     onRetry: () -> Unit,
     onReminderChange: (Boolean) -> Unit,
     onOpenSettings: () -> Unit,
+    onShare: () -> Unit,
+    onShareDismiss: () -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -118,7 +150,13 @@ fun TicketDetailContent(
                     action = stringResource(R.string.tickets_retry),
                     onAction = onRetry,
                 )
-                TicketDetailStatus.CONTENT -> TicketBody(uiState, onReminderChange, onOpenSettings)
+                TicketDetailStatus.CONTENT -> TicketBody(
+                    uiState = uiState,
+                    onReminderChange = onReminderChange,
+                    onOpenSettings = onOpenSettings,
+                    onShare = onShare,
+                    onShareDismiss = onShareDismiss,
+                )
             }
         }
     }
@@ -129,6 +167,8 @@ private fun TicketBody(
     uiState: TicketDetailUiState,
     onReminderChange: (Boolean) -> Unit,
     onOpenSettings: () -> Unit,
+    onShare: () -> Unit,
+    onShareDismiss: () -> Unit,
 ) {
     val ticket = uiState.ticket ?: return
     Column(
@@ -167,8 +207,8 @@ private fun TicketBody(
             )
         }
         ReminderSection(uiState, onReminderChange, onOpenSettings)
-        if (uiState.fromCache) {
-            Text(
+        ShareSection(uiState, onShare, onShareDismiss)
+        if (uiState.fromCache) {            Text(
                 stringResource(R.string.tickets_offline_notice),
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center,
@@ -223,6 +263,45 @@ private fun ReminderSection(
         )
         TextButton(onClick = onOpenSettings) {
             Text(stringResource(R.string.ticket_reminder_open_settings))
+        }
+    }
+}
+
+@Composable
+private fun ShareSection(
+    uiState: TicketDetailUiState,
+    onShare: () -> Unit,
+    onShareDismiss: () -> Unit,
+) {
+    Button(
+        onClick = onShare,
+        enabled = uiState.canShare && !uiState.isSharing,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+    ) {
+        Icon(Icons.Outlined.Share, contentDescription = null)
+        Text(stringResource(R.string.ticket_share), modifier = Modifier.padding(start = 8.dp))
+    }
+    if (!uiState.canShare) {
+        Text(
+            text = stringResource(R.string.ticket_share_unavailable),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    if (uiState.isSharing) {
+        Text(
+            text = stringResource(R.string.ticket_share_preparing),
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
+    if (uiState.shareError) {
+        Text(
+            text = stringResource(R.string.ticket_share_error),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+        )
+        TextButton(onClick = { onShareDismiss(); onShare() }) {
+            Text(stringResource(R.string.retry))
         }
     }
 }

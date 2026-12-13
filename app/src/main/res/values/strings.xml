@@ -203,4 +203,9 @@
     <string name="ticket_reminder_unavailable">La sesión ya ha empezado o la entrada ya se usó.</string>
     <string name="ticket_reminder_permission">No recibirás avisos: faltan los permisos de notificaciones.</string>
     <string name="ticket_reminder_open_settings">Abrir ajustes</string>
+    <string name="ticket_share">Compartir</string>
+    <string name="ticket_share_chooser">Compartir entrada</string>
+    <string name="ticket_share_unavailable">Esta entrada ya se usó: su QR ya no sirve para entrar.</string>
+    <string name="ticket_share_preparing">Preparando la imagen…</string>
+    <string name="ticket_share_error">No se pudo compartir la entrada.</string>
 </resources>
