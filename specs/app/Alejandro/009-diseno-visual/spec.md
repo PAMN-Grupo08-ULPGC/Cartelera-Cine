@@ -5,7 +5,7 @@
 > **Trazabilidad**: RNF-09 (usabilidad y accesibilidad); prototipos de Figma de `docs/memoria/figuras/mockups/`
 > **Capa**: app · **Persona**: Alejandro
 > **Specs relacionadas**: las specs `app/Alejandro/001` a `008` y las de `app/Joel/`. Esta spec no reabre su funcionalidad: se acordó hacer el pulido visual al terminar el frontend y no cambiar lo ya validado.
-> **Issue de GitHub**: sin issue todavía
+> **Issue de GitHub**: ninguna (acordado el 2026-12-13)
 
 ## 1. Resumen y contexto
 
@@ -36,7 +36,7 @@ No se añade ningún RF a la memoria: es un pulido de presentación que afecta a
 
 - **Sistema de diseño común**: una sola paleta, escala tipográfica, formas y espaciados para toda la app; ninguna pantalla con colores o estilos propios fuera de ese sistema.
 - **Fidelidad a los prototipos**: cada pantalla con prototipo debe reconocerse como la del prototipo en colores, jerarquía y composición, sin copiar textos que no existan en la app.
-- **Tema**: oscuro, como los prototipos, legible también con el tema claro del sistema según lo que se decida en el Gate 1.
+- **Tema**: oscuro por defecto, como los prototipos, con una paleta clara equivalente que respeta el ajuste del sistema.
 - **Imágenes**: los pósteres y las imágenes ocupan el lugar que marca el prototipo, con un sustituto elegante cuando no cargan.
 - **QR**: siempre sobre fondo blanco y con contraste suficiente para poder escanearlo.
 - **Estados**: carga, vacío y error comparten el estilo del sistema y nunca dejan pantallas en blanco (RNF-07).
@@ -104,7 +104,7 @@ Ninguno: no cambia `docs/spec/openapi.yaml` ni los datos que usa la app.
 
 ## 5. Casos límite y errores esperados
 
-- Tema claro del sistema: la app debe seguir siendo legible (decisión del Gate 1).
+- Tema claro del sistema: se usa la paleta clara equivalente, igual de legible.
 - Póster o imagen que no cargan: sustituto con el color y el icono del sistema, sin romper la composición.
 - Textos muy largos (títulos de película o cines): se recortan con puntos suspensivos sin solaparse con el resto.
 - Pantallas pequeñas u orientación horizontal: la información principal sigue visible y desplazable.
@@ -123,10 +123,12 @@ Ninguno: no cambia `docs/spec/openapi.yaml` ni los datos que usa la app.
 - **Accesibilidad (RNF-09)**: contraste, 48 dp, descripciones y fuente máxima.
 - **Casos de prueba de la memoria**: los de la tabla CP que dependan de la interfaz, revisados con el nuevo aspecto.
 
-## 7. Dudas abiertas para clarificación
+## 7. Decisiones de clarificación
 
-1. Tema: ¿oscuro por defecto como los prototipos con una paleta clara equivalente, o siempre oscuro?
-2. ¿Se desactiva el color dinámico de Material You para que la app se vea como los prototipos?
-3. Tipografía: ¿la del sistema ajustada a los prototipos o una fuente propia?
-4. Alcance y orden: ¿un sistema común aplicado a todas las pantallas por bloques de flujo, o pantalla a pantalla?
-5. ¿Se añaden animaciones o solo se mantienen las transiciones estándar?
+Respondidas por Alejandro el 2026-12-13 (todas las opciones recomendadas).
+
+1. **Tema**: oscuro por defecto como los prototipos, con paleta clara equivalente que respeta el ajuste del sistema.
+2. **Color dinámico**: se desactiva Material You para que la app se vea como los prototipos.
+3. **Tipografía**: la del sistema, con pesos y tamaños ajustados a los prototipos. Sin fuente propia.
+4. **Alcance**: primero el sistema común y después todas las pantallas por bloques de flujo (acceso, compra, entradas y trabajador).
+5. **Animaciones**: solo las transiciones estándar; sin animaciones nuevas.
