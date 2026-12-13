@@ -5,9 +5,13 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import es.ulpgc.pamn.carteleracine.notifications.SessionReminderNotifications
 import es.ulpgc.pamn.carteleracine.ui.navigation.AppNavigation
 import es.ulpgc.pamn.carteleracine.ui.navigation.resetCodeFrom
@@ -31,13 +35,19 @@ class MainActivity : ComponentActivity() {
         val sessionStore = (application as CarteleraApplication).container.sessionStore
         setContent {
             CarteleraCineTheme {
-                AppNavigation(
-                    sessionStore,
-                    resetCode,
-                    onResetCodeConsumed = { resetCode = null },
-                    openTicketId = openTicketId,
-                    onOpenTicketConsumed = { openTicketId = null },
-                )
+                // Fondo del tema en la raíz: las pantallas sin Scaffold no deben dejar ver el de la ventana
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background,
+                ) {
+                    AppNavigation(
+                        sessionStore,
+                        resetCode,
+                        onResetCodeConsumed = { resetCode = null },
+                        openTicketId = openTicketId,
+                        onOpenTicketConsumed = { openTicketId = null },
+                    )
+                }
             }
         }
     }
