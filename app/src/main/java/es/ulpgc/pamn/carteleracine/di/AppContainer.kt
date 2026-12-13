@@ -35,7 +35,13 @@ import java.io.File
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
 
-    val sessionStore: SessionStore = InMemorySessionStore()
+    val reminderScheduler: ReminderScheduler = AlarmReminderScheduler(appContext)
+    val reminderPlanner = ReminderPlanner(reminderScheduler)
+
+    /** Al vaciarse la sesión (cerrar sesión o caducar el token) se cancelan los avisos. */
+    val sessionStore: SessionStore = InMemorySessionStore(
+        onSessionCleared = { reminderScheduler.cancelAll() },
+    )
 
     private val httpClient = OkHttpClient.Builder()
         .addInterceptor(AuthInterceptor(sessionStore))
@@ -65,10 +71,8 @@ class AppContainer(context: Context) {
     val ticketRepository = TicketRepository(
         apiService,
         JsonTicketCache(File(appContext.filesDir, "tickets.json")),
+        reminderPlanner,
     )
-
-    val reminderScheduler: ReminderScheduler = AlarmReminderScheduler(appContext)
-    val reminderPlanner = ReminderPlanner(reminderScheduler)
 
     val ticketValidationRepository = TicketValidationRepository(apiService)
 }

@@ -1,5 +1,7 @@
 package es.ulpgc.pamn.carteleracine.data.tickets
 
+import es.ulpgc.pamn.carteleracine.data.reminders.FakeReminderScheduler
+import es.ulpgc.pamn.carteleracine.data.reminders.ReminderPlanner
 import es.ulpgc.pamn.carteleracine.support.FakeApiService
 import es.ulpgc.pamn.carteleracine.support.problem
 import es.ulpgc.pamn.carteleracine.support.purchase
@@ -8,11 +10,19 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.IOException
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 
 class TicketRepositoryTest {
     private val api = FakeApiService()
     private val cache = InMemoryTicketCache()
-    private val repository = TicketRepository(api, cache)
+    private val scheduler = FakeReminderScheduler()
+    private val planner = ReminderPlanner(
+        scheduler,
+        Clock.fixed(Instant.parse("2026-12-10T12:00:00Z"), ZoneOffset.UTC),
+    )
+    private val repository = TicketRepository(api, cache, planner)
 
     @Test fun `con red devuelve y guarda las proximas entradas`() = runTest {
         api.onMyTickets = { listOf(ticket("t1")) }
@@ -99,6 +109,12 @@ class TicketRepositoryTest {
         api.onMyTickets = { listOf(ticket("t1")) }
         repository.loadUpcoming()
         assertEquals(false, repository.isReminderEnabled("t1"))
+    }
+
+    @Test fun `cargar las proximas entradas reprograma los avisos`() = runTest {
+        api.onMyTickets = { listOf(ticket("t1")) }
+        repository.loadUpcoming()
+        assertEquals(listOf("t1"), scheduler.scheduled.map { it.ticketId })
     }
 }
 

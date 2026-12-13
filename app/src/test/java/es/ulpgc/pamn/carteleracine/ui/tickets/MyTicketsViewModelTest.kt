@@ -1,5 +1,7 @@
 package es.ulpgc.pamn.carteleracine.ui.tickets
 
+import es.ulpgc.pamn.carteleracine.data.reminders.FakeReminderScheduler
+import es.ulpgc.pamn.carteleracine.data.reminders.ReminderPlanner
 import es.ulpgc.pamn.carteleracine.data.tickets.CachedTickets
 import es.ulpgc.pamn.carteleracine.data.tickets.TicketCache
 import es.ulpgc.pamn.carteleracine.data.tickets.TicketRepository
@@ -25,7 +27,9 @@ class MyTicketsViewModelTest {
     private val api = FakeApiService()
     private val cache = MemoryTicketCache()
 
-    private fun viewModel() = MyTicketsViewModel(TicketRepository(api, cache))
+    private fun viewModel() = MyTicketsViewModel(
+        TicketRepository(api, cache, ReminderPlanner(FakeReminderScheduler())),
+    )
 
     @Test fun `al abrir carga las proximas entradas`() = runTest {
         api.onMyTickets = { listOf(ticket("t1")) }

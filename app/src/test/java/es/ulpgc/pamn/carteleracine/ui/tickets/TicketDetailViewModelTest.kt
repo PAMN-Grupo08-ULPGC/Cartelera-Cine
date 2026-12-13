@@ -37,7 +37,7 @@ class TicketDetailViewModelTest {
         notificationsAllowed: Boolean = true,
     ) = TicketDetailViewModel(
         id,
-        TicketRepository(api, cache),
+        TicketRepository(api, cache, ReminderPlanner(scheduler, clock)),
         ReminderPlanner(scheduler, clock),
         notificationsAllowed = { notificationsAllowed },
         now = { clock.instant() },
@@ -103,7 +103,7 @@ class TicketDetailViewModelTest {
         val later = Clock.fixed(Instant.parse("2026-12-10T21:00:00Z"), ZoneOffset.UTC)
         val viewModel = TicketDetailViewModel(
             "t1",
-            TicketRepository(api, cache),
+            TicketRepository(api, cache, ReminderPlanner(scheduler, later)),
             ReminderPlanner(scheduler, later),
             now = { later.instant() },
         )
