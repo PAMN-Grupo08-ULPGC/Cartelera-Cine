@@ -1,6 +1,6 @@
 # Plan técnico app/Alejandro/009: Diseño visual según los prototipos
 
-> **Estado**: Borrador (Gate 2 pendiente)
+> **Estado**: Gate 2 aprobado (2026-12-13)
 > **Spec**: [`spec.md`](spec.md) (Gate 1 aprobado el 2026-12-13)
 > **Arquitectura**: MVVM (ADR-008) y DI manual con `AppContainer` (ADR-025). Solo se toca la capa de presentación (tema y componentes de Compose); ni datos, ni contrato (`openapi.yaml` 1.4.0), ni dependencias nuevas.
 
