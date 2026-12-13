@@ -1,6 +1,6 @@
 # Tareas app/Alejandro/008: Compartir entrada
 
-> **Estado**: Borrador (Gate 3 pendiente)
+> **Estado**: Gate 3 aprobado (2026-12-13)
 > **Spec**: [`spec.md`](spec.md) (Gate 1) · **Plan**: [`plan.md`](plan.md) (Gate 2)
 > **Issue**: #52 · **Capa**: app · **Persona**: Alejandro
 > **Rama**: `feature/52-compartir-entrada`, desde `develop` (`0b7594f`).
