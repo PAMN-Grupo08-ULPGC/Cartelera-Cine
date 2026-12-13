@@ -34,12 +34,13 @@
   - Solo se programa para entradas vigentes (no usadas) de sesiones que empiezan al menos una hora después del momento de programar. Si el margen es menor, no se programa ningún aviso, la compra sigue siendo válida y no se muestra ningún error.
   - Los avisos se programan al comprar, al cargar las entradas y al activar el interruptor, de modo que una entrada nueva o recuperada tras volver a abrir la app siempre tiene su aviso si le corresponde.
   - Al abrir la app se reprograman los avisos de las entradas que sigan vigentes, por ejemplo tras reiniciar el dispositivo.
+  - Si el cliente tiene varias entradas para la misma sesión, se programa un solo aviso por sesión, que se mantiene mientras al menos una de esas entradas lo tenga activo.
 
 - **Interruptor por entrada**:
   - En el detalle de la entrada aparece «Avisarme antes de la sesión», activado por defecto.
   - Desactivarlo cancela el aviso de esa entrada; activarlo lo programa si aún quedan más de una hora.
   - La elección se recuerda para esa entrada entre aperturas de la app.
-  - En entradas usadas o de sesiones ya empezadas el interruptor no permite programar avisos y se explica por qué.
+  - En entradas usadas o de sesiones ya empezadas el interruptor se muestra deshabilitado y se explica que ya no se puede avisar.
 
 - **Permiso de notificaciones**:
   - Si el permiso no está concedido, se pide con una explicación de para qué sirve cuando el cliente entra en el detalle de una entrada.
@@ -64,7 +65,7 @@
 - **Escenario 1: llega el aviso una hora antes, con la app cerrada**
   - **Dado** que un cliente tiene una entrada vigente para una sesión que empieza en más de una hora y el aviso está activado,
   - **Cuando** se cumple una hora antes del inicio, aun con la aplicación cerrada,
-  - **Entonces** recibe una notificación que incluye el título de la película y avisa de que su sesión empieza en una hora.
+  - **Entonces** recibe una notificación que incluye el título de la película y avisa de que su sesión empieza en una hora. Si tiene varias entradas para esa sesión, recibe un solo aviso.
 
 - **Escenario 2: compra con menos de una hora de margen**
   - **Dado** que el cliente compra una entrada para una sesión que empieza en menos de una hora,
@@ -148,9 +149,11 @@ Esta spec no añade ni modifica `docs/spec/openapi.yaml`. Usa los datos de `Tick
 - **Accesibilidad (RNF-09)**: etiqueta y estado del interruptor anunciados, 48 dp, contraste y fuente máxima.
 - **Casos de prueba de la memoria**: CP-10, CP-11 y CP-13.
 
-## 7. Dudas abiertas para clarificación
+## 7. Decisiones de clarificación
 
-1. Varias entradas de la misma sesión: ¿una sola notificación por sesión o una por entrada?
-2. Tocar la notificación: ¿abre el detalle de la entrada, la lista de entradas o solo la app?
-3. Entradas usadas o de sesiones ya empezadas: ¿interruptor deshabilitado con explicación u oculto?
-4. Permiso de notificaciones: ¿se pide al abrir el detalle de una entrada o justo después de comprar?
+Respondidas por Alejandro el 2026-12-13 (todas las opciones recomendadas).
+
+1. **Varias entradas de la misma sesión**: una sola notificación por sesión, mientras al menos una de sus entradas tenga el aviso activo.
+2. **Tocar la notificación**: abre el detalle de la entrada correspondiente si hay sesión iniciada; si no, el flujo habitual de acceso.
+3. **Entradas usadas o de sesiones ya empezadas**: el interruptor se muestra deshabilitado con una explicación.
+4. **Permiso de notificaciones**: se pide con explicación al abrir el detalle de una entrada, no tras la compra.
