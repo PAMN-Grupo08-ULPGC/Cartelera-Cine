@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import es.ulpgc.pamn.carteleracine.notifications.SessionReminderNotifications
 import es.ulpgc.pamn.carteleracine.ui.navigation.AppNavigation
 import es.ulpgc.pamn.carteleracine.ui.navigation.resetCodeFrom
 import es.ulpgc.pamn.carteleracine.ui.theme.CarteleraCineTheme
@@ -16,22 +17,35 @@ class MainActivity : ComponentActivity() {
     /** Código del enlace de recuperación pendiente de usar; solo en memoria (RNF-05). */
     private var resetCode by mutableStateOf<String?>(null)
 
+    /** Entrada que pide abrir una notificación; se consume al navegar. */
+    private var openTicketId by mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         // Solo la primera vez: al girar la pantalla el intent es el mismo y no hay que repetirlo
-        if (savedInstanceState == null) resetCode = resetCodeFrom(intent.dataString)
+        if (savedInstanceState == null) {
+            resetCode = resetCodeFrom(intent.dataString)
+            openTicketId = intent.getStringExtra(SessionReminderNotifications.EXTRA_TICKET_ID)
+        }
         val sessionStore = (application as CarteleraApplication).container.sessionStore
         setContent {
             CarteleraCineTheme {
-                AppNavigation(sessionStore, resetCode, onResetCodeConsumed = { resetCode = null })
+                AppNavigation(
+                    sessionStore,
+                    resetCode,
+                    onResetCodeConsumed = { resetCode = null },
+                    openTicketId = openTicketId,
+                    onOpenTicketConsumed = { openTicketId = null },
+                )
             }
         }
     }
 
-    /** El enlace se pulsa con la app ya abierta (`singleTask`). */
+    /** El enlace o la notificación llegan con la app ya abierta (`singleTask`). */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         resetCodeFrom(intent.dataString)?.let { resetCode = it }
+        intent.getStringExtra(SessionReminderNotifications.EXTRA_TICKET_ID)?.let { openTicketId = it }
     }
 }

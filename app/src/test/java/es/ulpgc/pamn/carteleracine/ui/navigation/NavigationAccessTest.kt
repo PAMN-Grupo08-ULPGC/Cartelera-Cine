@@ -3,6 +3,7 @@ package es.ulpgc.pamn.carteleracine.ui.navigation
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Role
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -54,5 +55,13 @@ class NavigationAccessTest {
         assertTrue(canAccessRoute(AppRoute.PROFILE, Role.WORKER))
         assertFalse(canAccessRoute(AppRoute.PROFILE, null))
         assertFalse(canAccessRoute(AppRoute.PROFILE, Role.ADMIN))
+    }
+
+    @Test
+    fun notificationTicketRouteRequiresCustomerSession() {
+        assertEquals(AppRoute.ticketDetail("t1"), ticketRouteFromNotification("t1", Role.CUSTOMER))
+        assertNull(ticketRouteFromNotification("t1", null))
+        assertNull(ticketRouteFromNotification("t1", Role.WORKER))
+        assertNull(ticketRouteFromNotification(null, Role.CUSTOMER))
     }
 }
