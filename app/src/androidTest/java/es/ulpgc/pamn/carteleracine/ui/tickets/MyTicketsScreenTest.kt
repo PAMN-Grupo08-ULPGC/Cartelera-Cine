@@ -49,7 +49,7 @@ class MyTicketsScreenTest {
         onBackToCatalog: () -> Unit = {},
     ) {
         composeRule.setContent {
-            CarteleraCineTheme(dynamicColor = false) {
+            CarteleraCineTheme(darkTheme = false) {
                 MyTicketsContent(
                     uiState = uiState,
                     onBack = {},

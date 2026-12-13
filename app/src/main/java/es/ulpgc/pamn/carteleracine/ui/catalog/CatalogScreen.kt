@@ -373,7 +373,7 @@ private val previewCinema = Cinema("c1", "Cine Las Arenas", "Calle 1", 28.1, -15
 
 @Preview(showBackground = true, name = "Cartelera con aviso de caché")
 @Composable
-private fun CatalogCachedPreview() = CarteleraCineTheme(dynamicColor = false) {
+private fun CatalogCachedPreview() = CarteleraCineTheme(darkTheme = false) {
     CatalogContent(
         uiState = CatalogUiState(
             status = CatalogStatus.CONTENT,

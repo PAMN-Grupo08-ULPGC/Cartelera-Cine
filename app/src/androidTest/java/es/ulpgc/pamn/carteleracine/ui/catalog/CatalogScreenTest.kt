@@ -30,7 +30,7 @@ class CatalogScreenTest {
 
     private fun show(state: CatalogUiState) {
         composeRule.setContent {
-            CarteleraCineTheme(dynamicColor = false) {
+            CarteleraCineTheme(darkTheme = false) {
                 CatalogContent(state, {}, {}, {}, {}, {})
             }
         }

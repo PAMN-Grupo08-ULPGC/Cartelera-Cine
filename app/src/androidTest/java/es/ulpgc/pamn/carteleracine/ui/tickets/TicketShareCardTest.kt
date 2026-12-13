@@ -31,7 +31,7 @@ class TicketShareCardTest {
 
     @Test fun muestraLosDatosYElQr() {
         composeRule.setContent {
-            CarteleraCineTheme(dynamicColor = false) { TicketShareCard(ticket) }
+            CarteleraCineTheme(darkTheme = false) { TicketShareCard(ticket) }
         }
         composeRule.onNodeWithText("Dune").assertIsDisplayed()
         composeRule.onNodeWithText("Cine 1 · Sala 3").assertIsDisplayed()
