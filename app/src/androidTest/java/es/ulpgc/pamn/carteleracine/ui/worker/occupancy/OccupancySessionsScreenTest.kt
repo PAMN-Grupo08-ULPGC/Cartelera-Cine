@@ -52,7 +52,7 @@ class OccupancySessionsScreenTest {
         onSessionSelected: (CinemaShowtime) -> Unit = {},
     ) {
         composeRule.setContent {
-            CarteleraCineTheme(dynamicColor = false) {
+            CarteleraCineTheme(darkTheme = false) {
                 OccupancySessionsContent(
                     uiState = uiState,
                     onBack = {},

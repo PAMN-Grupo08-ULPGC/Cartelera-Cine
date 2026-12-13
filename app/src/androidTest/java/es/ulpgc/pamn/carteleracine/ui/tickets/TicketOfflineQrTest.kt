@@ -45,7 +45,7 @@ class TicketOfflineQrTest {
             val cached = cache.load()!!.upcoming.single()
 
             composeRule.setContent {
-                CarteleraCineTheme(dynamicColor = false) {
+                CarteleraCineTheme(darkTheme = false) {
                     TicketDetailContent(
                         uiState = TicketDetailUiState(
                             status = TicketDetailStatus.CONTENT,

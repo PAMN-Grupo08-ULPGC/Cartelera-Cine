@@ -23,7 +23,6 @@ import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SearchOff
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -59,6 +58,9 @@ import coil3.compose.SubcomposeAsyncImage
 import es.ulpgc.pamn.carteleracine.R
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Cinema
 import es.ulpgc.pamn.carteleracine.data.remote.dto.MovieSummary
+import es.ulpgc.pamn.carteleracine.ui.components.AppTextField
+import es.ulpgc.pamn.carteleracine.ui.components.LoadingState
+import es.ulpgc.pamn.carteleracine.ui.components.MessageState
 import es.ulpgc.pamn.carteleracine.ui.theme.CarteleraCineTheme
 
 /** Etiqueta de prueba del marcador que sustituye al póster mientras carga o falla. */
@@ -100,10 +102,21 @@ fun CatalogContent(
         if (selected != null) CinemaSelector(uiState.cinemas, selected, onCinemaSelected)
         Box(Modifier.fillMaxWidth().weight(1f)) {
             when {
-                uiState.status == CatalogStatus.LOADING -> LoadingState()
-                uiState.status == CatalogStatus.ERROR -> ErrorState(uiState.error, onRetry)
-                uiState.status == CatalogStatus.NO_CACHE_FOR_CINEMA ->
-                    NoCacheState(selected?.name.orEmpty(), onRetry)
+                uiState.status == CatalogStatus.LOADING ->
+                    LoadingState(stringResource(R.string.catalog_loading))
+                uiState.status == CatalogStatus.ERROR -> MessageState(
+                    icon = Icons.Outlined.CloudOff,
+                    title = stringResource(uiState.error.messageRes()),
+                    actionLabel = stringResource(R.string.catalog_retry),
+                    onAction = onRetry,
+                )
+                uiState.status == CatalogStatus.NO_CACHE_FOR_CINEMA -> MessageState(
+                    icon = Icons.Outlined.CloudOff,
+                    title = stringResource(R.string.catalog_no_cache_title),
+                    body = stringResource(R.string.catalog_no_cache_body, selected?.name.orEmpty()),
+                    actionLabel = stringResource(R.string.catalog_retry),
+                    onAction = onRetry,
+                )
                 else -> CatalogBody(uiState, onQueryChange, onGenreChange, onRetry, onMovieSelected)
             }
         }
@@ -156,12 +169,12 @@ private fun CatalogBody(
         SearchField(uiState.query, onQueryChange)
         GenreChips(uiState.genres, uiState.genre, onGenreChange)
         when {
-            uiState.movies.isEmpty() -> MessageBlock(
+            uiState.movies.isEmpty() -> MessageState(
                 icon = Icons.Outlined.Movie,
                 title = stringResource(R.string.catalog_empty),
                 modifier = Modifier.fillMaxWidth().weight(1f),
             )
-            uiState.visibleMovies.isEmpty() -> MessageBlock(
+            uiState.visibleMovies.isEmpty() -> MessageState(
                 icon = Icons.Outlined.SearchOff,
                 title = stringResource(R.string.catalog_no_matches),
                 actionLabel = stringResource(R.string.catalog_clear_filters),
@@ -179,12 +192,11 @@ private fun CatalogBody(
 
 @Composable
 private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
-    OutlinedTextField(
+    AppTextField(
         value = query,
         onValueChange = onQueryChange,
-        modifier = Modifier.fillMaxWidth(),
-        label = { Text(stringResource(R.string.catalog_search)) },
-        leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+        label = stringResource(R.string.catalog_search),
+        leadingIcon = Icons.Outlined.Search,
         trailingIcon = {
             if (query.isNotEmpty()) {
                 IconButton(onClick = { onQueryChange("") }) {
@@ -192,7 +204,6 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
                 }
             }
         },
-        singleLine = true,
     )
 }
 
@@ -222,14 +233,15 @@ private fun GenreChips(genres: List<String>, selected: String?, onGenreChange: (
 @Composable
 private fun CachedNotice(cinemaName: String, onRetry: () -> Unit) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
             modifier = Modifier.padding(start = 12.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Outlined.CloudOff, contentDescription = null)
+            Icon(Icons.Outlined.CloudOff, contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary)
             Text(
                 text = stringResource(R.string.catalog_cached_notice, cinemaName),
                 modifier = Modifier.padding(horizontal = 8.dp).weight(1f),
@@ -237,66 +249,6 @@ private fun CachedNotice(cinemaName: String, onRetry: () -> Unit) {
             )
             TextButton(onClick = onRetry, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.catalog_retry))
-            }
-        }
-    }
-}
-
-@Composable
-private fun LoadingState() {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        CircularProgressIndicator()
-        Text(stringResource(R.string.catalog_loading), modifier = Modifier.padding(top = 12.dp))
-    }
-}
-
-@Composable
-private fun ErrorState(error: CatalogError?, onRetry: () -> Unit) = MessageBlock(
-    icon = Icons.Outlined.CloudOff,
-    title = stringResource(error.messageRes()),
-    actionLabel = stringResource(R.string.catalog_retry),
-    onAction = onRetry,
-)
-
-@Composable
-private fun NoCacheState(cinemaName: String, onRetry: () -> Unit) = MessageBlock(
-    icon = Icons.Outlined.CloudOff,
-    title = stringResource(R.string.catalog_no_cache_title),
-    body = stringResource(R.string.catalog_no_cache_body, cinemaName),
-    actionLabel = stringResource(R.string.catalog_retry),
-    onAction = onRetry,
-)
-
-@Composable
-private fun MessageBlock(
-    icon: ImageVector,
-    title: String,
-    modifier: Modifier = Modifier,
-    body: String? = null,
-    actionLabel: String? = null,
-    onAction: () -> Unit = {},
-) {
-    Column(
-        modifier = modifier.fillMaxSize().padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(48.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp))
-        if (body != null) {
-            Text(body, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp))
-        }
-        if (actionLabel != null) {
-            Button(onClick = onAction, modifier = Modifier.padding(top = 16.dp).heightIn(min = 48.dp)) {
-                Text(actionLabel)
             }
         }
     }
@@ -321,7 +273,12 @@ private fun MovieList(
 
 @Composable
 private fun MovieCard(movie: MovieSummary, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        shape = MaterialTheme.shapes.medium,
+    ) {
         Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Poster(movie)
             Column(
@@ -330,10 +287,11 @@ private fun MovieCard(movie: MovieSummary, onClick: () -> Unit) {
             ) {
                 Text(movie.title, style = MaterialTheme.typography.titleMedium,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(movie.genre, style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(movie.genre, style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary)
                 Text(stringResource(R.string.catalog_movie_meta, movie.durationMinutes, movie.ageRating),
-                    style = MaterialTheme.typography.bodySmall)
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -373,7 +331,7 @@ private val previewCinema = Cinema("c1", "Cine Las Arenas", "Calle 1", 28.1, -15
 
 @Preview(showBackground = true, name = "Cartelera con aviso de caché")
 @Composable
-private fun CatalogCachedPreview() = CarteleraCineTheme(dynamicColor = false) {
+private fun CatalogCachedPreview() = CarteleraCineTheme(darkTheme = false) {
     CatalogContent(
         uiState = CatalogUiState(
             status = CatalogStatus.CONTENT,

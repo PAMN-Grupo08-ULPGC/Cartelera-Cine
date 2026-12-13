@@ -4,14 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +20,9 @@ import androidx.compose.ui.unit.dp
 import es.ulpgc.pamn.carteleracine.R
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Purchase
 import es.ulpgc.pamn.carteleracine.data.remote.dto.SeatLabel
+import es.ulpgc.pamn.carteleracine.ui.components.InfoCard
+import es.ulpgc.pamn.carteleracine.ui.components.OutlinedActionButton
+import es.ulpgc.pamn.carteleracine.ui.components.PrimaryButton
 import es.ulpgc.pamn.carteleracine.ui.seats.formatPrice
 import es.ulpgc.pamn.carteleracine.ui.seats.formatStart
 import es.ulpgc.pamn.carteleracine.ui.theme.CarteleraCineTheme
@@ -45,24 +44,27 @@ fun PurchaseConfirmation(
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.semantics { heading() },
         )
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(purchase.movieTitle, style = MaterialTheme.typography.titleLarge)
-                Text(purchase.cinemaName)
-                Text(formatStart(purchase.startsAt))
-                Text(stringResource(R.string.payment_seats, seats.joinToString { it.row + it.number }))
-                Text(
-                    stringResource(R.string.seats_total, formatPrice(purchase.totalCents)),
-                    style = MaterialTheme.typography.titleLarge,
-                )
-            }
+        InfoCard {
+            Text(purchase.movieTitle, style = MaterialTheme.typography.titleLarge)
+            Text(purchase.cinemaName)
+            Text(formatStart(purchase.startsAt))
+            Text(stringResource(R.string.payment_seats, seats.joinToString { it.row + it.number }))
+            Text(
+                stringResource(R.string.seats_total, formatPrice(purchase.totalCents)),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
         }
-        Button(onClick = onViewTickets, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Text(stringResource(R.string.payment_view_tickets))
-        }
-        OutlinedButton(onClick = onGoToCatalog, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Text(stringResource(R.string.detail_back_to_catalog))
-        }
+        PrimaryButton(
+            text = stringResource(R.string.payment_view_tickets),
+            onClick = onViewTickets,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedActionButton(
+            text = stringResource(R.string.detail_back_to_catalog),
+            onClick = onGoToCatalog,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 

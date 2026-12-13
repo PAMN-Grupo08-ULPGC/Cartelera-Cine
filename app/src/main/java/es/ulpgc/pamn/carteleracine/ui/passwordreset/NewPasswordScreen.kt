@@ -1,11 +1,8 @@
 package es.ulpgc.pamn.carteleracine.ui.passwordreset
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -16,12 +13,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import es.ulpgc.pamn.carteleracine.R
 import es.ulpgc.pamn.carteleracine.ui.auth.InputError
 import es.ulpgc.pamn.carteleracine.ui.auth.PasswordField
 import es.ulpgc.pamn.carteleracine.ui.auth.message
+import es.ulpgc.pamn.carteleracine.ui.components.AppTextField
+import es.ulpgc.pamn.carteleracine.ui.components.OutlinedActionButton
 import es.ulpgc.pamn.carteleracine.ui.theme.CarteleraCineTheme
 
 /**
@@ -71,21 +69,23 @@ fun NewPasswordContent(
         uiState.formError?.let { ResetError(it.message()) }
         SubmitButton(stringResource(R.string.reset_new_submit), uiState.isSubmitting, onSubmit)
         if (uiState.formError == NewPasswordError.INVALID_CODE) {
-            OutlinedButton(onClick = onRequestAnother, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.reset_new_request_another))
-            }
+            OutlinedActionButton(
+                text = stringResource(R.string.reset_new_request_another),
+                onClick = onRequestAnother,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
 
 @Composable
 private fun CodeField(value: String, onValueChange: (String) -> Unit, error: InputError?) {
-    OutlinedTextField(
-        value = value, onValueChange = onValueChange, modifier = Modifier.fillMaxWidth(),
-        label = { Text(stringResource(R.string.reset_new_code)) },
+    AppTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = stringResource(R.string.reset_new_code),
         isError = error != null,
-        supportingText = error?.let { { Text(it.message()) } },
-        singleLine = true,
+        supportingText = error?.message(),
         // Teclado de contraseña: no autocorrige el código ni lo aprende
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
     )

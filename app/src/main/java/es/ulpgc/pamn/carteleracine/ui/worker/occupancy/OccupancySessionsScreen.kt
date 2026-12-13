@@ -14,13 +14,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.ArrowDropDown
+import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -28,7 +28,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -47,6 +46,9 @@ import es.ulpgc.pamn.carteleracine.R
 import es.ulpgc.pamn.carteleracine.data.occupancy.OccupancyError
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Cinema
 import es.ulpgc.pamn.carteleracine.data.remote.dto.CinemaShowtime
+import es.ulpgc.pamn.carteleracine.ui.components.AppTopBar
+import es.ulpgc.pamn.carteleracine.ui.components.LoadingState
+import es.ulpgc.pamn.carteleracine.ui.components.MessageState
 import es.ulpgc.pamn.carteleracine.ui.detail.dayLabel
 import es.ulpgc.pamn.carteleracine.ui.detail.formatShowtimeTime
 import java.time.LocalDate
@@ -92,7 +94,6 @@ fun OccupancySessionsScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OccupancySessionsContent(
     uiState: OccupancySessionsUiState,
@@ -105,14 +106,7 @@ fun OccupancySessionsContent(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.occupancy_sessions_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
-                    }
-                },
-            )
+            AppTopBar(title = stringResource(R.string.occupancy_sessions_title), onBack = onBack)
         },
     ) { padding ->
         Column(
@@ -124,12 +118,14 @@ fun OccupancySessionsContent(
             }
             DaySelector(uiState.selectedDate, uiState.today, onPreviousDay, onNextDay)
             when (uiState.status) {
-                OccupancySessionsStatus.LOADING -> LoadingSessions()
-                OccupancySessionsStatus.EMPTY -> OccupancyMessage(
-                    message = stringResource(R.string.occupancy_empty),
+                OccupancySessionsStatus.LOADING -> LoadingState(stringResource(R.string.occupancy_loading))
+                OccupancySessionsStatus.EMPTY -> MessageState(
+                    icon = Icons.Outlined.EventAvailable,
+                    title = stringResource(R.string.occupancy_empty),
                 )
-                OccupancySessionsStatus.ERROR -> OccupancyMessage(
-                    message = stringResource(uiState.error.messageRes()),
+                OccupancySessionsStatus.ERROR -> MessageState(
+                    icon = Icons.Outlined.CloudOff,
+                    title = stringResource(uiState.error.messageRes()),
                     actionLabel = stringResource(R.string.retry),
                     onAction = onRetry,
                 )
@@ -210,41 +206,6 @@ private fun DaySelector(
 }
 
 @Composable
-private fun LoadingSessions() {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        CircularProgressIndicator()
-        Text(stringResource(R.string.occupancy_loading), modifier = Modifier.padding(top = 12.dp))
-    }
-}
-
-@Composable
-private fun OccupancyMessage(
-    message: String,
-    actionLabel: String? = null,
-    onAction: () -> Unit = {},
-) {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(message, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-        if (actionLabel != null) {
-            Button(
-                onClick = onAction,
-                modifier = Modifier.padding(top = 16.dp).heightIn(min = 48.dp),
-            ) {
-                Text(actionLabel)
-            }
-        }
-    }
-}
-
-@Composable
 private fun SessionList(
     sessions: List<CinemaShowtime>,
     isRefreshing: Boolean,
@@ -267,7 +228,12 @@ private fun SessionList(
 
 @Composable
 private fun SessionRow(showtime: CinemaShowtime, zone: ZoneId, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        shape = MaterialTheme.shapes.medium,
+    ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = showtime.movieTitle,

@@ -67,7 +67,7 @@ class MovieDetailScreenTest {
         onBackToCatalog: () -> Unit = {},
     ) {
         composeRule.setContent {
-            CarteleraCineTheme(dynamicColor = false) {
+            CarteleraCineTheme(darkTheme = false) {
                 MovieDetailContent(
                     uiState = uiState,
                     onBack = {},

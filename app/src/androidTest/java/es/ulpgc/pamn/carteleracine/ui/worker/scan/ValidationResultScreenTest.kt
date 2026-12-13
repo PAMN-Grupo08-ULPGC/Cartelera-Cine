@@ -33,7 +33,7 @@ class ValidationResultScreenTest {
         onAforo: (TicketValidation) -> Unit = {},
     ) {
         composeRule.setContent {
-            CarteleraCineTheme(dynamicColor = false) {
+            CarteleraCineTheme(darkTheme = false) {
                 ValidationResultContent(state, onScanAnother, onRetry, onAforo)
             }
         }

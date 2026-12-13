@@ -38,7 +38,7 @@ class TicketShareCaptureTest {
     @Test fun laCapturaDibujaElQr() {
         var image: ImageBitmap? = null
         composeRule.setContent {
-            CarteleraCineTheme(dynamicColor = false) {
+            CarteleraCineTheme(darkTheme = false) {
                 TicketShareCapture(ticket, request = true, onImage = { image = it })
             }
         }

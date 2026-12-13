@@ -14,11 +14,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -37,6 +35,8 @@ import es.ulpgc.pamn.carteleracine.R
 import es.ulpgc.pamn.carteleracine.data.remote.dto.TicketValidation
 import es.ulpgc.pamn.carteleracine.data.validation.RejectionReason
 import es.ulpgc.pamn.carteleracine.data.validation.ValidationError
+import es.ulpgc.pamn.carteleracine.ui.components.OutlinedActionButton
+import es.ulpgc.pamn.carteleracine.ui.components.PrimaryButton
 
 @Composable
 fun ValidationResultScreen(
@@ -102,12 +102,16 @@ private fun ValidResult(
     Text(stringResource(R.string.validation_session, formatDateTime(ticket.startsAt)))
     Text(stringResource(R.string.validation_validated_at, formatDateTime(ticket.validatedAt)))
     Spacer(Modifier.height(24.dp))
-    Button(onClick = { onAforo(ticket) }, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.validation_view_occupancy))
-    }
-    OutlinedButton(onClick = onScanAnother, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.validation_scan_another))
-    }
+    PrimaryButton(
+        text = stringResource(R.string.validation_view_occupancy),
+        onClick = { onAforo(ticket) },
+        modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedActionButton(
+        text = stringResource(R.string.validation_scan_another),
+        onClick = onScanAnother,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable
@@ -131,9 +135,11 @@ private fun RejectedResult(reason: RejectionReason?, onScanAnother: () -> Unit) 
     ResultHeader(Icons.Default.Cancel, red, title)
     detail?.let { Text(it, textAlign = TextAlign.Center) }
     Spacer(Modifier.height(24.dp))
-    Button(onClick = onScanAnother, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.validation_scan_another))
-    }
+    PrimaryButton(
+        text = stringResource(R.string.validation_scan_another),
+        onClick = onScanAnother,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable
@@ -147,12 +153,16 @@ private fun ErrorResult(
     )
     ResultHeader(Icons.Default.Cancel, MaterialTheme.colorScheme.error, message)
     Spacer(Modifier.height(24.dp))
-    Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.retry))
-    }
-    OutlinedButton(onClick = onScanAnother, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.validation_scan_another))
-    }
+    PrimaryButton(
+        text = stringResource(R.string.retry),
+        onClick = onRetry,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedActionButton(
+        text = stringResource(R.string.validation_scan_another),
+        onClick = onScanAnother,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable

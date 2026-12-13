@@ -33,7 +33,7 @@ class OccupancyScreenTest {
         onRetry: () -> Unit = {},
     ) {
         composeRule.setContent {
-            CarteleraCineTheme(dynamicColor = false) {
+            CarteleraCineTheme(darkTheme = false) {
                 OccupancyContent(
                     uiState = uiState,
                     onBack = onBack,

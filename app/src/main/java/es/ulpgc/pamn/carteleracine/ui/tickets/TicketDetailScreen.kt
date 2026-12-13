@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -49,6 +50,10 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import es.ulpgc.pamn.carteleracine.R
 import es.ulpgc.pamn.carteleracine.data.remote.dto.TicketStatus
+import es.ulpgc.pamn.carteleracine.ui.components.AppTopBar
+import es.ulpgc.pamn.carteleracine.ui.components.LoadingState
+import es.ulpgc.pamn.carteleracine.ui.components.MessageState
+import es.ulpgc.pamn.carteleracine.ui.components.PrimaryButton
 import kotlinx.coroutines.launch
 
 const val TICKET_DETAIL_QR_TAG = "ticket-detail-qr"
@@ -132,23 +137,21 @@ fun TicketDetailContent(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.ticket_detail_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
-                    }
-                },
-            )
+            AppTopBar(title = stringResource(R.string.ticket_detail_title), onBack = onBack)
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when (uiState.status) {
-                TicketDetailStatus.LOADING -> LoadingState()
+                TicketDetailStatus.LOADING -> LoadingState(
+                    label = stringResource(R.string.loading),
+                    modifier = Modifier.testTag(TICKETS_LOADING_TAG),
+                )
                 TicketDetailStatus.ERROR -> MessageState(
-                    message = stringResource(uiState.error.messageRes()),
-                    action = stringResource(R.string.tickets_retry),
+                    icon = Icons.Outlined.CloudOff,
+                    title = stringResource(uiState.error.messageRes()),
+                    actionLabel = stringResource(R.string.tickets_retry),
                     onAction = onRetry,
+                    modifier = Modifier.testTag(TICKETS_MESSAGE_TAG),
                 )
                 TicketDetailStatus.CONTENT -> TicketBody(
                     uiState = uiState,
@@ -273,14 +276,14 @@ private fun ShareSection(
     onShare: () -> Unit,
     onShareDismiss: () -> Unit,
 ) {
-    Button(
+    PrimaryButton(
+        text = stringResource(R.string.ticket_share),
         onClick = onShare,
-        enabled = uiState.canShare && !uiState.isSharing,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-    ) {
-        Icon(Icons.Outlined.Share, contentDescription = null)
-        Text(stringResource(R.string.ticket_share), modifier = Modifier.padding(start = 8.dp))
-    }
+        enabled = uiState.canShare,
+        loading = uiState.isSharing,
+        icon = Icons.Outlined.Share,
+        modifier = Modifier.fillMaxWidth(),
+    )
     if (!uiState.canShare) {
         Text(
             text = stringResource(R.string.ticket_share_unavailable),

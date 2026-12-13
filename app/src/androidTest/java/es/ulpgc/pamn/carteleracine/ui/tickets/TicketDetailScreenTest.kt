@@ -40,7 +40,7 @@ class TicketDetailScreenTest {
         onShareDismiss: () -> Unit = {},
     ) {
         composeRule.setContent {
-            CarteleraCineTheme(dynamicColor = false) {
+            CarteleraCineTheme(darkTheme = false) {
                 TicketDetailContent(
                     uiState = uiState,
                     onBack = {},

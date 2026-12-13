@@ -31,7 +31,7 @@ class WorkerScanScreenTest {
         onAforo: () -> Unit = {},
     ) {
         composeRule.setContent {
-            CarteleraCineTheme(dynamicColor = false) {
+            CarteleraCineTheme(darkTheme = false) {
                 WorkerScanContent(
                     state, hasCamera, onRequestPermission, onOpenSettings, scanner, onQrCode, onAforo,
                 )

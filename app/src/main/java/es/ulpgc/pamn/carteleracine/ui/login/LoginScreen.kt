@@ -1,21 +1,20 @@
 package es.ulpgc.pamn.carteleracine.ui.login
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Movie
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -25,6 +24,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -38,6 +38,8 @@ import es.ulpgc.pamn.carteleracine.data.remote.dto.Role
 import es.ulpgc.pamn.carteleracine.ui.auth.EmailField
 import es.ulpgc.pamn.carteleracine.ui.auth.InputError
 import es.ulpgc.pamn.carteleracine.ui.auth.PasswordField
+import es.ulpgc.pamn.carteleracine.ui.components.OutlinedActionButton
+import es.ulpgc.pamn.carteleracine.ui.components.PrimaryButton
 import es.ulpgc.pamn.carteleracine.ui.theme.CarteleraCineTheme
 
 /** Inicio de sesión (spec app 001). No navega: avisa a quien la muestra con los callbacks. */
@@ -81,8 +83,14 @@ fun LoginContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(Icons.Outlined.Movie, contentDescription = null, modifier = Modifier.size(56.dp),
-            tint = MaterialTheme.colorScheme.primary)
+        Box(
+            modifier = Modifier.size(88.dp).clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Outlined.Movie, contentDescription = null, modifier = Modifier.size(44.dp),
+                tint = MaterialTheme.colorScheme.primary)
+        }
         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.login_subtitle), textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium)
@@ -104,15 +112,19 @@ fun LoginContent(
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },  // TalkBack lo lee al aparecer
             )
         }
-        Button(onClick = onSubmit, enabled = !uiState.isSubmitting,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            if (uiState.isSubmitting) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            else Text(stringResource(R.string.login_submit))
-        }
+        PrimaryButton(
+            text = stringResource(R.string.login_submit),
+            onClick = onSubmit,
+            enabled = !uiState.isSubmitting,
+            loading = uiState.isSubmitting,
+            modifier = Modifier.fillMaxWidth(),
+        )
         Text(stringResource(R.string.login_or), style = MaterialTheme.typography.bodySmall)
-        OutlinedButton(onClick = onGoToRegister, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Text(stringResource(R.string.login_create_account))
-        }
+        OutlinedActionButton(
+            text = stringResource(R.string.login_create_account),
+            onClick = onGoToRegister,
+            modifier = Modifier.fillMaxWidth(),
+        )
         TextButton(onClick = onContinueAsGuest) { Text(stringResource(R.string.login_continue_as_guest)) }
     }
 }

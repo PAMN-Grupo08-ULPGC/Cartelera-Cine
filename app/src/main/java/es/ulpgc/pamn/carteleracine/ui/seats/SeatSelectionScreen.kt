@@ -11,12 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -37,6 +31,9 @@ import es.ulpgc.pamn.carteleracine.R
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Booking
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Seat
 import es.ulpgc.pamn.carteleracine.data.remote.dto.SeatMap
+import es.ulpgc.pamn.carteleracine.ui.components.AppTopBar
+import es.ulpgc.pamn.carteleracine.ui.components.LoadingState
+import es.ulpgc.pamn.carteleracine.ui.components.PrimaryButton
 import es.ulpgc.pamn.carteleracine.ui.state.UiState
 import es.ulpgc.pamn.carteleracine.ui.theme.CarteleraCineTheme
 import java.text.NumberFormat
@@ -85,20 +82,13 @@ fun SeatSelectionContent(
     onSeatClick: (Seat) -> Unit, onBook: () -> Unit, onRetry: () -> Unit, onBack: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
-            }
-            Text(stringResource(R.string.seats_title), style = MaterialTheme.typography.headlineSmall)
-        }
+        AppTopBar(title = stringResource(R.string.seats_title), onBack = onBack)
         when (val map = uiState.map) {
-            UiState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
+            UiState.Loading -> LoadingState(stringResource(R.string.loading))
             UiState.Empty -> Text(stringResource(R.string.seats_empty))
             is UiState.Error -> {
                 Notice(SeatNotice.valueOf(map.message))
-                Button(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+                PrimaryButton(text = stringResource(R.string.retry), onClick = onRetry)
             }
             is UiState.Success -> {
                 // Toda la zona se desplaza en vertical para que quepa con la fuente grande
@@ -112,17 +102,19 @@ fun SeatSelectionContent(
                     Text(uiState.selectedSeats.joinToString { it.row + it.number })
                 }
                 uiState.notice?.let { Notice(it) }
-                Text(stringResource(R.string.seats_total, formatPrice(uiState.totalCents)),
-                    style = MaterialTheme.typography.titleLarge)
-                Button(
+                Text(
+                    stringResource(R.string.seats_total, formatPrice(uiState.totalCents)),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                PrimaryButton(
+                    text = stringResource(R.string.seats_continue),
                     onClick = onBook,
-                    enabled = uiState.selectedIds.isNotEmpty() && !uiState.isBooking &&
+                    enabled = uiState.selectedIds.isNotEmpty() &&
                         uiState.notice != SeatNotice.SHOWTIME_CLOSED,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                ) {
-                    if (uiState.isBooking) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                    else Text(stringResource(R.string.seats_continue))
-                }
+                    loading = uiState.isBooking,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }
