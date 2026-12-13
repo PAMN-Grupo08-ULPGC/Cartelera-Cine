@@ -1,6 +1,6 @@
 # Spec 002: Mis entradas e historial (backend)
 
-> **Estado**: Borrador (Gate 1 pendiente)
+> **Estado**: Gate 1 aprobado (2026-12-13)
 > **Fecha**: 2026-12-13
 > **Trazabilidad**: HU-08 · RF-09 · RNF-02 · RNF-05 · RNF-07 · CU-01 (según `docs/memoria/memoria.tex`)
 > **Capa**: backend · **Persona**: Alejandro
