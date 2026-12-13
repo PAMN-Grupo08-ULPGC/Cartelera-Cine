@@ -30,7 +30,9 @@
   - En el detalle de una entrada aparece «Compartir», junto a los datos y al QR.
   - Al pulsarlo se abre el selector de aplicaciones del dispositivo con una imagen de la entrada adjunta.
   - La imagen incluye la película, la sala, la fecha, la hora, el asiento y el QR.
+  - La imagen es una tarjeta de la entrada, limpia y legible, no una captura de la pantalla con sus botones y avisos.
   - Se puede compartir también sin conexión si la entrada se ve desde la caché: la imagen se genera en el dispositivo.
+  - El fichero temporal de la imagen se borra al salir de la pantalla, para no acumular QR en la caché.
   - Si la generación de la imagen o la apertura del selector fallan, se muestra un aviso con reintentar y la app sigue funcionando (RNF-07).
 
 - **Entrada ya usada**: si la entrada ya se ha validado, el QR ya no sirve para entrar. El detalle explica que ya se usó y no ofrece compartirla.
@@ -108,9 +110,11 @@ Esta spec no añade ni modifica `docs/spec/openapi.yaml`. Usa los datos que ya t
 - **Accesibilidad (RNF-09)**: descripción del botón, 48 dp, estado anunciado y fuente máxima.
 - **Casos de prueba de la memoria**: CP-09 (una entrada ya usada se rechaza al validarla de nuevo, que cubre el escenario 6) y se propone CP-17 («compartir la entrada y validarla desde el QR compartido») para la tabla, pendiente de acuerdo con Joel.
 
-## 7. Dudas abiertas para clarificación
+## 7. Decisiones de clarificación
 
-1. Entradas usadas: ¿se puede compartir siempre o se deshabilita?
-2. Contenido de la imagen: ¿tarjeta limpia con los datos y el QR o captura de la pantalla?
-3. Sin conexión: ¿se permite compartir con los datos de la caché?
-4. Fichero temporal: ¿se borra al terminar de compartir o se deja en caché?
+Respondidas por Alejandro el 2026-12-13 (todas las opciones recomendadas).
+
+1. **Entradas usadas**: no se comparten; se explica que ya se usaron.
+2. **Contenido de la imagen**: tarjeta limpia con los datos y el QR, sin el resto de la pantalla.
+3. **Sin conexión**: se permite compartir con los datos de la caché.
+4. **Fichero temporal**: se borra al salir de la pantalla.
