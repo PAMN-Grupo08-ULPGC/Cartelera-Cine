@@ -1,6 +1,6 @@
 # Tareas app/Alejandro/009: Diseño visual según los prototipos
 
-> **Estado**: Borrador (Gate 3 pendiente)
+> **Estado**: Gate 3 aprobado (2026-12-13)
 > **Spec**: [`spec.md`](spec.md) (Gate 1) · **Plan**: [`plan.md`](plan.md) (Gate 2)
 > **Capa**: app · **Persona**: Alejandro · **Issue**: ninguna
 > **Rama**: `feature/diseno-visual-de-la-app`, desde `develop` (`a4fd408`).
