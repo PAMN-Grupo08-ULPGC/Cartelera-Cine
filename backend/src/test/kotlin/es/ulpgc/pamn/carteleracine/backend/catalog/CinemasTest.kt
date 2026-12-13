@@ -15,7 +15,10 @@ class CinemasTest {
         val response = client.get("/api/v1/cinemas")
         assertEquals(HttpStatusCode.OK, response.status)
         val cinemas = AppJson.decodeFromString<List<Cinema>>(response.bodyAsText())
-        assertEquals(3, cinemas.size)
+        // La base de datos de los tests es compartida: puede haber cines creados por otros tests
+        assertTrue(cinemas.map { it.name }.containsAll(listOf(
+            "OCINE Premium 7 Palmas", "Yelmo Cines Las Arenas", "Yelmo Cines Premium Alisios",
+        )))
         assertEquals(cinemas.sortedBy { it.name }, cinemas)
         assertTrue(cinemas.all { it.address.isNotBlank() && it.latitude != 0.0 })
     }
