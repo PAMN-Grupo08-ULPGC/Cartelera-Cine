@@ -1,6 +1,6 @@
 # Plan técnico app/Alejandro/007: Aviso previo a la sesión
 
-> **Estado**: Borrador (Gate 2 pendiente)
+> **Estado**: Gate 2 aprobado (2026-12-13)
 > **Spec**: [`spec.md`](spec.md) (Gate 1 aprobado el 2026-12-13)
 > **Issue**: #21
 > **Arquitectura**: MVVM con `StateFlow`, DI manual con `AppContainer` (ADR-008 y ADR-025) y el almacenamiento local ya existente (fichero JSON interno de entradas). Sin cambios en `docs/spec/openapi.yaml` (sigue en la versión 1.4.0) y sin librerías nuevas de notificaciones: se usan las APIs del sistema.
@@ -44,7 +44,7 @@ interface ReminderScheduler {
 ```
 
 - **`data/reminders/AlarmReminderScheduler.kt`** (implementación Android):
-  - `AlarmManager.setAndAllowWhileIdle(RTC_WAKEUP, at, pendingIntent)` (decisión 2A del Gate 2).
+  - `AlarmManager.setExactAndAllowWhileIdle(RTC_WAKEUP, at, pendingIntent)` para que el aviso salte a la hora acordada (decisión 2 del Gate 2). Requiere declarar `SCHEDULE_EXACT_ALARM` en el manifest y comprobar `canScheduleExactAlarms()` en Android 12 o superior; si el usuario no lo concede, se usa `setAndAllowWhileIdle` para que el aviso llegue igualmente, aunque pueda retrasarse.
   - Un `PendingIntent.getBroadcast` por sesión, con código de petición estable a partir de `sessionKey` y el `ticketId` como extra.
   - `cancel`/`cancelAll` anulan los `PendingIntent` correspondientes.
 - **`data/reminders/ReminderPlanner.kt`** (lógica pura, sin Android):
@@ -137,21 +137,12 @@ Accesibilidad (RNF-09): el `Switch` tiene etiqueta y estado anunciados, 48 dp, y
 - **Manual**: con una sesión de cliente y un aviso programado a un minuto vista (reloj del emulador o margen corto) se comprueba la notificación con la app cerrada; y CP-10, CP-11 y CP-13 cuando haya backend real.
 - **Comandos**: `.\gradlew.bat test`, `assembleDebug`, `assembleDebugAndroidTest` y `connectedAndroidTest` con el AVD `Pixel_10`.
 
-## 9. Decisiones que necesitan aprobación (Gate 2)
+## 9. Decisiones aprobadas (Gate 2)
 
-1. **Mecanismo del aviso**:
-   - **Opción A (recomendada)**: `AlarmManager` + `BroadcastReceiver` + `NotificationManagerCompat`, todo del sistema. Sin dependencias nuevas; el aviso puede llegar unos minutos tarde si el móvil está en reposo profundo, aceptable para un recordatorio.
-   - **Opción B**: `WorkManager` (`androidx.work`). Nueva dependencia; también puede retrasarse y no garantiza la hora exacta.
-2. **Exactitud del aviso**:
-   - **Opción A (recomendada)**: `setAndAllowWhileIdle`, sin permisos especiales.
-   - **Opción B**: `setExactAndAllowWhileIdle`, más puntual, pero desde Android 12 depende del permiso `SCHEDULE_EXACT_ALARM`, que el usuario puede denegar.
-3. **Dónde se guarda el interruptor**:
-   - **Opción A (recomendada)**: extender el JSON de entradas existente (`CachedTickets.reminders`), con `TicketRepository` como único escritor. Un solo almacén y sin dependencias.
-   - **Opción B**: un `SharedPreferences` propio. Aísla la preferencia, pero añade otro almacén y otro fichero que limpiar.
-   - **Opción C**: DataStore (dependencia nueva).
-4. **Cancelación al caducar la sesión**:
-   - **Opción A**: cancelar solo en el cierre de sesión explícito (`AuthRepository.logout`). Mínimo cambio, pero un `401` que borre la sesión deja avisos programados.
-   - **Opción B (recomendada)**: cancelar en cualquier cierre de sesión, con un aviso opcional que `InMemorySessionStore` ejecuta al vaciarse. Cubre también la caducidad del token.
-5. **Identidad de la sesión para agrupar** (no hay `showtimeId` en `Ticket`):
-   - **Opción A (recomendada)**: cine + sala + hora de inicio + película.
-   - **Opción B**: hora de inicio + película. Más simple, pero uniría sesiones distintas de distintas salas a la misma hora.
+Aprobadas el 2026-12-13. El usuario pidió que el aviso salte a la hora acordada y aceptó los permisos y dependencias de Android que haga falta para ello; el resto, las opciones recomendadas.
+
+1. **Mecanismo**: `AlarmManager` + `BroadcastReceiver` + `NotificationManagerCompat`, sin dependencias nuevas.
+2. **Exactitud**: alarma exacta (`setExactAndAllowWhileIdle`) con `SCHEDULE_EXACT_ALARM`; si el usuario no concede el permiso, se usa una alarma inexacta como reserva para que el aviso llegue igualmente.
+3. **Almacenamiento del interruptor**: en el JSON de entradas existente (`CachedTickets.reminders`), con `TicketRepository` como único escritor.
+4. **Cancelación al caducar la sesión**: en cualquier cierre de sesión, mediante un aviso opcional que `InMemorySessionStore` ejecuta al vaciarse.
+5. **Identidad de la sesión para agrupar**: cine + sala + hora de inicio + película.
