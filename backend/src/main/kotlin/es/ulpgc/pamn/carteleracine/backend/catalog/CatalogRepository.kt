@@ -31,7 +31,7 @@ data class MovieInfo(
 
 /** Sesión futura con lo que necesita el detalle y la cartelera. */
 data class FutureShowtime(
-    val id: UUID, val movieId: UUID, val hallId: UUID, val hallName: String,
+    val id: UUID, val movie: MovieInfo, val hallId: UUID, val hallName: String,
     val startsAt: Instant, val priceCents: Int, val capacity: Int,
 )
 
@@ -64,7 +64,7 @@ class CatalogRepository(private val database: Database, private val clock: Clock
     /** Sesiones futuras del cine, de cualquier película, ordenadas por hora. */
     suspend fun futureShowtimes(cinemaId: UUID): List<FutureShowtime> = database.dbQuery {
         val capacities = seatsPerHall()
-        (ShowtimesTable innerJoin HallsTable)
+        (ShowtimesTable innerJoin HallsTable innerJoin MoviesTable)
             .selectAll()
             .where {
                 (HallsTable.cinemaId eq cinemaId) and
@@ -73,7 +73,12 @@ class CatalogRepository(private val database: Database, private val clock: Clock
             .orderBy(ShowtimesTable.startsAt to SortOrder.ASC)
             .map {
                 FutureShowtime(
-                    id = it[ShowtimesTable.id], movieId = it[ShowtimesTable.movieId],
+                    id = it[ShowtimesTable.id],
+                    movie = MovieInfo(
+                        it[MoviesTable.id], it[MoviesTable.title], it[MoviesTable.genre],
+                        it[MoviesTable.durationMinutes], it[MoviesTable.ageRating],
+                        it[MoviesTable.posterUrl], it[MoviesTable.synopsis],
+                    ),
                     hallId = it[HallsTable.id], hallName = it[HallsTable.name],
                     startsAt = it[ShowtimesTable.startsAt].toInstant(),
                     priceCents = it[ShowtimesTable.priceCents],

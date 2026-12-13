@@ -19,3 +19,7 @@ open class ApiException(
 
 /** No existe, o no es del usuario que lo pide: en ambos casos no se revela nada. */
 class NotFoundException : ApiException(HttpStatusCode.NotFound, ProblemTypes.NOT_FOUND, "Resource not found")
+
+/** Datos de la petición que no cumplen el contrato: 400 con los campos que fallan. */
+class ValidationFailedException(errors: List<FieldError>) :
+    ApiException(HttpStatusCode.BadRequest, ProblemTypes.VALIDATION_FAILED, "Invalid request", errors)
