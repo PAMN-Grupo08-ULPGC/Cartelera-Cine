@@ -15,9 +15,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.CloudOff
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.outlined.ConfirmationNumber
+import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -28,7 +29,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -48,6 +48,9 @@ import es.ulpgc.pamn.carteleracine.R
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Purchase
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Ticket
 import es.ulpgc.pamn.carteleracine.data.remote.dto.TicketStatus
+import es.ulpgc.pamn.carteleracine.ui.components.AppTopBar
+import es.ulpgc.pamn.carteleracine.ui.components.LoadingState
+import es.ulpgc.pamn.carteleracine.ui.components.MessageState
 
 const val TICKETS_LOADING_TAG = "tickets-loading"
 const val TICKETS_MESSAGE_TAG = "tickets-message"
@@ -105,14 +108,7 @@ fun MyTicketsContent(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.tickets_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
-                    }
-                },
-            )
+            AppTopBar(title = stringResource(R.string.tickets_title), onBack = onBack)
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
@@ -158,21 +154,28 @@ private fun UpcomingTab(
     onBackToCatalog: () -> Unit,
 ) {
     when (state.status) {
-        TicketListStatus.LOADING -> LoadingState()
+        TicketListStatus.LOADING -> LoadingState(
+            label = stringResource(R.string.tickets_loading),
+            modifier = Modifier.testTag(TICKETS_LOADING_TAG),
+        )
         TicketListStatus.CONTENT -> TicketList(state.tickets, onTicketSelected)
         TicketListStatus.EMPTY -> MessageState(
-            message = stringResource(R.string.tickets_empty_upcoming),
-            action = stringResource(R.string.tickets_back_to_catalog),
+            icon = Icons.Outlined.ConfirmationNumber,
+            title = stringResource(R.string.tickets_empty_upcoming),
+            actionLabel = stringResource(R.string.tickets_back_to_catalog),
             onAction = onBackToCatalog,
+            modifier = Modifier.testTag(TICKETS_MESSAGE_TAG),
         )
         TicketListStatus.OFFLINE -> Column(Modifier.fillMaxSize()) {
             OfflineNotice(onRetry)
             TicketList(state.tickets, onTicketSelected, Modifier.weight(1f))
         }
         TicketListStatus.ERROR -> MessageState(
-            message = stringResource(state.error.messageRes()),
-            action = stringResource(R.string.tickets_retry),
+            icon = Icons.Outlined.CloudOff,
+            title = stringResource(state.error.messageRes()),
+            actionLabel = stringResource(R.string.tickets_retry),
             onAction = onRetry,
+            modifier = Modifier.testTag(TICKETS_MESSAGE_TAG),
         )
     }
 }
@@ -187,11 +190,17 @@ private fun HistoryTab(
 ) {
     val current = state
     if (current == null) {
-        LoadingState()
+        LoadingState(
+            label = stringResource(R.string.tickets_loading),
+            modifier = Modifier.testTag(TICKETS_LOADING_TAG),
+        )
         return
     }
     when (current.status) {
-        PurchaseListStatus.LOADING -> LoadingState()
+        PurchaseListStatus.LOADING -> LoadingState(
+            label = stringResource(R.string.tickets_loading),
+            modifier = Modifier.testTag(TICKETS_LOADING_TAG),
+        )
         PurchaseListStatus.CONTENT -> LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
@@ -207,12 +216,16 @@ private fun HistoryTab(
             }
         }
         PurchaseListStatus.EMPTY -> MessageState(
-            message = stringResource(R.string.tickets_empty_history),
+            icon = Icons.Outlined.ReceiptLong,
+            title = stringResource(R.string.tickets_empty_history),
+            modifier = Modifier.testTag(TICKETS_MESSAGE_TAG),
         )
         PurchaseListStatus.ERROR -> MessageState(
-            message = stringResource(current.error.messageRes()),
-            action = stringResource(R.string.tickets_retry),
+            icon = Icons.Outlined.CloudOff,
+            title = stringResource(current.error.messageRes()),
+            actionLabel = stringResource(R.string.tickets_retry),
             onAction = onRetry,
+            modifier = Modifier.testTag(TICKETS_MESSAGE_TAG),
         )
     }
 }
@@ -241,6 +254,8 @@ private fun TicketCard(ticket: Ticket, onClick: () -> Unit) {
             .fillMaxWidth()
             .testTag(ticketCardTag(ticket.id))
             .clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        shape = MaterialTheme.shapes.medium,
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             AsyncImage(
@@ -268,7 +283,8 @@ private fun TicketCard(ticket: Ticket, onClick: () -> Unit) {
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(formatSession(ticket.startsAt), style = MaterialTheme.typography.bodySmall)
+                Text(formatSession(ticket.startsAt), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary)
                 Text(
                     stringResource(R.string.ticket_seat, ticket.seat.row, ticket.seat.number),
                     style = MaterialTheme.typography.bodySmall,
@@ -294,7 +310,11 @@ private fun PurchaseCard(
     onToggle: () -> Unit,
     onTicketSelected: (String) -> Unit,
 ) {
-    Card(Modifier.fillMaxWidth().testTag(purchaseCardTag(purchase.id))) {
+    Card(
+        Modifier.fillMaxWidth().testTag(purchaseCardTag(purchase.id)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        shape = MaterialTheme.shapes.medium,
+    ) {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -333,24 +353,13 @@ private fun PurchaseCard(
 }
 
 @Composable
-internal fun LoadingState() {
-    Column(
-        Modifier.fillMaxSize().testTag(TICKETS_LOADING_TAG),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        CircularProgressIndicator()
-        Text(stringResource(R.string.tickets_loading), modifier = Modifier.padding(top = 12.dp))
-    }
-}
-
-@Composable
 private fun OfflineNotice(onRetry: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Outlined.CloudOff, contentDescription = null)
+        Icon(Icons.Outlined.CloudOff, contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary)
         Text(
             stringResource(R.string.tickets_offline_notice),
             modifier = Modifier.weight(1f).padding(start = 8.dp),
@@ -358,34 +367,6 @@ private fun OfflineNotice(onRetry: () -> Unit) {
         )
         TextButton(onClick = onRetry, modifier = Modifier.heightIn(min = 48.dp)) {
             Text(stringResource(R.string.tickets_retry))
-        }
-    }
-}
-
-@Composable
-internal fun MessageState(message: String, action: String? = null, onAction: (() -> Unit)? = null) {
-    Column(
-        Modifier.fillMaxSize().padding(24.dp).testTag(TICKETS_MESSAGE_TAG),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(
-            Icons.Outlined.CloudOff,
-            contentDescription = null,
-            modifier = Modifier.size(48.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            message,
-            style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp),
-        )
-        if (action != null && onAction != null) {
-            Button(
-                onClick = onAction,
-                modifier = Modifier.padding(top = 16.dp).heightIn(min = 48.dp),
-            ) { Text(action) }
         }
     }
 }
