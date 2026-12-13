@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -67,9 +68,15 @@ private fun ShowtimeCard(
         onClick = { onShowtimeSelected(showtime.id) },
         enabled = !showtime.isSoldOut,
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(showtimeTag(showtime.id)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        shape = MaterialTheme.shapes.medium,
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(time, style = MaterialTheme.typography.titleMedium)
+            Text(
+                time,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
             Text(
                 stringResource(
                     R.string.detail_showtime_meta,
@@ -83,6 +90,7 @@ private fun ShowtimeCard(
                 Text(
                     stringResource(R.string.detail_sold_out),
                     style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.error,
                 )
             }
         }

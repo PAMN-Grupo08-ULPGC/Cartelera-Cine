@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Movie
@@ -51,7 +50,7 @@ fun MovieDetailBody(
                 Text(
                     movie.genre,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
                     stringResource(
@@ -89,7 +88,8 @@ private fun MoviePoster(posterUrl: String, title: String) {
         model = posterUrl,
         contentDescription = stringResource(R.string.detail_poster_description, title),
         contentScale = ContentScale.Crop,
-        modifier = Modifier.size(width = 120.dp, height = 180.dp).clip(RoundedCornerShape(8.dp)),
+        modifier = Modifier.size(width = 120.dp, height = 180.dp)
+            .clip(MaterialTheme.shapes.small),
         loading = { PosterFallback() },
         error = { PosterFallback() },
     )

@@ -7,24 +7,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.CloudOff
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -33,10 +26,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import es.ulpgc.pamn.carteleracine.R
+import es.ulpgc.pamn.carteleracine.ui.components.AppTopBar
+import es.ulpgc.pamn.carteleracine.ui.components.LoadingState
+import es.ulpgc.pamn.carteleracine.ui.components.MessageState
 import java.time.LocalDate
 
 const val MOVIE_DETAIL_LOADING_TAG = "detail-loading"
@@ -73,7 +68,6 @@ fun MovieDetailScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MovieDetailContent(
     uiState: MovieDetailUiState,
@@ -85,37 +79,40 @@ fun MovieDetailContent(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(uiState.cinema?.name ?: stringResource(R.string.detail_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
-                    }
-                },
+            AppTopBar(
+                title = uiState.cinema?.name ?: stringResource(R.string.detail_title),
+                onBack = onBack,
             )
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when (uiState.status) {
-                MovieDetailStatus.LOADING -> LoadingState()
+                MovieDetailStatus.LOADING -> LoadingState(
+                    label = stringResource(R.string.detail_loading),
+                    modifier = Modifier.testTag(MOVIE_DETAIL_LOADING_TAG),
+                )
                 MovieDetailStatus.CONTENT, MovieDetailStatus.EMPTY ->
                     MovieDetailBody(uiState, onDaySelected, onShowtimeSelected)
                 MovieDetailStatus.OFFLINE -> OfflineState(uiState, onRetry)
-                MovieDetailStatus.ERROR -> ErrorState(uiState.error, onRetry, onBackToCatalog)
+                MovieDetailStatus.ERROR -> MessageState(
+                    icon = Icons.Outlined.CloudOff,
+                    title = stringResource(uiState.error.messageRes()),
+                    actionLabel = stringResource(
+                        if (uiState.error == MovieDetailUiError.NOT_FOUND) {
+                            R.string.detail_back_to_catalog
+                        } else {
+                            R.string.detail_retry
+                        },
+                    ),
+                    onAction = if (uiState.error == MovieDetailUiError.NOT_FOUND) {
+                        onBackToCatalog
+                    } else {
+                        onRetry
+                    },
+                    modifier = Modifier.testTag(MOVIE_DETAIL_MESSAGE_TAG),
+                )
             }
         }
-    }
-}
-
-@Composable
-private fun LoadingState() {
-    Column(
-        Modifier.fillMaxSize().testTag(MOVIE_DETAIL_LOADING_TAG),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        CircularProgressIndicator()
-        Text(stringResource(R.string.detail_loading), modifier = Modifier.padding(top = 12.dp))
     }
 }
 
@@ -133,12 +130,17 @@ private fun OfflineState(uiState: MovieDetailUiState, onRetry: () -> Unit) {
         )
         Card(
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
             ),
+            shape = MaterialTheme.shapes.medium,
         ) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.CloudOff, contentDescription = null)
+                    Icon(
+                        Icons.Outlined.CloudOff,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
                     Text(
                         stringResource(R.string.detail_offline_notice),
                         modifier = Modifier.padding(start = 8.dp),
@@ -149,43 +151,6 @@ private fun OfflineState(uiState: MovieDetailUiState, onRetry: () -> Unit) {
                     Text(stringResource(R.string.detail_retry))
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun ErrorState(
-    error: MovieDetailUiError?,
-    onRetry: () -> Unit,
-    onBackToCatalog: () -> Unit,
-) {
-    Column(
-        Modifier.fillMaxSize().padding(24.dp).testTag(MOVIE_DETAIL_MESSAGE_TAG),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(
-            Icons.Outlined.CloudOff,
-            contentDescription = null,
-            modifier = Modifier.size(48.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            stringResource(error.messageRes()),
-            style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp),
-        )
-        if (error == MovieDetailUiError.NOT_FOUND) {
-            Button(
-                onClick = onBackToCatalog,
-                modifier = Modifier.padding(top = 16.dp).heightIn(min = 48.dp),
-            ) { Text(stringResource(R.string.detail_back_to_catalog)) }
-        } else {
-            Button(
-                onClick = onRetry,
-                modifier = Modifier.padding(top = 16.dp).heightIn(min = 48.dp),
-            ) { Text(stringResource(R.string.detail_retry)) }
         }
     }
 }
