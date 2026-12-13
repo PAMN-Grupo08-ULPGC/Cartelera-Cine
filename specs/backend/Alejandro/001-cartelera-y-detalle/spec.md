@@ -1,6 +1,6 @@
 # Spec 001: Cartelera y detalle de película (backend)
 
-> **Estado**: Borrador (Gate 1 pendiente)
+> **Estado**: Gate 1 aprobado (2026-12-13)
 > **Fecha**: 2026-12-13
 > **Trazabilidad**: HU-04 · HU-05 · RF-04 · RF-05 · RF-06 · RF-13 · RNF-02 · RNF-07 · CU-01 (paso 1) (según `docs/memoria/memoria.tex`)
 > **Capa**: backend · **Persona**: Alejandro

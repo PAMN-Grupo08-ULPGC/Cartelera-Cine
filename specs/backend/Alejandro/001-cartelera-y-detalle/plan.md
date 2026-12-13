@@ -1,6 +1,6 @@
 # Plan técnico backend/Alejandro/001: Cartelera y detalle de película
 
-> **Estado**: Borrador (Gate 2 pendiente)
+> **Estado**: Gate 2 aprobado (2026-12-13)
 > **Spec**: [`spec.md`](spec.md) (Gate 1 aprobado el 2026-12-13)
 > **Issues**: #15, #16 y #23
 > **Arquitectura**: Ktor + Exposed + PostgreSQL, DI a mano en `configureApplication` (ADR-010, ADR-020) y `dbQuery` en todo acceso a base de datos (RNF-02). Sin cambios en `docs/spec/openapi.yaml` (1.4.0).
@@ -93,17 +93,11 @@ Se registra en `configureApplication` con `catalogRoutes(CatalogService(CatalogR
 - `.\gradlew.bat test` (con Docker Desktop abierto para Testcontainers), `.\gradlew.bat build`.
 - Prueba de humo con `.\gradlew.bat run` y `curl` a las tres rutas con el seed.
 
-## 6. Decisiones que necesitan aprobación (Gate 2)
+## 6. Decisiones aprobadas (Gate 2)
 
-1. **Estructura del código**:
-   - **Opción A (recomendada)**: `CatalogRoutes → CatalogService → CatalogRepository`, como las reservas. Separa validación de negocio y consultas, y es fácil de probar.
-   - **Opción B**: rutas que llaman directamente al repositorio. Menos clases, pero mezcla validación y SQL.
-2. **Identificador mal formado**:
-   - **Opción A (recomendada)**: `400 /problems/validation-failed`, porque es un error del cliente en la URL.
-   - **Opción B**: `404` genérico, como si no existiera.
-3. **Cálculo de disponibilidad**:
-   - **Opción A (recomendada)**: tres consultas legibles (sesiones, capacidades de sala y asientos ocupados) y la resta en Kotlin. Fácil de probar y reutilizar en el aforo.
-   - **Opción B**: una única consulta SQL agregada con subconsultas. Más eficiente con muchos datos, pero más difícil de leer y mantener.
-4. **Reutilización para el aforo**:
-   - **Opción A (recomendada)**: dejar `takenSeatsByShowtime` en `CatalogRepository` como consulta compartida con la spec 004.
-   - **Opción B**: duplicarla en la spec del aforo.
+Aprobadas el 2026-12-13 (todas las opciones recomendadas).
+
+1. **Estructura del código**: `CatalogRoutes → CatalogService → CatalogRepository`.
+2. **Identificador mal formado**: `400 /problems/validation-failed`.
+3. **Cálculo de disponibilidad**: tres consultas legibles y la resta en Kotlin.
+4. **Reutilización para el aforo**: `takenSeatsByShowtime` se queda en `CatalogRepository` como consulta compartida con la spec 004.
