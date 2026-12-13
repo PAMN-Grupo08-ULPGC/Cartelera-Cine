@@ -36,6 +36,8 @@ class TicketDetailScreenTest {
         uiState: TicketDetailUiState,
         onReminderChange: (Boolean) -> Unit = {},
         onOpenSettings: () -> Unit = {},
+        onShare: () -> Unit = {},
+        onShareDismiss: () -> Unit = {},
     ) {
         composeRule.setContent {
             CarteleraCineTheme(dynamicColor = false) {
@@ -45,21 +47,26 @@ class TicketDetailScreenTest {
                     onRetry = {},
                     onReminderChange = onReminderChange,
                     onOpenSettings = onOpenSettings,
+                    onShare = onShare,
+                    onShareDismiss = onShareDismiss,
                 )
             }
         }
     }
 
     private fun content(
+        ticket: Ticket = this.ticket,
         canRemind: Boolean = true,
         reminderEnabled: Boolean = true,
         notificationsAllowed: Boolean = true,
+        shareError: Boolean = false,
     ) = TicketDetailUiState(
         status = TicketDetailStatus.CONTENT,
         ticket = ticket,
         canRemind = canRemind,
         reminderEnabled = reminderEnabled,
         notificationsAllowed = notificationsAllowed,
+        shareError = shareError,
     )
 
     @Test fun elAvisoSePuedeDesactivar() {
@@ -83,5 +90,26 @@ class TicketDetailScreenTest {
         composeRule.onNodeWithText("No recibirás avisos", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("Abrir ajustes").performClick()
         assertEquals(1, opened)
+    }
+
+    @Test fun compartirLlamaAlViewModel() {
+        var shares = 0
+        show(content(), onShare = { shares++ })
+        composeRule.onNodeWithText("Compartir").performClick()
+        assertEquals(1, shares)
+    }
+
+    @Test fun laEntradaUsadaNoSeComparte() {
+        show(content(ticket = ticket.copy(status = TicketStatus.USED)))
+        composeRule.onNodeWithText("Compartir").assertIsNotEnabled()
+        composeRule.onNodeWithText("ya se usó", substring = true).assertIsDisplayed()
+    }
+
+    @Test fun elErrorDeCompartirOfreceReintentar() {
+        var shares = 0
+        show(content(shareError = true), onShare = { shares++ })
+        composeRule.onNodeWithText("No se pudo compartir", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Reintentar").performClick()
+        assertEquals(1, shares)
     }
 }

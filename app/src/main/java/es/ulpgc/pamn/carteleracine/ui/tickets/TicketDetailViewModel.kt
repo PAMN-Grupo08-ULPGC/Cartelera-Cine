@@ -41,6 +41,18 @@ class TicketDetailViewModel(
     fun refreshPermission() =
         _uiState.update { it.copy(notificationsAllowed = notificationsAllowed()) }
 
+    /** Prepara la imagen para compartir; la pantalla la genera y abre el selector. */
+    fun onShareClick() {
+        if (!_uiState.value.canShare) return
+        _uiState.update { it.copy(isSharing = true, shareError = false) }
+    }
+
+    fun onShareFinished() = _uiState.update { it.copy(isSharing = false) }
+
+    fun onShareError() = _uiState.update { it.copy(isSharing = false, shareError = true) }
+
+    fun onShareDismissed() = _uiState.update { it.copy(shareError = false) }
+
     /** Guarda la preferencia y reprograma; sin permiso el programador no crea nada. */
     fun onReminderChange(enabled: Boolean) {
         val ticket = _uiState.value.ticket ?: return

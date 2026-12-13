@@ -128,6 +128,36 @@ class TicketDetailViewModelTest {
         advanceUntilIdle()
         assertFalse(viewModel.uiState.value.notificationsAllowed)
     }
+
+    @Test fun `compartir una entrada valida empieza y termina`() = runTest {
+        cache.saved = CachedTickets(upcoming = listOf(ticket("t1")))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onShareClick()
+        assertTrue(viewModel.uiState.value.isSharing)
+        viewModel.onShareFinished()
+        assertFalse(viewModel.uiState.value.isSharing)
+    }
+
+    @Test fun `no se comparte una entrada usada`() = runTest {
+        cache.saved = CachedTickets(upcoming = listOf(ticket("t1", TicketStatus.USED)))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onShareClick()
+        assertFalse(viewModel.uiState.value.isSharing)
+    }
+
+    @Test fun `un error al compartir se muestra y se descarta`() = runTest {
+        cache.saved = CachedTickets(upcoming = listOf(ticket("t1")))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onShareClick()
+        viewModel.onShareError()
+        assertFalse(viewModel.uiState.value.isSharing)
+        assertTrue(viewModel.uiState.value.shareError)
+        viewModel.onShareDismissed()
+        assertFalse(viewModel.uiState.value.shareError)
+    }
 }
 
 private class DetailMemoryTicketCache(var saved: CachedTickets? = null) : TicketCache {
