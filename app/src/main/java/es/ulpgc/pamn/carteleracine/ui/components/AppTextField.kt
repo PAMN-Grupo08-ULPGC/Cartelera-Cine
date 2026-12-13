@@ -28,6 +28,7 @@ fun AppTextField(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
+    readOnly: Boolean = false,
     singleLine: Boolean = true,
 ) {
     OutlinedTextField(
@@ -43,6 +44,7 @@ fun AppTextField(
         visualTransformation = visualTransformation,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
+        readOnly = readOnly,
         singleLine = singleLine,
         shape = MaterialTheme.shapes.small,
         colors = OutlinedTextFieldDefaults.colors(

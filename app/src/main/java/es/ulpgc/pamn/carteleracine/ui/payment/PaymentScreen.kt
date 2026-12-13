@@ -4,30 +4,18 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -41,6 +29,10 @@ import es.ulpgc.pamn.carteleracine.R
 import es.ulpgc.pamn.carteleracine.data.booking.Checkout
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Booking
 import es.ulpgc.pamn.carteleracine.data.remote.dto.SeatLabel
+import es.ulpgc.pamn.carteleracine.ui.components.AppTextField
+import es.ulpgc.pamn.carteleracine.ui.components.AppTopBar
+import es.ulpgc.pamn.carteleracine.ui.components.InfoCard
+import es.ulpgc.pamn.carteleracine.ui.components.PrimaryButton
 import es.ulpgc.pamn.carteleracine.ui.seats.formatPrice
 import es.ulpgc.pamn.carteleracine.ui.seats.formatStart
 import es.ulpgc.pamn.carteleracine.ui.theme.CarteleraCineTheme
@@ -77,12 +69,7 @@ fun PaymentScreen(
 @Composable
 fun PaymentContent(uiState: PaymentUiState, onPay: () -> Unit, onBack: () -> Unit, onGoToCatalog: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
-            }
-            Text(stringResource(R.string.payment_title), style = MaterialTheme.typography.headlineSmall)
-        }
+        AppTopBar(title = stringResource(R.string.payment_title), onBack = onBack)
         val checkout = uiState.checkout
         when {
             checkout == null || uiState.phase == PaymentPhase.UNAVAILABLE -> {
@@ -119,49 +106,48 @@ private fun ColumnScope.PaymentForm(checkout: Checkout, uiState: PaymentUiState,
             uiState.remainingSeconds % SECONDS_PER_MINUTE,
         ),
         style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.primary,
     )
     uiState.notice?.let {
         Alert(stringResource(if (it == PaymentNotice.NETWORK) R.string.error_network else R.string.error_unexpected))
     }
-    Button(
+    PrimaryButton(
+        text = if (uiState.notice != null) {
+            stringResource(R.string.retry)
+        } else {
+            stringResource(R.string.payment_pay, total)
+        },
         onClick = onPay,
         enabled = uiState.phase == PaymentPhase.READY,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-    ) {
-        when {
-            uiState.phase != PaymentPhase.READY -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            uiState.notice != null -> Text(stringResource(R.string.retry))
-            else -> Text(stringResource(R.string.payment_pay, total))
-        }
-    }
+        loading = uiState.phase == PaymentPhase.PAYING,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable
-private fun PaymentSummary(checkout: Checkout) = Card(Modifier.fillMaxWidth()) {
+private fun PaymentSummary(checkout: Checkout) = InfoCard {
     val seats = checkout.booking.seats
-    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(checkout.movieTitle, style = MaterialTheme.typography.titleLarge)
-        Text(stringResource(R.string.seats_showtime, formatStart(checkout.startsAt), checkout.hallName))
-        Text(stringResource(R.string.payment_seats, seats.joinToString { it.row + it.number }))
-        if (seats.isNotEmpty()) {
-            val price = formatPrice(checkout.booking.totalCents / seats.size)
-            Text(pluralStringResource(R.plurals.payment_tickets, seats.size, seats.size, price))
-        }
-        Text(
-            stringResource(R.string.seats_total, formatPrice(checkout.booking.totalCents)),
-            style = MaterialTheme.typography.titleLarge,
-        )
+    Text(checkout.movieTitle, style = MaterialTheme.typography.titleLarge)
+    Text(stringResource(R.string.seats_showtime, formatStart(checkout.startsAt), checkout.hallName))
+    Text(stringResource(R.string.payment_seats, seats.joinToString { it.row + it.number }))
+    if (seats.isNotEmpty()) {
+        val price = formatPrice(checkout.booking.totalCents / seats.size)
+        Text(pluralStringResource(R.plurals.payment_tickets, seats.size, seats.size, price))
     }
+    Text(
+        stringResource(R.string.seats_total, formatPrice(checkout.booking.totalCents)),
+        style = MaterialTheme.typography.titleLarge,
+        color = MaterialTheme.colorScheme.primary,
+    )
 }
 
 /** Datos ficticios de solo lectura: nada de esto se envía al servidor. */
 @Composable
-private fun TestCardField(label: Int, value: Int) = OutlinedTextField(
+private fun TestCardField(label: Int, value: Int) = AppTextField(
     value = stringResource(value),
     onValueChange = {},
     readOnly = true,
-    label = { Text(stringResource(label)) },
-    modifier = Modifier.fillMaxWidth(),
+    label = stringResource(label),
 )
 
 @Composable
@@ -173,7 +159,7 @@ private fun Alert(text: String) = Text(
 
 @Composable
 private fun WideButton(text: String, onClick: () -> Unit) =
-    Button(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(text) }
+    PrimaryButton(text = text, onClick = onClick, modifier = Modifier.fillMaxWidth())
 
 private val previewCheckout = Checkout(
     Booking("b1", "s1", listOf(SeatLabel("s6", "E", 6), SeatLabel("s7", "E", 7)), 1840, "2026-12-20T19:00:00Z"),
