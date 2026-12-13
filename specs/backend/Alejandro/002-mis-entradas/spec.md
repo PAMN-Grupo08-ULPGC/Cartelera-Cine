@@ -131,8 +131,10 @@ Rutas ya definidas en `docs/spec/openapi.yaml` (1.4.0); no se modifican:
 
 ---
 
-## 7. Dudas Abiertas para Clarificación (`/sdd-clarify`)
+## 7. Decisiones de clarificación
 
-1. **Hasta cuándo aparece una entrada en «próximas»**: ¿hasta el inicio de la sesión o hasta su fin (inicio + duración de la película)?
-2. **Entradas usadas**: ¿siguen en «próximas» hasta que termina la sesión (el contrato dice que sí) o se retiran al usarse?
-3. **Historial**: ¿incluye también las compras cuyas sesiones aún no han pasado, o solo las pasadas?
+Respondidas por Alejandro el 2026-12-13 (todas las opciones recomendadas).
+
+1. **Próximas entradas**: una entrada sigue en la lista hasta que termina su sesión (inicio + duración de la película).
+2. **Entradas usadas**: se mantienen en «próximas» hasta el fin de la sesión, marcadas como `USED`.
+3. **Historial**: incluye todas las compras pagadas, también las de sesiones futuras.
