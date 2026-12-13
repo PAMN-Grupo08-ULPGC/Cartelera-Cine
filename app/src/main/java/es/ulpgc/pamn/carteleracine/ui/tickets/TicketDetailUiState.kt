@@ -10,4 +10,8 @@ data class TicketDetailUiState(
     val fromCache: Boolean = false,
     val error: TicketsUiError? = null,
     val navigation: TicketsNavigation? = null,
+    val reminderEnabled: Boolean = true,
+    val canRemind: Boolean = false,
+    val notificationsAllowed: Boolean = true,
+    val isReminderSaving: Boolean = false,
 )

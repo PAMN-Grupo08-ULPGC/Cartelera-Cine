@@ -49,6 +49,8 @@ fun AppNavigation(
     sessionStore: SessionStore,
     resetCode: String? = null,                  // código de un enlace de recuperación recién abierto
     onResetCodeConsumed: () -> Unit = {},
+    openTicketId: String? = null,               // entrada que pide abrir una notificación
+    onOpenTicketConsumed: () -> Unit = {},
 ) {
     val session by sessionStore.session.collectAsState()
     val role = session?.user?.role
@@ -293,5 +295,11 @@ fun AppNavigation(
     // Después del NavHost, para que el grafo ya exista cuando la app arranca desde el enlace
     LaunchedEffect(resetCode) {
         if (resetCode != null) navController.navigate(AppRoute.NEW_PASSWORD) { launchSingleTop = true }
+    }
+    LaunchedEffect(openTicketId) {
+        if (openTicketId != null) {
+            ticketRouteFromNotification(openTicketId, role)?.let { navController.navigate(it) }
+            onOpenTicketConsumed()
+        }
     }
 }

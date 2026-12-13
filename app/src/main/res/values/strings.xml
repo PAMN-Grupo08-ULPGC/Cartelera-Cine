@@ -196,4 +196,11 @@
     <string name="occupancy_not_found">Sesión no encontrada. Vuelve atrás y elige otra sesión.</string>
     <string name="occupancy_loading_detail">Cargando el aforo…</string>
     <string name="occupancy_offline">Se necesita conexión para consultar el aforo.</string>
+    <string name="reminder_channel_name">Recordatorios de sesión</string>
+    <string name="reminder_channel_description">Avisos una hora antes de la sesión de una entrada</string>
+    <string name="reminder_title">Tu sesión empieza en una hora</string>
+    <string name="ticket_reminder_label">Avisarme antes de la sesión</string>
+    <string name="ticket_reminder_unavailable">La sesión ya ha empezado o la entrada ya se usó.</string>
+    <string name="ticket_reminder_permission">No recibirás avisos: faltan los permisos de notificaciones.</string>
+    <string name="ticket_reminder_open_settings">Abrir ajustes</string>
 </resources>

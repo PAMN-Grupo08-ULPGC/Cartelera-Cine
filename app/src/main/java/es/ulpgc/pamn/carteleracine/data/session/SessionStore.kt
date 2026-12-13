@@ -17,7 +17,9 @@ interface SessionStore {
  * Es provisional: el almacenamiento local de la app está por decidir en equipo,
  * y cuando se decida basta con otra implementación de [SessionStore].
  */
-class InMemorySessionStore : SessionStore {
+class InMemorySessionStore(
+    private val onSessionCleared: () -> Unit = {},
+) : SessionStore {
     private val currentSession = MutableStateFlow<AuthSession?>(null)
     override val session: StateFlow<AuthSession?> = currentSession.asStateFlow()
 
@@ -27,5 +29,6 @@ class InMemorySessionStore : SessionStore {
 
     override fun clear() {
         currentSession.value = null
+        onSessionCleared()
     }
 }

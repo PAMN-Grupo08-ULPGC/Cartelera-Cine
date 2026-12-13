@@ -35,6 +35,10 @@ fun canShowCatalogLink(route: String, role: Role?): Boolean =
     canAccessRoute(route, role) ||
         (role == null && hasPathArgument(route, AppRoute.MOVIE_DETAIL))
 
+/** Ruta del detalle que pide una notificación, solo si la sesión puede verla. */
+fun ticketRouteFromNotification(ticketId: String?, role: Role?): String? =
+    ticketId?.let { id -> AppRoute.ticketDetail(id).takeIf { canAccessRoute(it, role) } }
+
 fun canAccessRoute(route: String, role: Role?): Boolean {
     if (route in publicRoutes) return true
 

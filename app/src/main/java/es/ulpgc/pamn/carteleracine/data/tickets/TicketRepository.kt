@@ -1,5 +1,6 @@
 package es.ulpgc.pamn.carteleracine.data.tickets
 
+import es.ulpgc.pamn.carteleracine.data.reminders.ReminderPlanner
 import es.ulpgc.pamn.carteleracine.data.remote.ApiService
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Purchase
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Ticket
@@ -30,11 +31,13 @@ enum class TicketError { NETWORK, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, UNEXPECTED
 class TicketRepository(
     private val api: ApiService,
     private val cache: TicketCache,
+    private val planner: ReminderPlanner,
 ) {
     suspend fun loadUpcoming(): TicketsResult {
         return try {
             val tickets = api.getMyTickets()
             cache.save((cache.load() ?: CachedTickets()).copy(upcoming = tickets))
+            schedule(tickets)
             TicketsResult.Loaded(tickets, fromCache = false)
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -45,10 +48,17 @@ class TicketRepository(
             } else {
                 val cached = cache.load()?.upcoming
                 if (cached == null) TicketsResult.Failed(TicketError.NETWORK)
-                else TicketsResult.Loaded(cached, fromCache = true)
+                else {
+                    schedule(cached)
+                    TicketsResult.Loaded(cached, fromCache = true)
+                }
             }
         }
     }
+
+    /** Deja los avisos de sesión coherentes con las entradas que se acaban de cargar. */
+    private suspend fun schedule(tickets: List<Ticket>) =
+        planner.sync(tickets) { id -> isReminderEnabled(id) }
 
     suspend fun loadPurchases(): PurchasesResult = try {
         val purchases = api.getMyPurchases()
@@ -64,6 +74,20 @@ class TicketRepository(
 
     suspend fun cachedTicket(id: String): Ticket? = cache.load()?.let { cached ->
         (cached.upcoming + cached.seen).firstOrNull { it.id == id }
+    }
+
+    /** Todas las entradas guardadas, para reprogramar los avisos. */
+    suspend fun cachedTickets(): List<Ticket> = cache.load()?.let { cached ->
+        (cached.upcoming + cached.seen).distinctBy { it.id }
+    }.orEmpty()
+
+    /** Aviso previo de una entrada; activo por defecto (RF-12). */
+    suspend fun isReminderEnabled(ticketId: String): Boolean =
+        cache.load()?.reminders?.get(ticketId) ?: true
+
+    suspend fun setReminder(ticketId: String, enabled: Boolean) {
+        val cached = cache.load() ?: CachedTickets()
+        cache.save(cached.copy(reminders = cached.reminders + (ticketId to enabled)))
     }
 
     /** Busca en caché y, si no está, recarga las dos listas una vez. */

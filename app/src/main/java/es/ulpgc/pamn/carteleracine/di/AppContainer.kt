@@ -13,6 +13,9 @@ import es.ulpgc.pamn.carteleracine.data.occupancy.OccupancyRepository
 import es.ulpgc.pamn.carteleracine.data.remote.ApiJson
 import es.ulpgc.pamn.carteleracine.data.remote.ApiService
 import es.ulpgc.pamn.carteleracine.data.remote.AuthInterceptor
+import es.ulpgc.pamn.carteleracine.data.reminders.AlarmReminderScheduler
+import es.ulpgc.pamn.carteleracine.data.reminders.ReminderPlanner
+import es.ulpgc.pamn.carteleracine.data.reminders.ReminderScheduler
 import es.ulpgc.pamn.carteleracine.data.session.InMemorySessionStore
 import es.ulpgc.pamn.carteleracine.data.session.SessionStore
 import es.ulpgc.pamn.carteleracine.data.tickets.JsonTicketCache
@@ -32,7 +35,13 @@ import java.io.File
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
 
-    val sessionStore: SessionStore = InMemorySessionStore()
+    val reminderScheduler: ReminderScheduler = AlarmReminderScheduler(appContext)
+    val reminderPlanner = ReminderPlanner(reminderScheduler)
+
+    /** Al vaciarse la sesión (cerrar sesión o caducar el token) se cancelan los avisos. */
+    val sessionStore: SessionStore = InMemorySessionStore(
+        onSessionCleared = { reminderScheduler.cancelAll() },
+    )
 
     private val httpClient = OkHttpClient.Builder()
         .addInterceptor(AuthInterceptor(sessionStore))
@@ -62,6 +71,7 @@ class AppContainer(context: Context) {
     val ticketRepository = TicketRepository(
         apiService,
         JsonTicketCache(File(appContext.filesDir, "tickets.json")),
+        reminderPlanner,
     )
 
     val ticketValidationRepository = TicketValidationRepository(apiService)

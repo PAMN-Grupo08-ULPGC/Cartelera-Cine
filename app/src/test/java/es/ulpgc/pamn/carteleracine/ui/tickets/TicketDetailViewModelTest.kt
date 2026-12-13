@@ -1,5 +1,8 @@
 package es.ulpgc.pamn.carteleracine.ui.tickets
 
+import es.ulpgc.pamn.carteleracine.data.reminders.FakeReminderScheduler
+import es.ulpgc.pamn.carteleracine.data.reminders.ReminderPlanner
+import es.ulpgc.pamn.carteleracine.data.remote.dto.TicketStatus
 import es.ulpgc.pamn.carteleracine.data.tickets.CachedTickets
 import es.ulpgc.pamn.carteleracine.data.tickets.TicketCache
 import es.ulpgc.pamn.carteleracine.data.tickets.TicketRepository
@@ -11,10 +14,14 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.IOException
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TicketDetailViewModelTest {
@@ -22,9 +29,19 @@ class TicketDetailViewModelTest {
 
     private val api = FakeApiService()
     private val cache = DetailMemoryTicketCache()
+    private val scheduler = FakeReminderScheduler()
+    private val clock = Clock.fixed(Instant.parse("2026-12-10T12:00:00Z"), ZoneOffset.UTC)
 
-    private fun viewModel(id: String = "t1") =
-        TicketDetailViewModel(id, TicketRepository(api, cache))
+    private fun viewModel(
+        id: String = "t1",
+        notificationsAllowed: Boolean = true,
+    ) = TicketDetailViewModel(
+        id,
+        TicketRepository(api, cache, ReminderPlanner(scheduler, clock)),
+        ReminderPlanner(scheduler, clock),
+        notificationsAllowed = { notificationsAllowed },
+        now = { clock.instant() },
+    )
 
     @Test fun `muestra la entrada guardada`() = runTest {
         cache.saved = CachedTickets(upcoming = listOf(ticket("t1")))
@@ -64,6 +81,52 @@ class TicketDetailViewModelTest {
         viewModel.retry()
         advanceUntilIdle()
         assertEquals(TicketDetailStatus.CONTENT, viewModel.uiState.value.status)
+    }
+
+    @Test fun `el aviso esta activo por defecto en una sesion futura`() = runTest {
+        cache.saved = CachedTickets(upcoming = listOf(ticket("t1")))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.canRemind)
+        assertTrue(viewModel.uiState.value.reminderEnabled)
+    }
+
+    @Test fun `no se avisa de una entrada usada`() = runTest {
+        cache.saved = CachedTickets(upcoming = listOf(ticket("t1", TicketStatus.USED)))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.canRemind)
+    }
+
+    @Test fun `no se avisa de una sesion empezada`() = runTest {
+        cache.saved = CachedTickets(upcoming = listOf(ticket("t1")))
+        val later = Clock.fixed(Instant.parse("2026-12-10T21:00:00Z"), ZoneOffset.UTC)
+        val viewModel = TicketDetailViewModel(
+            "t1",
+            TicketRepository(api, cache, ReminderPlanner(scheduler, later)),
+            ReminderPlanner(scheduler, later),
+            now = { later.instant() },
+        )
+        advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.canRemind)
+    }
+
+    @Test fun `desactivar el aviso lo guarda y cancela`() = runTest {
+        cache.saved = CachedTickets(upcoming = listOf(ticket("t1")))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onReminderChange(false)
+        advanceUntilIdle()
+        assertEquals(false, cache.saved?.reminders?.get("t1"))
+        assertFalse(viewModel.uiState.value.reminderEnabled)
+        assertTrue(scheduler.cancelCalls > 0)
+    }
+
+    @Test fun `sin permiso se informa en el detalle`() = runTest {
+        cache.saved = CachedTickets(upcoming = listOf(ticket("t1")))
+        val viewModel = viewModel(notificationsAllowed = false)
+        advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.notificationsAllowed)
     }
 }
 
