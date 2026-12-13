@@ -1,6 +1,6 @@
 # Tareas app/Alejandro/006: Consulta de aforo
 
-> **Estado**: Borrador (Gate 3 pendiente)
+> **Estado**: Gate 3 aprobado (2026-12-13)
 > **Spec**: [`spec.md`](spec.md) (Gate 1) · **Plan**: [`plan.md`](plan.md) (Gate 2)
 > **Issue**: #50 · **Capa**: app · **Persona**: Alejandro
 > **Rama**: `feature/50-consulta-de-aforo`, desde `develop` (`dd0cd5c`).
