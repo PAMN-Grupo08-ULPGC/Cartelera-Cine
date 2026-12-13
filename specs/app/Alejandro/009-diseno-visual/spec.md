@@ -1,6 +1,6 @@
 # Spec app/Alejandro/009: Diseño visual según los prototipos
 
-> **Estado**: Borrador (Gate 1 pendiente)
+> **Estado**: Gate 1 aprobado (2026-12-13)
 > **Fecha**: 2026-12-13
 > **Trazabilidad**: RNF-09 (usabilidad y accesibilidad); prototipos de Figma de `docs/memoria/figuras/mockups/`
 > **Capa**: app · **Persona**: Alejandro
