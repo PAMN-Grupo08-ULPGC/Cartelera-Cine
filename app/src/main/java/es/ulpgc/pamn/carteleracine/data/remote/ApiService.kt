@@ -3,11 +3,13 @@ package es.ulpgc.pamn.carteleracine.data.remote
 import es.ulpgc.pamn.carteleracine.data.remote.dto.AuthSession
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Booking
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Cinema
+import es.ulpgc.pamn.carteleracine.data.remote.dto.CinemaShowtime
 import es.ulpgc.pamn.carteleracine.data.remote.dto.CreateBookingRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.HealthResponse
 import es.ulpgc.pamn.carteleracine.data.remote.dto.LoginRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.MovieDetail
 import es.ulpgc.pamn.carteleracine.data.remote.dto.MovieSummary
+import es.ulpgc.pamn.carteleracine.data.remote.dto.Occupancy
 import es.ulpgc.pamn.carteleracine.data.remote.dto.PasswordReset
 import es.ulpgc.pamn.carteleracine.data.remote.dto.PasswordResetRequest
 import es.ulpgc.pamn.carteleracine.data.remote.dto.Purchase
@@ -23,6 +25,7 @@ import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 /**
  * Llamadas al backend. Cada ruta que se añada aquí tiene que estar antes en
@@ -61,6 +64,17 @@ interface ApiService {
         @Path("cinemaId") cinemaId: String,
         @Path("movieId") movieId: String,
     ): MovieDetail
+
+    /** Sesiones de un cine en un día, para consultar el aforo (RF-14). */
+    @GET("cinemas/{cinemaId}/showtimes")
+    suspend fun getCinemaShowtimes(
+        @Path("cinemaId") cinemaId: String,
+        @Query("date") date: String? = null,
+    ): List<CinemaShowtime>
+
+    /** Aforo de una sesión (RF-14). */
+    @GET("showtimes/{showtimeId}/occupancy")
+    suspend fun getShowtimeOccupancy(@Path("showtimeId") showtimeId: String): Occupancy
 
     /** [authorization] solo para cerrar una sesión que no se ha guardado (cuenta ADMIN, spec app 001). */
     @POST("auth/logout")
