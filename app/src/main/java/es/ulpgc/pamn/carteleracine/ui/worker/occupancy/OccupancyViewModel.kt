@@ -55,6 +55,8 @@ class OccupancyViewModel(
 
     fun retry() = refreshNow()
 
+    fun consumeNavigation() = _uiState.update { it.copy(navigation = null) }
+
     /** Una sola petición a la vez: si hay una en curso, se ignora. */
     private fun refreshNow() {
         if (requestJob?.isActive == true) return

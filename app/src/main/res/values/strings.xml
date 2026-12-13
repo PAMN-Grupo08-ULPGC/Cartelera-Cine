@@ -185,4 +185,14 @@
     <string name="occupancy_loading">Cargando sesiones…</string>
     <string name="occupancy_session_meta">Sala %1$s · %2$s</string>
     <string name="occupancy_select_cinema">Cine: %1$s</string>
+    <string name="occupancy_title">Aforo</string>
+    <string name="occupancy_refresh">Actualizar aforo</string>
+    <string name="occupancy_capacity">Capacidad</string>
+    <string name="occupancy_sold">Vendidas</string>
+    <string name="occupancy_validated">Validadas</string>
+    <string name="occupancy_remaining">Por llegar</string>
+    <string name="occupancy_updated_at">Actualizado a las %1$s</string>
+    <string name="occupancy_refresh_warning">No se pudo actualizar. Se reintentará en unos segundos.</string>
+    <string name="occupancy_not_found">Sesión no encontrada. Vuelve atrás y elige otra sesión.</string>
+    <string name="occupancy_loading_detail">Cargando el aforo…</string>
 </resources>
