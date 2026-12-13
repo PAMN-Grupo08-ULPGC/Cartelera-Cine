@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import es.ulpgc.pamn.carteleracine.R
+import es.ulpgc.pamn.carteleracine.ui.components.PrimaryButton
 
 @Composable
 fun WorkerScanScreen(
@@ -200,17 +201,14 @@ private fun PermissionContent(
             ),
             modifier = Modifier.padding(vertical = 16.dp),
         )
-        Button(
+        PrimaryButton(
+            text = stringResource(
+                if (needsSettings) R.string.scan_open_settings
+                else R.string.scan_permission_allow,
+            ),
             onClick = if (needsSettings) onOpenSettings else onRequest,
             modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(
-                stringResource(
-                    if (needsSettings) R.string.scan_open_settings
-                    else R.string.scan_permission_allow,
-                ),
-            )
-        }
+        )
     }
 }
 

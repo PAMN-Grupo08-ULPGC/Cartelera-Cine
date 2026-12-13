@@ -11,9 +11,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -39,6 +42,9 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import es.ulpgc.pamn.carteleracine.R
 import es.ulpgc.pamn.carteleracine.data.occupancy.OccupancyError
+import es.ulpgc.pamn.carteleracine.ui.components.AppTopBar
+import es.ulpgc.pamn.carteleracine.ui.components.LoadingState
+import es.ulpgc.pamn.carteleracine.ui.components.MessageState
 import es.ulpgc.pamn.carteleracine.ui.detail.formatShowtimeTime
 import java.time.ZoneId
 
@@ -81,13 +87,9 @@ fun OccupancyContent(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.occupancy_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
-                    }
-                },
+            AppTopBar(
+                title = stringResource(R.string.occupancy_title),
+                onBack = onBack,
                 actions = {
                     IconButton(
                         onClick = onRefresh,
@@ -105,14 +107,16 @@ fun OccupancyContent(
             modifier = Modifier.fillMaxSize().padding(padding),
         ) {
             when (uiState.status) {
-                OccupancyStatus.LOADING -> LoadingOccupancy()
-                OccupancyStatus.NOT_FOUND -> AforoMessage(
-                    message = stringResource(R.string.occupancy_not_found),
+                OccupancyStatus.LOADING -> LoadingState(stringResource(R.string.occupancy_loading_detail))
+                OccupancyStatus.NOT_FOUND -> MessageState(
+                    icon = Icons.Outlined.SearchOff,
+                    title = stringResource(R.string.occupancy_not_found),
                     actionLabel = stringResource(R.string.back),
                     onAction = onBack,
                 )
-                OccupancyStatus.ERROR -> AforoMessage(
-                    message = stringResource(uiState.error.aforoMessageRes()),
+                OccupancyStatus.ERROR -> MessageState(
+                    icon = Icons.Outlined.CloudOff,
+                    title = stringResource(uiState.error.aforoMessageRes()),
                     actionLabel = stringResource(R.string.retry),
                     onAction = onRetry,
                 )
@@ -181,7 +185,11 @@ private fun ContextHeader(context: OccupancyContext) {
 
 @Composable
 private fun StatCard(label: String, value: Int, modifier: Modifier = Modifier) {
-    Card(modifier = modifier.heightIn(min = 96.dp)) {
+    Card(
+        modifier = modifier.heightIn(min = 96.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        shape = MaterialTheme.shapes.medium,
+    ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(16.dp)
                 .semantics(mergeDescendants = true) {},
@@ -195,38 +203,6 @@ private fun StatCard(label: String, value: Int, modifier: Modifier = Modifier) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
-        }
-    }
-}
-
-@Composable
-private fun LoadingOccupancy() {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        CircularProgressIndicator()
-        Text(
-            text = stringResource(R.string.occupancy_loading_detail),
-            modifier = Modifier.padding(top = 12.dp),
-        )
-    }
-}
-
-@Composable
-private fun AforoMessage(message: String, actionLabel: String, onAction: () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(message, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-        Button(
-            onClick = onAction,
-            modifier = Modifier.padding(top = 16.dp).heightIn(min = 48.dp),
-        ) {
-            Text(actionLabel)
         }
     }
 }
