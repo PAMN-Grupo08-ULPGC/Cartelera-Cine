@@ -1,6 +1,6 @@
 # Plan técnico app/Alejandro/008: Compartir entrada
 
-> **Estado**: Borrador (Gate 2 pendiente)
+> **Estado**: Gate 2 aprobado (2026-12-13)
 > **Spec**: [`spec.md`](spec.md) (Gate 1 aprobado el 2026-12-13)
 > **Issue**: #52
 > **Arquitectura**: MVVM con `StateFlow`, DI manual con `AppContainer` (ADR-008 y ADR-025). Sin cambios en `docs/spec/openapi.yaml` (1.4.0) y sin librerías nuevas: se usan Compose, `FileProvider` y el selector del sistema.
@@ -74,17 +74,11 @@ Accesibilidad (RNF-09): descripción del botón, 48 dp, cambio de estado anuncia
 - **Manual**: enviar la imagen por WhatsApp o por una app de prueba en el AVD y comprobar que se ve el QR; validarlo con la spec 005 y comprobar que el segundo intento se rechaza (CP-09).
 - **Comandos**: `.\gradlew.bat test`, `assembleDebug`, `assembleDebugAndroidTest` y `connectedAndroidTest` con el AVD `Pixel_10`.
 
-## 7. Decisiones que necesitan aprobación (Gate 2)
+## 7. Decisiones aprobadas (Gate 2)
 
-1. **Cómo se genera la imagen**:
-   - **Opción A (recomendada)**: capturar una tarjeta Compose dedicada con `rememberGraphicsLayer()`. Reutiliza `QrCodeView` y el estilo de la app con poco código.
-   - **Opción B**: dibujar el PNG a mano con `Canvas` y `Paint` sobre `encodeQr`. Es determinista y sin trucos de composición invisible, pero duplica el estilo y son unas 80 líneas más.
-2. **Dónde se guarda el PNG**:
-   - **Opción A (recomendada)**: `cacheDir/shared_tickets` con `FileProvider`. Es caché que el sistema puede limpiar.
-   - **Opción B**: `filesDir`. Persiste hasta que se borre, aunque falle la app.
-3. **Cuándo se borra**:
-   - **Opción A (recomendada)**: al salir de la pantalla del detalle, para dar tiempo a la app destino a leerlo.
-   - **Opción B**: justo después de abrir el selector. Más privado, pero la app destino podría no llegar a leerlo.
-4. **Botón en entradas usadas**:
-   - **Opción A (recomendada)**: deshabilitado con explicación.
-   - **Opción B**: oculto.
+Aprobadas el 2026-12-13 (todas las opciones recomendadas).
+
+1. **Generación de la imagen**: capturar la tarjeta Compose con `rememberGraphicsLayer`.
+2. **Guardado del PNG**: `cacheDir/shared_tickets` con `FileProvider`.
+3. **Borrado**: al salir de la pantalla del detalle.
+4. **Botón en entradas usadas**: deshabilitado con explicación.
