@@ -1,6 +1,6 @@
 # Spec app/Alejandro/008: Compartir entrada
 
-> **Estado**: Borrador (Gate 1 pendiente)
+> **Estado**: Gate 1 aprobado (2026-12-13)
 > **Fecha**: 2026-12-13
 > **Trazabilidad**: HU-13; RF-17; RF-10 (una entrada solo se valida una vez); RNF-07 y RNF-09; CU-01
 > **Capa**: app · **Persona**: Alejandro
