@@ -1,6 +1,6 @@
 # Spec app/Alejandro/007: Aviso previo a la sesión
 
-> **Estado**: Borrador (Gate 1 pendiente)
+> **Estado**: Gate 1 aprobado (2026-12-13)
 > **Fecha**: 2026-12-13
 > **Trazabilidad**: HU-10; RF-12; RNF-07 y RNF-09; CU-01 (paso 8 y flujo alternativo 8a)
 > **Capa**: app · **Persona**: Alejandro
