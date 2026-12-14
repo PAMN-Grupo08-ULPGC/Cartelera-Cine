@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "es.ulpgc.pamn.carteleracine"
-version = "1.0.0"
+version = "1.0.1"
 
 application {
     // Ktor arranca leyendo src/main/resources/application.yaml

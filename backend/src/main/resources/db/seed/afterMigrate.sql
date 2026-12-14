@@ -65,7 +65,8 @@ INSERT INTO movies (id, title, genre, duration_minutes, age_rating, poster_url, 
    'Dos hermanas de carácter opuesto afrontan el amor y los apuros económicos en la Inglaterra del siglo XIX.')
 ON CONFLICT (id) DO UPDATE SET poster_url = EXCLUDED.poster_url;  -- corrige el cartel en bases ya creadas
 
--- Sesiones de hoy y de los 7 días siguientes, a las 16:00, 19:00 y 22:00 en la hora local de cada cine.
+-- Sesiones de hoy y de los 7 días siguientes, a las 16:00, 19:00 y 22:00 en la hora local de cada cine
+-- (más la de mediodía de la Sala 1, abajo).
 -- En cada arranque se añaden los días que falten, así que en local siempre hay sesiones futuras.
 -- La película rota según la sala, la franja y el día. 3 horas entre franjas > 165 min de la más larga.
 WITH seed_halls (hall_id, hall_number) AS (VALUES
@@ -87,4 +88,19 @@ JOIN halls h ON h.id = sh.hall_id
 JOIN cinemas c ON c.id = h.cinema_id
 CROSS JOIN time_slots ts
 CROSS JOIN generate_series(0, 7) AS day
+ON CONFLICT (hall_id, starts_at) DO NOTHING;
+
+-- Sesión de mediodía: Cars, la película más corta (117 min), a las 14:00 en la Sala 1 de cada cine.
+-- Termina antes de la sesión de las 16:00 de la misma sala. Sirve para enseñar la validación del QR
+-- en una demo a mediodía: se puede comprar hasta las 14:00 y validar desde las 13:30.
+INSERT INTO showtimes (movie_id, hall_id, starts_at, price_cents)
+SELECT 'f0000000-0000-0000-0000-000000000005'::uuid,
+       h.id,
+       (((now() AT TIME ZONE c.time_zone)::date + day) + time '14:00') AT TIME ZONE c.time_zone,
+       750
+FROM halls h
+JOIN cinemas c ON c.id = h.cinema_id
+CROSS JOIN generate_series(0, 7) AS day
+WHERE h.id IN ('a0000000-0000-0000-0000-000000000011', 'a0000000-0000-0000-0000-000000000021',
+               'a0000000-0000-0000-0000-000000000031')
 ON CONFLICT (hall_id, starts_at) DO NOTHING;
