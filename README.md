@@ -4,7 +4,7 @@ Aplicación móvil nativa en Android (Kotlin), con backend propio en Kotlin con 
 
 **Equipo**: Joel Morera Apaza y Alejandro Celis Hernández Delgado.
 
-> **Estado**: versión **1.0.1** publicada (etiqueta [`v1.0.1`](https://github.com/PAMN-Grupo08-ULPGC/Cartelera-Cine/releases/tag/v1.0.1)). Todas las historias de usuario están implementadas en la app, el backend y el panel, y el sistema está desplegado para la demostración (ver [Despliegue](#despliegue)). Los requisitos, el diseño, las pruebas y el proceso están en la [memoria](docs/memoria/memoria.tex); el contrato de la API, en [`docs/spec/openapi.yaml`](docs/spec/openapi.yaml), y las decisiones de arquitectura, en [MEMORY.md](MEMORY.md).
+> **Estado**: versión **1.0.2** publicada (etiqueta [`v1.0.2`](https://github.com/PAMN-Grupo08-ULPGC/Cartelera-Cine/releases/tag/v1.0.2)). Todas las historias de usuario están implementadas en la app, el backend y el panel, y el sistema está desplegado para la demostración (ver [Despliegue](#despliegue)). Los requisitos, el diseño, las pruebas y el proceso están en la [memoria](docs/memoria/memoria.tex); el contrato de la API, en [`docs/spec/openapi.yaml`](docs/spec/openapi.yaml), y las decisiones de arquitectura, en [MEMORY.md](MEMORY.md).
 
 ---
 
@@ -32,7 +32,7 @@ Implementadas según los requisitos de la memoria (RF-01 a RF-17):
 
 ## Capturas de pantalla
 
-Capturas de la versión 1.0.1 (más en el apartado 3 de la memoria, junto con los prototipos de Figma y los cambios respecto a ellos):
+Capturas de la versión entregada (más en el apartado 3 de la memoria, junto con los prototipos de Figma y los cambios respecto a ellos):
 
 | Cartelera | Detalle y sesiones | Selección de asientos |
 | :---: | :---: | :---: |
@@ -177,9 +177,13 @@ Todas las dependencias se descargan con Gradle o npm; no se ha copiado código d
 
 ## Versión entregada
 
-| Versión | Etiqueta | Commit |
-| :--- | :--- | :--- |
-| 1.0.1 | [`v1.0.1`](https://github.com/PAMN-Grupo08-ULPGC/Cartelera-Cine/releases/tag/v1.0.1) | `e1c3df5fd74def1fa53524d932bd4d60a49c7c03` |
+La versión entregada es la **1.0.2**, identificada por la etiqueta [`v1.0.2`](https://github.com/PAMN-Grupo08-ULPGC/Cartelera-Cine/releases/tag/v1.0.2) en `main`. El commit exacto es el que señala esa etiqueta (`git rev-list -n 1 v1.0.2`) y también figura en el documento de la entrega.
+
+| Versión | Contenido |
+| :--- | :--- |
+| 1.0.0 | Primera versión completa: app, backend, panel y despliegue. |
+| 1.0.1 | Sesión diaria a las 14:00 en la Sala 1 de cada cine para la demostración. |
+| 1.0.2 | Memoria y README actualizados para la entrega. |
 
 Las versiones se publican en `main` con una etiqueta `vX.Y.Z` (SemVer) siguiendo Gitflow; el historial está en la [lista de etiquetas](https://github.com/PAMN-Grupo08-ULPGC/Cartelera-Cine/tags).
 
