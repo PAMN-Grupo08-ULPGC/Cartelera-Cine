@@ -15,6 +15,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Card
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -81,7 +84,7 @@ fun SeatSelectionContent(
     uiState: SeatSelectionUiState,
     onSeatClick: (Seat) -> Unit, onBook: () -> Unit, onRetry: () -> Unit, onBack: () -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         AppTopBar(title = stringResource(R.string.seats_title), onBack = onBack)
         when (val map = uiState.map) {
             UiState.Loading -> LoadingState(stringResource(R.string.loading))
@@ -94,27 +97,48 @@ fun SeatSelectionContent(
                 // Toda la zona se desplaza en vertical para que quepa con la fuente grande
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(movieTitle, style = MaterialTheme.typography.titleLarge)
-                    Text(stringResource(R.string.seats_showtime, formatStart(map.data.startsAt), map.data.hallName))
-                    SeatMapView(map.data, uiState.selectedIds, onSeatClick)
-                    Text(stringResource(R.string.seats_legend), style = MaterialTheme.typography.bodySmall)
-                    Text(stringResource(R.string.seats_count, uiState.selectedIds.size, MAX_SEATS))
-                    Text(uiState.selectedSeats.joinToString { it.row + it.number })
+                    Text(movieTitle, style = MaterialTheme.typography.headlineSmall)
+                    Text(
+                        stringResource(R.string.seats_showtime, formatStart(map.data.startsAt), map.data.hallName),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    SeatMapView(map.data, uiState.selectedIds, onSeatClick, Modifier.fillMaxWidth().padding(top = 8.dp))
+                    Text(stringResource(R.string.seats_legend), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                 }
                 uiState.notice?.let { Notice(it) }
-                Text(
-                    stringResource(R.string.seats_total, formatPrice(uiState.totalCents)),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                PrimaryButton(
-                    text = stringResource(R.string.seats_continue),
-                    onClick = onBook,
-                    enabled = uiState.selectedIds.isNotEmpty() &&
-                        uiState.notice != SeatNotice.SHOWTIME_CLOSED,
-                    loading = uiState.isBooking,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                // Resumen fijo abajo, como en el prototipo 06
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                    shape = MaterialTheme.shapes.large,
+                ) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(R.string.seats_count, uiState.selectedIds.size, MAX_SEATS),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(uiState.selectedSeats.joinToString { it.row + it.number },
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.primary)
+                            }
+                            Text(
+                                stringResource(R.string.seats_total, formatPrice(uiState.totalCents)),
+                                style = MaterialTheme.typography.titleLarge,
+                            )
+                        }
+                        PrimaryButton(
+                            text = stringResource(R.string.seats_continue),
+                            onClick = onBook,
+                            enabled = uiState.selectedIds.isNotEmpty() &&
+                                uiState.notice != SeatNotice.SHOWTIME_CLOSED,
+                            loading = uiState.isBooking,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
             }
         }
     }
