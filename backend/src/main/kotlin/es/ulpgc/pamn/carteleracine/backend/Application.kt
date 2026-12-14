@@ -30,6 +30,9 @@ import es.ulpgc.pamn.carteleracine.backend.email.SmtpEmailSender
 import es.ulpgc.pamn.carteleracine.backend.errors.AppJson
 import es.ulpgc.pamn.carteleracine.backend.errors.configureErrorHandling
 import es.ulpgc.pamn.carteleracine.backend.health.healthRoutes
+import es.ulpgc.pamn.carteleracine.backend.occupancy.OccupancyRepository
+import es.ulpgc.pamn.carteleracine.backend.occupancy.OccupancyService
+import es.ulpgc.pamn.carteleracine.backend.occupancy.occupancyRoutes
 import es.ulpgc.pamn.carteleracine.backend.tickets.QrCodeSigner
 import es.ulpgc.pamn.carteleracine.backend.tickets.TicketRepository
 import es.ulpgc.pamn.carteleracine.backend.tickets.TicketService
@@ -81,6 +84,7 @@ fun Application.configureApplication(clock: Clock, emailSender: EmailSender? = n
     val tickets = TicketService(TicketRepository(database), qrSigner, clock)
     val ticketValidation =
         TicketValidationService(TicketValidationRepository(database), qrSigner, clock)
+    val occupancy = OccupancyService(OccupancyRepository(database), clock)
     val expiredBookingsJob = launchExpiredBookingsJob(RELEASE_INTERVAL) { bookings.releaseExpired() }   // RF-11
     val sender = emailSender ?: config.email?.let(::SmtpEmailSender) ?: LogEmailSender
     val resetCodes = PasswordResetRepository()   // la comparten la recuperación y el alta de trabajadores
@@ -109,6 +113,7 @@ fun Application.configureApplication(clock: Clock, emailSender: EmailSender? = n
             catalogRoutes(catalog)
             ticketRoutes(tickets)
             ticketValidationRoutes(ticketValidation)
+            occupancyRoutes(occupancy)
             authRoutes(auth)
             passwordResetRoutes(resetRequests, passwordResets)
             workerRoutes(workers)
