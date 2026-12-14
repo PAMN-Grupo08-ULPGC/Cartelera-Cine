@@ -189,6 +189,19 @@ Las versiones se publican en `main` con una etiqueta `vX.Y.Z` (SemVer) siguiendo
 
 ---
 
+## Aportaciones individuales
+
+Síntesis de lo que aportó cada integrante (no aparece en la memoria, que se entrega sin nombres). Las decisiones de arquitectura y el contrato de la API se acordaron entre los dos; el 3 de diciembre se repartieron las historias de usuario y cada uno llevó las suyas de principio a fin: servidor, aplicación o panel y tests.
+
+| Integrante | Aportaciones |
+|---|---|
+| **Joel Morera Apaza** ([`YoelRuso`](https://github.com/YoelRuso)) | Infraestructura base del servidor; registro, inicio y cierre de sesión, reserva de asientos con control de concurrencia, pago simulado, recuperación de contraseña y cuentas de trabajador en el servidor; sus pantallas en la aplicación (HU-01, HU-03, HU-06, HU-07 y HU-12) y el panel de administración en Angular (HU-02). Al final, el estilo oscuro de la aplicación, los carteles de TMDB, el despliegue en Render, Neon y Netlify, y las versiones 1.0.0, 1.0.1 y 1.0.2. |
+| **Alejandro Celis Hernández Delgado** ([`alejandrohdelgado`](https://github.com/alejandrohdelgado)) | Estructura y navegación de la aplicación; cartelera, cine más cercano, detalle de película, Mis entradas, validación por QR, aforo, aviso previo y compartir entrada en la aplicación (HU-04, HU-05, HU-08 a HU-11 y HU-13, y RF-13); diseño visual; y la cartelera, el detalle, Mis entradas, la validación y el aforo en el servidor. |
+
+Las especificaciones de cada uno están en `specs/<capa>/Joel/` y `specs/<capa>/Alejandro/`, y sus issues y pull requests, asignados en GitHub.
+
+---
+
 ## 1. Estructura del Repositorio
 
 ```
@@ -209,10 +222,7 @@ MEMORY.Joel.local.md      → memoria personal de Joel (no se versiona)
 
 Los dos miembros trabajan en todas las capas; el reparto es por tarea y spec. Cada uno escribe sus specs en su carpeta (`specs/<capa>/<persona>/`) y no edita las de la otra persona. `MEMORY.md` es el estado global; cada `MEMORY.<persona>.local.md` es personal y está excluido de Git. La estructura completa está en [`specs/README.md`](specs/README.md).
 
-Cada persona lleva sus historias de punta a punta (backend, app o panel y tests); las issues están asignadas en GitHub:
-
-- **Joel** (cuentas y compra): HU-01 Registro, HU-03 Inicio y cierre de sesión, HU-06 Reserva de asientos, HU-07 Pago, HU-12 Recuperación de contraseña y HU-02 Panel de administración, además de la infraestructura base del backend.
-- **Alejandro** (cartelera, entradas y trabajador): estructura base y navegación de la app, HU-04 Cartelera, RF-13 Cine más cercano, HU-05 Detalle de película, HU-08 Mis entradas, HU-09 Validación por QR, HU-11 Aforo, HU-10 Aviso previo y HU-13 Compartir entrada.
+Cada persona lleva sus historias de punta a punta (backend, app o panel y tests); el detalle está en [Aportaciones individuales](#aportaciones-individuales).
 
 Las reglas de cada parte están en [`backend/AGENTS.md`](backend/AGENTS.md), [`app/AGENTS.md`](app/AGENTS.md) y [`admin/AGENTS.md`](admin/AGENTS.md).
 
