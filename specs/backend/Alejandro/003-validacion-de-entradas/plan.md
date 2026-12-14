@@ -1,6 +1,6 @@
 # Plan técnico backend/Alejandro/003: Validación de entradas por QR
 
-> **Estado**: Borrador (Gate 2 pendiente)
+> **Estado**: Gate 2 aprobado (2026-12-14)
 > **Spec**: [`spec.md`](spec.md) (Gate 1 aprobado el 2026-12-14)
 > **Issue**: #20
 > **Arquitectura**: Ktor + Exposed + PostgreSQL, DI a mano (ADR-020), `dbQuery` en todo acceso (RNF-02) y QR firmado con HMAC (ADR-017). Sin cambios en `docs/spec/openapi.yaml` (1.4.0) ni migraciones.
@@ -102,11 +102,9 @@ Se crean entradas pagadas con `TicketPurchaseFixtures` (de la spec 002), que ade
 - `.\gradlew.bat test` (Docker Desktop abierto) y `.\gradlew.bat build`.
 - Prueba de humo con el servidor real, una compra y la validación del QR.
 
-## 6. Decisiones que necesitan aprobación (Gate 2)
+## 6. Decisiones aprobadas (Gate 2)
 
-1. **Cómo se evita la doble validación**:
-   - **Opción A (recomendada)**: `SELECT … FOR UPDATE` de la entrada y después `UPDATE`. Permite leer la hora de la primera validación para el `409` con `firstUsedAt` y es fácil de seguir.
-   - **Opción B**: `UPDATE … WHERE used_at IS NULL` y, si no cambia nada, una segunda consulta para decidir entre ya usada y fuera de horario. Menos bloqueos, pero más código y dos pasos.
-2. **Dónde va el código de validación**:
-   - **Opción A (recomendada)**: un `TicketValidationRepository`, `TicketValidationService` y `TicketValidationRoutes` propios en `tickets/`, separados de los de mis entradas.
-   - **Opción B**: ampliar `TicketRepository` y `TicketService` de la spec 002 con un método de validación.
+Aprobadas el 2026-12-14 (todas las opciones recomendadas).
+
+1. **Doble validación**: `SELECT … FOR UPDATE` de la entrada y después `UPDATE`.
+2. **Código**: `TicketValidationRepository`, `TicketValidationService` y `TicketValidationRoutes` propios en `tickets/`.
