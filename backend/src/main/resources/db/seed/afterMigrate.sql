@@ -41,27 +41,27 @@ WHERE h.cinema_id IN ('c0000000-0000-0000-0000-000000000001',
                       'c0000000-0000-0000-0000-000000000003')
 ON CONFLICT (hall_id, row_label, number) DO NOTHING;
 
--- Películas: título real, sinopsis propia y cartel de relleno.
--- Los carteles son PNG de un color por película: por defecto placehold.co sirve SVG, que Android no dibuja.
+-- Películas: título real, sinopsis propia y cartel oficial enlazado desde TMDB (themoviedb.org).
+-- Solo se guarda el enlace: las imágenes no están en el repositorio. Si no cargan, la app pinta un cartel de color.
 -- (*) Duración aproximada: no figuraba en los datos recogidos. Edades orientativas: revisar.
 INSERT INTO movies (id, title, genre, duration_minutes, age_rating, poster_url, synopsis) VALUES
   ('f0000000-0000-0000-0000-000000000001', 'Vengadores: Doomsday', 'Ciencia ficción', 150, '12',  -- (*)
-   'https://placehold.co/300x450/6B3F7A/F3E5FF.png?font=montserrat&text=Vengadores',
+   'https://image.tmdb.org/t/p/w500/7bQczUMnjz8iwxNP9YrmLkfI8od.jpg',
    'Los Vengadores y otros héroes unen fuerzas frente a Doctor Doom, una amenaza para varios universos.'),
   ('f0000000-0000-0000-0000-000000000002', 'Dune: Parte Tres', 'Aventuras', 165, '12',          -- (*)
-   'https://placehold.co/300x450/8A5A2B/FFE2B8.png?font=montserrat&text=Dune',
+   'https://image.tmdb.org/t/p/w500/uj4EuGmFNAc4CHBVEtRZ04MXzka.jpg',
    'Años después de llegar al poder, Paul Atreides gobierna un imperio que empieza a escapársele de las manos.'),
   ('f0000000-0000-0000-0000-000000000003', 'Los juegos del hambre: Amanecer en la cosecha', 'Acción', 140, '12', -- (*)
-   'https://placehold.co/300x450/B4532A/FFE4D6.png?font=montserrat&text=Juegos+del+hambre',
+   'https://image.tmdb.org/t/p/w500/jIsgnEnvk6JWNkzUBi4pCtXhh5t.jpg',
    'En los quincuagésimos Juegos del Hambre, el joven Haymitch Abernathy tiene que sobrevivir a la arena.'),
   ('f0000000-0000-0000-0000-000000000004', 'Street Fighter', 'Acción', 119, '12',
-   'https://placehold.co/300x450/2D5D7C/D6EEFF.png?font=montserrat&text=Street+Fighter',
+   'https://image.tmdb.org/t/p/w500/2kdEEUkbkJe08kTDMCUbBrZ71Aw.jpg',
    'Luchadores de todo el mundo se enfrentan en un torneo donde está en juego mucho más que un título.'),
   ('f0000000-0000-0000-0000-000000000005', 'Cars (20 Aniversario)', 'Animación', 117, 'TP',
-   'https://placehold.co/300x450/8C3B4A/FFE0E5.png?font=montserrat&text=Cars',
+   'https://image.tmdb.org/t/p/w500/hcQFxfTrkC00hAk9Jwz38wuxNV6.jpg',
    'Rayo McQueen, perdido en un pueblo de la Ruta 66, descubre que ganar carreras no lo es todo.'),
   ('f0000000-0000-0000-0000-000000000006', 'Sentido y sensibilidad', 'Drama', 131, '7',
-   'https://placehold.co/300x450/2F6B55/DDF5EA.png?font=montserrat&text=Sentido+y+sensibilidad',
+   'https://image.tmdb.org/t/p/w500/9BvQHFAQ3BhKk5NSYxtYSMn5lrb.jpg',
    'Dos hermanas de carácter opuesto afrontan el amor y los apuros económicos en la Inglaterra del siglo XIX.')
 ON CONFLICT (id) DO UPDATE SET poster_url = EXCLUDED.poster_url;  -- corrige el cartel en bases ya creadas
 

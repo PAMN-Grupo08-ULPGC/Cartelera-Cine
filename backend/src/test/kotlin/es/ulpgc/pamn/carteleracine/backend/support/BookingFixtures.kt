@@ -45,7 +45,7 @@ object BookingFixtures {
     const val PRICE_CENTS = 750
     private val MOVIE_ID: UUID = UUID.fromString("f0000000-0000-0000-0000-000000000001")
     const val MOVIE_TITLE = "Vengadores: Doomsday"                          // la película del seed de MOVIE_ID
-    const val MOVIE_POSTER_URL = "https://placehold.co/300x450/6B3F7A/F3E5FF.png?font=montserrat&text=Vengadores"
+    const val MOVIE_POSTER_URL = "https://image.tmdb.org/t/p/w500/7bQczUMnjz8iwxNP9YrmLkfI8od.jpg"
     private val FIRST_CLOCK: Instant = Instant.parse("2030-01-01T00:00:00Z")   // lejos de las sesiones del seed
 
     private val clocksCreated = AtomicLong()
