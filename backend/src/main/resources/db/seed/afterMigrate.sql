@@ -41,28 +41,29 @@ WHERE h.cinema_id IN ('c0000000-0000-0000-0000-000000000001',
                       'c0000000-0000-0000-0000-000000000003')
 ON CONFLICT (hall_id, row_label, number) DO NOTHING;
 
--- Películas: título real, sinopsis propia y cartel de relleno.
+-- Películas: título real, sinopsis propia y cartel oficial enlazado desde TMDB (themoviedb.org).
+-- Solo se guarda el enlace: las imágenes no están en el repositorio. Si no cargan, la app pinta un cartel de color.
 -- (*) Duración aproximada: no figuraba en los datos recogidos. Edades orientativas: revisar.
 INSERT INTO movies (id, title, genre, duration_minutes, age_rating, poster_url, synopsis) VALUES
   ('f0000000-0000-0000-0000-000000000001', 'Vengadores: Doomsday', 'Ciencia ficción', 150, '12',  -- (*)
-   'https://placehold.co/300x450?text=Vengadores',
+   'https://image.tmdb.org/t/p/w500/7bQczUMnjz8iwxNP9YrmLkfI8od.jpg',
    'Los Vengadores y otros héroes unen fuerzas frente a Doctor Doom, una amenaza para varios universos.'),
   ('f0000000-0000-0000-0000-000000000002', 'Dune: Parte Tres', 'Aventuras', 165, '12',          -- (*)
-   'https://placehold.co/300x450?text=Dune',
+   'https://image.tmdb.org/t/p/w500/uj4EuGmFNAc4CHBVEtRZ04MXzka.jpg',
    'Años después de llegar al poder, Paul Atreides gobierna un imperio que empieza a escapársele de las manos.'),
   ('f0000000-0000-0000-0000-000000000003', 'Los juegos del hambre: Amanecer en la cosecha', 'Acción', 140, '12', -- (*)
-   'https://placehold.co/300x450?text=Juegos+del+hambre',
+   'https://image.tmdb.org/t/p/w500/jIsgnEnvk6JWNkzUBi4pCtXhh5t.jpg',
    'En los quincuagésimos Juegos del Hambre, el joven Haymitch Abernathy tiene que sobrevivir a la arena.'),
   ('f0000000-0000-0000-0000-000000000004', 'Street Fighter', 'Acción', 119, '12',
-   'https://placehold.co/300x450?text=Street+Fighter',
+   'https://image.tmdb.org/t/p/w500/2kdEEUkbkJe08kTDMCUbBrZ71Aw.jpg',
    'Luchadores de todo el mundo se enfrentan en un torneo donde está en juego mucho más que un título.'),
   ('f0000000-0000-0000-0000-000000000005', 'Cars (20 Aniversario)', 'Animación', 117, 'TP',
-   'https://placehold.co/300x450?text=Cars',
+   'https://image.tmdb.org/t/p/w500/hcQFxfTrkC00hAk9Jwz38wuxNV6.jpg',
    'Rayo McQueen, perdido en un pueblo de la Ruta 66, descubre que ganar carreras no lo es todo.'),
   ('f0000000-0000-0000-0000-000000000006', 'Sentido y sensibilidad', 'Drama', 131, '7',
-   'https://placehold.co/300x450?text=Sentido+y+sensibilidad',
+   'https://image.tmdb.org/t/p/w500/9BvQHFAQ3BhKk5NSYxtYSMn5lrb.jpg',
    'Dos hermanas de carácter opuesto afrontan el amor y los apuros económicos en la Inglaterra del siglo XIX.')
-ON CONFLICT (id) DO NOTHING;
+ON CONFLICT (id) DO UPDATE SET poster_url = EXCLUDED.poster_url;  -- corrige el cartel en bases ya creadas
 
 -- Sesiones de hoy y de los 7 días siguientes, a las 16:00, 19:00 y 22:00 en la hora local de cada cine.
 -- En cada arranque se añaden los días que falten, así que en local siempre hay sesiones futuras.

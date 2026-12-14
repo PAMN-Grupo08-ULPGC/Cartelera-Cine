@@ -54,6 +54,7 @@ fun OutlinedActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    icon: ImageVector? = null,
 ) {
     OutlinedButton(
         onClick = onClick,
@@ -61,6 +62,10 @@ fun OutlinedActionButton(
         modifier = modifier.heightIn(min = 48.dp),
         shape = MaterialTheme.shapes.medium,
     ) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+        }
         Text(text, style = MaterialTheme.typography.labelLarge)
     }
 }

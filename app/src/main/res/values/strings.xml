@@ -57,6 +57,18 @@
     <string name="account_title">Tu cuenta</string>
     <string name="account_subtitle">Gestiona tu sesión o vuelve a la pantalla anterior.</string>
     <string name="account_logout">Cerrar sesión</string>
+    <string name="account_open">Abrir tu cuenta</string>
+    <string name="account_sign_in">Entrar</string>
+    <string name="nav_catalog">Cartelera</string>
+    <string name="nav_tickets">Mis entradas</string>
+    <string name="nav_profile">Perfil</string>
+    <string name="profile_title">Perfil</string>
+    <string name="profile_role_customer">Cliente</string>
+    <string name="profile_role_worker">Trabajador</string>
+    <string name="profile_upcoming">Próximas entradas</string>
+    <string name="profile_history">Historial de compras</string>
+    <string name="profile_scan">Validar entradas</string>
+    <string name="profile_occupancy">Consultar aforo</string>
 
     <!-- Selección de asientos -->
     <string name="seats_screen">PANTALLA</string>
@@ -92,6 +104,11 @@
     <string name="catalog_retry">Reintentar</string>
     <string name="catalog_movie_meta">%1$d min · %2$s</string>
     <string name="catalog_poster_description">Póster de %1$s</string>
+    <string name="catalog_choose_cinema">Cambiar de cine</string>
+    <string name="catalog_featured">DESTACADA</string>
+    <string name="catalog_see_showtimes">Ver sesiones</string>
+    <string name="catalog_now_showing">En cartelera</string>
+    <string name="catalog_duration">%1$d min</string>
 
     <!-- Detalle de película -->
     <string name="detail_showtimes">Sesiones</string>
@@ -119,6 +136,12 @@
     <string name="tickets_retry">Reintentar</string>
     <string name="tickets_back_to_catalog">Volver a la cartelera</string>
     <string name="ticket_seat">Fila %1$s · Asiento %2$d</string>
+    <string name="ticket_field_cinema">Cine</string>
+    <string name="ticket_field_hall">Sala</string>
+    <string name="ticket_field_session">Sesión</string>
+    <string name="ticket_field_seat">Asiento</string>
+    <string name="ticket_available_offline">Disponible sin conexión</string>
+    <string name="ticket_qr_hint">Muestra este código al personal en la entrada de la sala.</string>
     <string name="ticket_used_on">Usada el %1$s</string>
     <string name="ticket_poster_description">Póster de %1$s</string>
     <string name="ticket_detail_title">Entrada</string>
@@ -183,7 +206,7 @@
     <string name="occupancy_empty">No hay sesiones este día</string>
     <string name="occupancy_cinema_unavailable">Cine no disponible. Elige otro cine para consultar el aforo.</string>
     <string name="occupancy_loading">Cargando sesiones…</string>
-    <string name="occupancy_session_meta">Sala %1$s · %2$s</string>
+    <string name="occupancy_session_meta">%1$s · %2$s</string>
     <string name="occupancy_select_cinema">Cine: %1$s</string>
     <string name="occupancy_title">Aforo</string>
     <string name="occupancy_refresh">Actualizar aforo</string>

@@ -32,6 +32,18 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Spacer
+import es.ulpgc.pamn.carteleracine.ui.components.Pill
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Card
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -174,57 +186,111 @@ private fun TicketBody(
     onShareDismiss: () -> Unit,
 ) {
     val ticket = uiState.ticket ?: return
+    val colors = MaterialTheme.colorScheme
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(
-            ticket.movieTitle,
-            style = MaterialTheme.typography.headlineSmall,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            "${ticket.cinemaName} · ${ticket.hallName}",
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-        )
-        Text(formatSession(ticket.startsAt), style = MaterialTheme.typography.bodyMedium)
-        Text(
-            stringResource(R.string.ticket_seat, ticket.seat.row, ticket.seat.number),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        Text(
-            text = statusLabel(ticket.status),
-            style = MaterialTheme.typography.labelLarge,
-            color = if (ticket.status == TicketStatus.USED) {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            } else {
-                MaterialTheme.colorScheme.primary
-            },
-        )
-        ticket.usedAt?.let {
-            Text(
-                stringResource(R.string.ticket_used_on, formatSession(it)),
-                style = MaterialTheme.typography.bodySmall,
-            )
+        // La entrada como tarjeta, igual que en el prototipo 09
+        Card(
+            colors = CardDefaults.cardColors(containerColor = colors.surfaceContainer),
+            shape = MaterialTheme.shapes.extraLarge,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                val isUsed = ticket.status == TicketStatus.USED
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Pill(
+                        text = statusLabel(ticket.status),
+                        contentColor = if (isUsed) colors.onSurfaceVariant else colors.tertiary,
+                        containerColor = if (isUsed) colors.surfaceContainerHighest else colors.tertiaryContainer,
+                    )
+                    Spacer(Modifier.weight(1f))
+                    // Leída del móvil: se puede enseñar aunque no haya conexión (prototipo 09)
+                    if (uiState.fromCache) Pill(stringResource(R.string.ticket_available_offline))
+                }
+                Text(ticket.movieTitle, style = MaterialTheme.typography.headlineSmall)
+                Row {
+                    TicketField(stringResource(R.string.ticket_field_cinema), ticket.cinemaName, Modifier.weight(1f))
+                    TicketField(stringResource(R.string.ticket_field_hall), ticket.hallName, Modifier.weight(1f))
+                }
+                Row {
+                    TicketField(stringResource(R.string.ticket_field_session), formatSession(ticket.startsAt),
+                        Modifier.weight(1f), highlight = true)
+                    TicketField(
+                        stringResource(R.string.ticket_field_seat),
+                        stringResource(R.string.ticket_seat, ticket.seat.row, ticket.seat.number),
+                        Modifier.weight(1f),
+                    )
+                }
+                ticket.usedAt?.let {
+                    Text(
+                        stringResource(R.string.ticket_used_on, formatSession(it)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+                DashedDivider()
+                // El QR siempre sobre blanco para que se pueda leer
+                Box(
+                    Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    QrCodeView(
+                        content = ticket.qrCode,
+                        contentDescription = stringResource(R.string.ticket_qr_description),
+                        modifier = Modifier
+                            .clip(MaterialTheme.shapes.large)
+                            .background(Color.White)
+                            .padding(12.dp)
+                            .size(220.dp)
+                            .testTag(TICKET_DETAIL_QR_TAG),
+                    )
+                }
+                Text(
+                    stringResource(R.string.ticket_qr_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
-        ReminderSection(uiState, onReminderChange, onOpenSettings)
+        Card(
+            colors = CardDefaults.cardColors(containerColor = colors.surfaceContainer),
+            shape = MaterialTheme.shapes.large,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                ReminderSection(uiState, onReminderChange, onOpenSettings)
+            }
+        }
         ShareSection(uiState, onShare, onShareDismiss)
-        if (uiState.fromCache) {            Text(
-                stringResource(R.string.tickets_offline_notice),
-                style = MaterialTheme.typography.bodySmall,
-                textAlign = TextAlign.Center,
-            )
-        }
-        QrCodeView(
-            content = ticket.qrCode,
-            contentDescription = stringResource(R.string.ticket_qr_description),
-            modifier = Modifier
-                .padding(top = 16.dp)
-                .fillMaxWidth()
-                .heightIn(max = 280.dp)
-                .testTag(TICKET_DETAIL_QR_TAG),
+    }
+}
+
+/** Dato de la entrada con su etiqueta encima. */
+@Composable
+private fun TicketField(label: String, value: String, modifier: Modifier = Modifier, highlight: Boolean = false) {
+    Column(modifier.padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.titleSmall,
+            color = if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+/** Línea troquelada entre los datos y el QR. */
+@Composable
+private fun DashedDivider() {
+    val color = MaterialTheme.colorScheme.outline
+    Canvas(Modifier.fillMaxWidth().height(1.dp)) {
+        drawLine(
+            color = color,
+            start = Offset(0f, 0f),
+            end = Offset(size.width, 0f),
+            strokeWidth = 1.dp.toPx(),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f)),
         )
     }
 }
