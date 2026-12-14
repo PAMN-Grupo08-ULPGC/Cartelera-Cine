@@ -1,0 +1,68 @@
+// Tema del panel: oscuro y con el azul claro de los prototipos de la app
+// (docs/memoria/figuras/mockups/), para que el panel y la app se vean como un mismo producto.
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  color-scheme: dark;
+  @include mat.theme(
+    (
+      color: (
+        theme-type: dark,
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: (
+        plain-family: Inter,
+        brand-family: 'Space Grotesk',
+      ),
+      density: 0,
+    )
+  );
+
+  // Colores exactos de los prototipos, por encima de la paleta generada.
+  @include mat.theme-overrides(
+    (
+      primary: #8dd5ff,
+      on-primary: #0b1a24,
+      primary-container: #1d3442,
+      on-primary-container: #cdeeff,
+      secondary-container: #1d3442,
+      on-secondary-container: #cdeeff,
+      surface: #111418,
+      on-surface: #e9ecf1,
+      on-surface-variant: #a3aab4,
+      surface-container-lowest: #0c0f12,
+      surface-container-low: #171a1f,
+      surface-container: #1c2026,
+      surface-container-high: #22262c,
+      surface-container-highest: #2a2f36,
+      outline: #4a515b,
+      outline-variant: #2f343b,
+      error: #ffb4ab,
+      on-error: #690005,
+      error-container: #4a1c1c,
+      on-error-container: #ffdad6,
+      corner-small: 10px,
+      corner-medium: 14px,
+      corner-large: 20px,
+      corner-extra-large: 24px,
+      corner-full: 14px,
+    )
+  );
+}
+
+body {
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+  margin: 0;
+  height: 100%;
+}
+
+// Títulos con la letra de los prototipos.
+h1,
+h2,
+.mat-mdc-dialog-title {
+  font-family: 'Space Grotesk', Inter, sans-serif;
+}

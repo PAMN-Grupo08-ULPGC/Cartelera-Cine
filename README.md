@@ -4,7 +4,13 @@ Aplicación móvil nativa en Android (Kotlin), con backend propio en Kotlin con 
 
 **Equipo**: Joel Morera Apaza y Alejandro Celis Hernández Delgado.
 
-> **Estado**: fase de implementación; el backend ya tiene su esqueleto en `backend/` y el contrato de la API está acordado en [`docs/spec/openapi.yaml`](docs/spec/openapi.yaml). Los requisitos y casos de uso están en la [memoria](docs/memoria/memoria.tex); el stack y la arquitectura están en [MEMORY.md](MEMORY.md).
+> **Estado**: fase de implementación. El contrato de la API está acordado en [`docs/spec/openapi.yaml`](docs/spec/openapi.yaml). Los requisitos y casos de uso están en la [memoria](docs/memoria/memoria.tex); el stack y la arquitectura están en [MEMORY.md](MEMORY.md).
+>
+> | Parte | Hecho | Siguiente |
+> | :--- | :--- | :--- |
+> | Backend | Infraestructura base (spec [`backend/Joel/001`](specs/backend/Joel/001-infraestructura-base/)): configuración, PostgreSQL con migraciones y datos de prueba, errores `problem+json`, validación, contraseñas, sesiones por token, autorización por rol, administrador inicial, `/health` con comprobación de la base de datos y registro de peticiones sin datos sensibles. Registro, inicio y cierre de sesión y perfil (spec [`backend/Joel/002`](specs/backend/Joel/002-registro-e-inicio-de-sesion/)). Mapa de asientos, reserva de 8 minutos sin ventas dobles, cancelación y liberación de reservas caducadas (spec [`backend/Joel/003`](specs/backend/Joel/003-reserva-de-asientos/)). Pago simulado con una entrada por asiento y su QR firmado, sin entradas duplicadas al reintentar (spec [`backend/Joel/004`](specs/backend/Joel/004-pago-de-la-reserva/)). Recuperación de contraseña por correo con un código de 30 minutos y un solo uso (spec [`backend/Joel/005`](specs/backend/Joel/005-recuperacion-de-contrasena/)). Cuentas de trabajador para el panel: alta con correo de bienvenida, lista, modificación, baja y reactivación (spec [`backend/Joel/006`](specs/backend/Joel/006-cuentas-de-trabajador/)) | «Mis entradas», validación por QR y aforo (HU-08, HU-09, HU-11) |
+> | App Android | Estructura base: tema, navegación por rol con pantallas provisionales, cliente de red y sesión en memoria | Pantallas de cada historia de usuario |
+> | Panel de administración | — | Crear el proyecto (HU-02) |
 
 ---
 
@@ -48,11 +54,11 @@ Prototipos diseñados en Figma (todavía no son capturas de la app implementada)
 
 | Parte | Tecnología | Versión |
 | :--- | :--- | :--- |
-| App | Android nativo con Kotlin | *Pendiente* |
+| App | Android nativo con Kotlin y Jetpack Compose; Navigation Compose y Retrofit | Kotlin 2.2.10, Compose BOM 2026.02.01, Retrofit 3.0.0; SDK mínimo 28, objetivo 37 |
 | Backend | Kotlin con Ktor | Ktor 3.6.2, Kotlin 2.4.21, JDK 25 |
-| Base de datos | PostgreSQL | *Pendiente* |
+| Base de datos | PostgreSQL | 18 |
 | Panel de administración | Angular (CRUD de trabajadores) | *Pendiente* |
-| Envío de correo | SMTP de una cuenta de Gmail | — |
+| Envío de correo | SMTP de una cuenta de Gmail con contraseña de aplicación | Recuperación de contraseña |
 
 ## Arquitectura
 
@@ -67,22 +73,46 @@ Más detalle en el apartado 4 de la memoria.
 
 ### Backend
 
-Solo hace falta un JDK 17 o superior para ejecutar Gradle. El JDK 25 que usa el backend lo descarga Gradle automáticamente si no está instalado. Desde la carpeta `backend/`:
+Necesitas un JDK 17 o superior para ejecutar Gradle (el JDK 25 del backend lo descarga Gradle) y Docker Desktop para la base de datos local y los tests. Desde la carpeta `backend/`:
+
+1. Copia la configuración de ejemplo: `cp .env.example .env` (en PowerShell, `Copy-Item .env.example .env`). Sus valores son ficticios y sirven tal cual en local; `.env` no se sube a Git. Sin `QR_SECRET` (la clave que firma los QR de las entradas) el servidor no arranca: si tu `.env` es anterior, añádela desde `.env.example`. Lo mismo con `PASSWORD_RESET_URL`, la dirección del enlace del correo de recuperación de contraseña. Sin `GMAIL_ADDRESS` ni `GMAIL_APP_PASSWORD`, los correos no se envían: se escriben en el registro del servidor, enlace incluido, para probarlos en local. Para enviarlos de verdad, pon en `.env` una cuenta de Gmail con la verificación en dos pasos activada y una contraseña de aplicación creada en la página de contraseñas de aplicación de esa cuenta.
+2. Levanta PostgreSQL: `docker compose up -d`. Está listo cuando `docker compose ps` lo muestra como `healthy`.
+3. Arranca el servidor: `./gradlew run` (en Windows, `gradlew.bat run`). Al arrancar aplica las migraciones, carga los datos de prueba si `SEED_DATA_ENABLED=true` y crea el administrador inicial con `ADMIN_EMAIL` y `ADMIN_PASSWORD` si todavía no hay ninguno.
+4. Comprueba que funciona: `http://localhost:8080/api/v1/health` responde `{"status":"UP"}`. Si la base de datos no contesta en 2 segundos, responde `503`; el registro del servidor explica por qué no conecta.
 
 | Acción | Comando |
 | :--- | :--- |
-| Arrancar el servidor | `./gradlew run` (en Windows, `gradlew.bat run`) |
-| Ejecutar los tests | `./gradlew test` |
+| Ejecutar los tests (con Docker Desktop abierto) | `./gradlew test` |
+| Parar la base de datos | `docker compose stop` |
+| Borrar la base de datos y empezar de cero | `docker compose down -v` |
 
-El servidor escucha en el puerto 8080; para usar otro, define la variable de entorno `PORT`. Para comprobar que funciona, abre `http://localhost:8080/api/v1/health`, que responde `{"status":"UP"}`.
+**Cuentas de prueba** (solo con `SEED_DATA_ENABLED=true`): `cliente@cartelera.test` y `trabajador@cartelera.test`. Sus contraseñas, ficticias, están en `backend/.env.example`. El administrador es el de `ADMIN_EMAIL` en tu `.env`.
 
-### App y panel de administración
+El servidor escucha en el puerto 8080; para usar otro, cambia `PORT` en `.env`. Cada variable está explicada en `.env.example`.
 
-*Pendiente.* Incluirá los requisitos (versión de Android Studio y SDK mínimo), la configuración necesaria con ficheros de ejemplo sin credenciales reales y los pasos para arrancar la app y el panel.
+### App Android
+
+Necesitas Android Studio con el SDK de Android (la app pide como mínimo Android 9, API 28) y un emulador o un móvil.
+
+1. Abre la raíz del repositorio en Android Studio. El SDK se configura en `local.properties`, que Android Studio crea solo y no se sube a Git.
+2. Arranca el backend (apartado anterior). La app llama por defecto a `http://10.0.2.2:8080/api/v1/`, que es el `localhost` del PC visto desde el emulador.
+3. Lanza la configuración `app` desde Android Studio.
+
+| Acción | Comando (desde la raíz) |
+| :--- | :--- |
+| Tests unitarios | `./gradlew test` |
+| APK de debug | `./gradlew assembleDebug` |
+| Tests instrumentados (con emulador o móvil) | `./gradlew connectedAndroidTest` |
+
+Mientras una ruta no esté en el backend de `develop`, la app puede usar un servidor simulado que responde con los ejemplos del contrato: `npx @stoplight/prism-cli mock -h 0.0.0.0 -p 4010 docs/spec/openapi.yaml` y la línea `api.baseUrl=http://10.0.2.2:4010/` en `local.properties`. Los detalles están en [`app/AGENTS.md`](app/AGENTS.md).
+
+### Panel de administración
+
+*Pendiente.* Incluirá los requisitos, la configuración necesaria y los pasos para arrancarlo.
 
 ### Integración continua
 
-GitHub Actions comprueba cada pull request y cada push a `main`, solo para la parte que cambia:
+GitHub Actions comprueba cada pull request y cada push a `main` y `develop`, solo para la parte que cambia:
 
 | Workflow | Se lanza con cambios en | Qué hace | Artefacto |
 | :--- | :--- | :--- | :--- |
@@ -107,12 +137,26 @@ Los artefactos se descargan durante 7 días desde la página de cada ejecución 
 .agents/         → agentes, comandos y skills del flujo SDD asistido por IA
 app/             → proyecto Android (Kotlin)
 backend/         → servidor Ktor (proyecto Gradle independiente)
+admin/           → panel de administración web (Angular; proyecto pendiente de crear)
 docs/            → enunciado, memoria, diagramas, datos de prueba, constitución y contratos (ver docs/README.md)
-specs/           → especificaciones por funcionalidad (specs/<numero>-<nombre>/) y plantilla
+specs/           → especificaciones por capa y persona (specs/backend/<persona>/, specs/app/<persona>/, specs/admin/<persona>/), cada una con su <numero>-<nombre>/ y sus spec.md, plan.md y tasks.md
 AGENTS.md        → reglas siempre activas para los asistentes de IA
 CLAUDE.md        → contexto del proyecto y reglas de Git, commits y nombres
 MEMORY.md        → estado vivo del proyecto, ADRs y roadmap de specs
+MEMORY.Alejandro.local.md → memoria personal de Alejandro (no se versiona)
+MEMORY.Joel.local.md      → memoria personal de Joel (no se versiona)
 ```
+
+### Reparto del equipo
+
+Los dos miembros trabajan en todas las capas; el reparto es por tarea y spec. Cada uno escribe sus specs en su carpeta (`specs/<capa>/<persona>/`) y no edita las de la otra persona. `MEMORY.md` es el estado global; cada `MEMORY.<persona>.local.md` es personal y está excluido de Git. La estructura completa está en [`specs/README.md`](specs/README.md).
+
+Cada persona lleva sus historias de punta a punta (backend, app o panel y tests); las issues están asignadas en GitHub:
+
+- **Joel** (cuentas y compra): HU-01 Registro, HU-03 Inicio y cierre de sesión, HU-06 Reserva de asientos, HU-07 Pago, HU-12 Recuperación de contraseña y HU-02 Panel de administración, además de la infraestructura base del backend.
+- **Alejandro** (cartelera, entradas y trabajador): estructura base y navegación de la app, HU-04 Cartelera, RF-13 Cine más cercano, HU-05 Detalle de película, HU-08 Mis entradas, HU-09 Validación por QR, HU-11 Aforo, HU-10 Aviso previo y HU-13 Compartir entrada.
+
+Las reglas de cada parte están en [`backend/AGENTS.md`](backend/AGENTS.md), [`app/AGENTS.md`](app/AGENTS.md) y [`admin/AGENTS.md`](admin/AGENTS.md).
 
 ---
 
@@ -151,7 +195,7 @@ flowchart LR
 2. **Gate 2 (`/sdd-plan`)**: Aprobación del diseño técnico, del esquema de datos y de los cambios en `docs/spec/openapi.yaml`.
 3. **Gate 3 (`/sdd-tasks`)**: Aprobación de la lista ordenada de tareas atómicas antes de tocar una sola línea de código.
 
-Estas puertas no sustituyen la revisión en GitHub: todo cambio llega a `main` mediante un pull request revisado por el otro miembro del equipo.
+Estas puertas no sustituyen la revisión en GitHub: todo cambio llega a `develop` (y de ahí a `main` en cada versión) mediante un pull request revisado por el otro miembro del equipo.
 
 ---
 

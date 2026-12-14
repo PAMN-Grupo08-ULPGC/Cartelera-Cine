@@ -1,0 +1,39 @@
+name: Panel de administración
+
+on:
+  push:
+    branches: [main, develop]
+    paths: ["admin/**", ".github/workflows/admin.yml"]
+  pull_request:
+    paths: ["admin/**", ".github/workflows/admin.yml"]
+
+# Un push nuevo a la misma rama cancela la ejecución anterior
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Tests y compilación
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm   # caché de npm entre ejecuciones
+          cache-dependency-path: admin/package-lock.json
+      - run: npm ci
+      - run: npx ng test --watch=false
+      - run: npx ng build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: panel-admin
+          path: admin/dist/cartelera-admin/browser/
+          retention-days: 7

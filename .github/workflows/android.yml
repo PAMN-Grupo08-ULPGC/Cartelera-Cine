@@ -2,7 +2,7 @@ name: App Android
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
     paths: &rutas-app   # se reutilizan abajo con *rutas-app
       - "app/**"
       - "gradle/**"

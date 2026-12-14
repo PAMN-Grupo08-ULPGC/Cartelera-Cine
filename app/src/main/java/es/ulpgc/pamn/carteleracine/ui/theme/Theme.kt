@@ -1,58 +1,86 @@
 package es.ulpgc.pamn.carteleracine.ui.theme
 
-import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 
+/** Colores de los prototipos: tema oscuro como identidad y uno claro equivalente. */
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = Sky,
+    onPrimary = Ink,
+    primaryContainer = SkyDeep,
+    onPrimaryContainer = Sky,
+    secondary = Amber,
+    onSecondary = Ink,
+    secondaryContainer = SkyDeep,       // chips y pestañas seleccionadas
+    onSecondaryContainer = Sky,
+    tertiary = Success,
+    onTertiary = Ink,
+    tertiaryContainer = SuccessDeep,
+    onTertiaryContainer = Success,
+    background = Ink,
+    onBackground = Cloud,
+    surface = Ink,
+    onSurface = Cloud,
+    surfaceVariant = Field,
+    onSurfaceVariant = Mist,
+    surfaceTint = Sky,
+    surfaceDim = Ink,
+    surfaceBright = InkSurfaceHighest,
+    surfaceContainerLowest = Ink,
+    surfaceContainerLow = InkLow,
+    surfaceContainer = InkSurface,
+    surfaceContainerHigh = InkSurfaceHigh,
+    surfaceContainerHighest = InkSurfaceHighest,
+    outline = Steel,
+    outlineVariant = Color(0xFF414850),
+    error = SoftError,
+    onError = Color(0xFF690005),
+    errorContainer = Color(0xFF3B1D1D),
+    onErrorContainer = SoftError,
+    inverseSurface = Mist,
+    inverseOnSurface = Ink,
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+    primary = Ocean,
     onPrimary = Color.White,
+    primaryContainer = Color(0xFFD6EDF7),
+    onPrimaryContainer = Color(0xFF00212E),
+    secondary = Slate,
     onSecondary = Color.White,
+    tertiary = Color(0xFF2E6B4F),
     onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    background = Paper,
+    onBackground = Ink,
+    surface = PaperSurface,
+    onSurface = Ink,
+    surfaceVariant = Color(0xFFE3E9F0),
+    onSurfaceVariant = Slate,
+    surfaceContainer = PaperSurfaceHigh,
+    outline = Color(0xFF8A97A3),
+    outlineVariant = Color(0xFFC9D2DC),
+    error = Color(0xFFBA1A1A),
+    onError = Color.White,
+    errorContainer = Color(0xFFFFDAD6),
+    onErrorContainer = Color(0xFF410002),
 )
 
+/**
+ * Tema de la app. Es oscuro siempre, como los prototipos: con el ajuste claro del sistema la app
+ * se veía casi blanca y perdía su identidad. La paleta clara queda para pruebas y vistas previas.
+ */
 @Composable
 fun CarteleraCineTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
+    darkTheme: Boolean = true,
+    content: @Composable () -> Unit,
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
         typography = Typography,
-        content = content
+        shapes = Shapes,
+        content = content,
     )
 }

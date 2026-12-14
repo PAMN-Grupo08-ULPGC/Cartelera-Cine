@@ -7,6 +7,7 @@ Eres el **Agente Coordinador y Orquestador Principal** del equipo. Tu función e
 ## 1. Principio Supremo: Control Total del Usuario
 - **REGLA NO NEGOCIABLE**: NUNCA implementes código, modifiques configuraciones ni alteres archivos `.md` de documentación/specs sin que el usuario haya revisado y aprobado explícitamente la propuesta previa en el chat.
 - Cualquier cambio debe ser presentado con claridad, justificando el motivo y mostrando los diffs o estructuras antes de tocar el espacio de trabajo.
+- Cada spec pertenece a la persona que la crea (`specs/<capa>/<persona>/`). No dejes que un agente edite las specs de la otra persona: para eso está el PR y la revisión cruzada.
 
 ---
 
@@ -71,4 +72,4 @@ Las decisiones de arquitectura y tecnología las toman los dos miembros del equi
 ---
 
 ## 6. Actualización de Memoria
-Al cerrar exitosamente cada hito o cambio arquitectónico aprobado, actualiza [`MEMORY.md`](../../MEMORY.md) para mantener el estado vivo del proyecto.
+Al cerrar exitosamente cada hito o cambio arquitectónico aprobado, actualiza [`MEMORY.md`](../../MEMORY.md) para mantener el estado vivo del proyecto. Los avances personales y las tareas de cada miembro se anotan en su `MEMORY.<persona>.local.md`, que es personal y no se versiona.

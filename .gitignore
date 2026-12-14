@@ -43,3 +43,8 @@ docs/datos-reales/*.csv
 
 # Enlaces locales de Claude Code a las skills de .agents/skills (junctions de Windows)
 .claude/skills/
+
+# Configuración local con secretos (RNF-10); solo se versionan los ficheros de ejemplo
+.env
+.env.*
+!.env.example

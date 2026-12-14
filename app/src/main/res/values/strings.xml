@@ -1,3 +1,235 @@
 <resources>
-    <string name="app_name">CarteleraCine</string>
+    <string name="app_name">Cartelera de Cine</string>
+
+    <!-- Campos comunes de autenticación -->
+    <string name="field_email">Correo electrónico</string>
+    <string name="field_email_placeholder">nombre@correo.com</string>
+    <string name="field_password">Contraseña</string>
+    <string name="show_password">Mostrar contraseña</string>
+    <string name="hide_password">Ocultar contraseña</string>
+    <string name="input_error_required">Este campo es obligatorio</string>
+    <string name="input_error_invalid_email">Escribe un correo válido</string>
+    <string name="input_error_too_short">Mínimo 8 caracteres</string>
+    <string name="input_error_too_long">Es demasiado largo</string>
+    <string name="input_error_email_taken">Este correo ya está registrado</string>
+    <string name="input_error_invalid">Este valor no es válido</string>
+    <string name="input_error_mismatch">Las contraseñas no coinciden</string>
+    <string name="error_network">No hay conexión. Comprueba tu red e inténtalo de nuevo.</string>
+    <string name="error_unexpected">Algo ha salido mal. Inténtalo de nuevo.</string>
+
+    <!-- Inicio de sesión -->
+    <string name="login_subtitle">Inicia sesión para reservar asientos y comprar tus entradas.</string>
+    <string name="login_forgot_password">¿Has olvidado tu contraseña?</string>
+    <string name="login_submit">Iniciar sesión</string>
+    <string name="login_or">o</string>
+    <string name="login_create_account">Crear una cuenta</string>
+    <string name="login_continue_as_guest">Seguir viendo la cartelera sin cuenta</string>
+    <string name="login_error_invalid_credentials">Correo o contraseña incorrectos</string>
+    <string name="login_password_changed">Contraseña cambiada. Inicia sesión con la nueva.</string>
+    <string name="login_error_admin_account">Esta cuenta es de administración: usa el panel web.</string>
+
+    <!-- Recuperación de contraseña -->
+    <string name="reset_request_title">Recuperar contraseña</string>
+    <string name="reset_request_subtitle">Escribe el correo de tu cuenta y te enviaremos un enlace para poner una contraseña nueva.</string>
+    <string name="reset_request_submit">Enviar correo</string>
+    <string name="reset_request_sent">Si hay una cuenta con ese correo, recibirás un mensaje con el enlace y el código. Caducan en 30 minutos.</string>
+    <string name="reset_request_have_code">Tengo un código</string>
+    <string name="reset_new_title">Contraseña nueva</string>
+    <string name="reset_new_subtitle">Escribe el código del correo y elige tu contraseña nueva.</string>
+    <string name="reset_new_code">Código del correo</string>
+    <string name="reset_new_password">Contraseña nueva</string>
+    <string name="reset_new_repeat">Repite la contraseña</string>
+    <string name="reset_new_submit">Guardar contraseña</string>
+    <string name="reset_new_invalid_code">El código no es válido: ha caducado o ya se ha usado.</string>
+    <string name="reset_new_request_another">Pedir otro correo</string>
+
+    <!-- Registro -->
+    <string name="back">Volver</string>
+    <string name="field_name">Nombre</string>
+    <string name="field_name_placeholder">Tu nombre</string>
+    <string name="register_title">Crear cuenta</string>
+    <string name="register_subtitle">Regístrate para comprar entradas y guardarlas en tu cuenta.</string>
+    <string name="register_password_hint">Mínimo 8 caracteres.</string>
+    <string name="register_submit">Crear cuenta</string>
+    <string name="register_go_to_login">¿Ya tienes cuenta? Inicia sesión</string>
+
+    <!-- Cuenta -->
+    <string name="account_title">Tu cuenta</string>
+    <string name="account_subtitle">Gestiona tu sesión o vuelve a la pantalla anterior.</string>
+    <string name="account_logout">Cerrar sesión</string>
+    <string name="account_open">Abrir tu cuenta</string>
+    <string name="account_sign_in">Entrar</string>
+    <string name="nav_catalog">Cartelera</string>
+    <string name="nav_tickets">Mis entradas</string>
+    <string name="nav_profile">Perfil</string>
+    <string name="profile_title">Perfil</string>
+    <string name="profile_role_customer">Cliente</string>
+    <string name="profile_role_worker">Trabajador</string>
+    <string name="profile_upcoming">Próximas entradas</string>
+    <string name="profile_history">Historial de compras</string>
+    <string name="profile_scan">Validar entradas</string>
+    <string name="profile_occupancy">Consultar aforo</string>
+
+    <!-- Selección de asientos -->
+    <string name="seats_screen">PANTALLA</string>
+    <string name="seat_available">libre</string>
+    <string name="seat_selected">seleccionado</string>
+    <string name="seat_taken">ocupado</string>
+    <string name="seat_description">Fila %1$s, asiento %2$d, %3$s</string>
+    <string name="retry">Reintentar</string>
+    <string name="seats_title">Escoger asiento</string>
+    <string name="seats_showtime">%1$s · %2$s</string>
+    <string name="seats_legend">Número: libre · ✓ seleccionado · ✕ ocupado</string>
+    <string name="seats_count">%1$d de %2$d asientos seleccionados</string>
+    <string name="seats_total">Total: %1$s</string>
+    <string name="seats_continue">Continuar al pago</string>
+    <string name="seats_empty">Esta sala no tiene asientos a la venta.</string>
+    <string name="seats_error_max">Puedes elegir 8 asientos como máximo.</string>
+    <string name="seats_error_unavailable">Algún asiento ya no está disponible</string>
+    <string name="seats_error_closed">La venta para esta sesión está cerrada.</string>
+    <string name="seats_error_not_found">Esta sesión ya no existe.</string>
+
+    <!-- Cartelera -->
+    <string name="catalog_title">Cartelera</string>
+    <string name="catalog_search">Buscar por título</string>
+    <string name="catalog_clear_search">Borrar búsqueda</string>
+    <string name="catalog_all_genres">Todos</string>
+    <string name="catalog_loading">Cargando cartelera…</string>
+    <string name="catalog_empty">Este cine no tiene películas disponibles.</string>
+    <string name="catalog_no_matches">No hay películas que coincidan</string>
+    <string name="catalog_clear_filters">Limpiar filtros</string>
+    <string name="catalog_cached_notice">Sin conexión: última cartelera guardada de %1$s.</string>
+    <string name="catalog_no_cache_title">Este cine no está disponible sin conexión</string>
+    <string name="catalog_no_cache_body">«%1$s» no tiene una cartelera guardada. Vuelve a intentarlo cuando recuperes la conexión.</string>
+    <string name="catalog_retry">Reintentar</string>
+    <string name="catalog_movie_meta">%1$d min · %2$s</string>
+    <string name="catalog_poster_description">Póster de %1$s</string>
+    <string name="catalog_choose_cinema">Cambiar de cine</string>
+    <string name="catalog_featured">DESTACADA</string>
+    <string name="catalog_see_showtimes">Ver sesiones</string>
+    <string name="catalog_now_showing">En cartelera</string>
+    <string name="catalog_duration">%1$d min</string>
+
+    <!-- Detalle de película -->
+    <string name="detail_showtimes">Sesiones</string>
+    <string name="detail_showtime_meta">%1$s · %2$s</string>
+    <string name="detail_sold_out">Agotada</string>
+    <string name="detail_synopsis">Sinopsis</string>
+    <string name="detail_movie_meta">%1$d min · Clasificación %2$s</string>
+    <string name="detail_empty_showtimes">No hay sesiones disponibles</string>
+    <string name="detail_poster_description">Póster de %1$s</string>
+    <string name="detail_title">Detalle de película</string>
+    <string name="detail_loading">Cargando película…</string>
+    <string name="detail_offline_notice">Sin conexión: no se pueden cargar las sesiones. Se muestran los datos guardados.</string>
+    <string name="detail_retry">Reintentar</string>
+    <string name="detail_not_found">Esta película ya no está disponible en este cine.</string>
+    <string name="detail_back_to_catalog">Volver a la cartelera</string>
+
+    <!-- Mis entradas -->
+    <string name="tickets_title">Mis entradas</string>
+    <string name="tickets_tab_upcoming">Próximas</string>
+    <string name="tickets_tab_history">Historial</string>
+    <string name="tickets_loading">Cargando entradas…</string>
+    <string name="tickets_empty_upcoming">No tienes entradas próximas.</string>
+    <string name="tickets_empty_history">Aún no has hecho ninguna compra.</string>
+    <string name="tickets_offline_notice">Sin conexión: se muestran las últimas entradas guardadas.</string>
+    <string name="tickets_retry">Reintentar</string>
+    <string name="tickets_back_to_catalog">Volver a la cartelera</string>
+    <string name="ticket_seat">Fila %1$s · Asiento %2$d</string>
+    <string name="ticket_field_cinema">Cine</string>
+    <string name="ticket_field_hall">Sala</string>
+    <string name="ticket_field_session">Sesión</string>
+    <string name="ticket_field_seat">Asiento</string>
+    <string name="ticket_available_offline">Disponible sin conexión</string>
+    <string name="ticket_qr_hint">Muestra este código al personal en la entrada de la sala.</string>
+    <string name="ticket_used_on">Usada el %1$s</string>
+    <string name="ticket_poster_description">Póster de %1$s</string>
+    <string name="ticket_detail_title">Entrada</string>
+    <string name="ticket_qr_description">Código QR de la entrada</string>
+    <string name="tickets_ticket_not_found">No se ha encontrado la entrada.</string>
+
+    <!-- Pago -->
+    <string name="payment_done_title">Compra confirmada</string>
+    <string name="payment_seats">Asientos: %1$s</string>
+    <string name="payment_view_tickets">Ver mis entradas</string>
+    <string name="payment_title">Pago simulado</string>
+    <string name="payment_test_mode">Modo de prueba · Sin cargos reales</string>
+    <plurals name="payment_tickets">
+        <item quantity="one">%1$d entrada × %2$s</item>
+        <item quantity="other">%1$d entradas × %2$s</item>
+    </plurals>
+    <string name="payment_card_title">Tarjeta de prueba</string>
+    <string name="payment_card_holder">Titular</string>
+    <string name="payment_card_number">Número de tarjeta</string>
+    <string name="payment_card_expiry">Caducidad</string>
+    <string name="payment_card_cvv">CVV de prueba</string>
+    <string name="payment_test_holder" translatable="false">Usuario de prueba</string>
+    <string name="payment_test_number" translatable="false">4242 4242 4242 4242</string>
+    <string name="payment_test_expiry" translatable="false">12 / 30</string>
+    <string name="payment_test_cvv" translatable="false">123</string>
+    <string name="payment_card_warning">Datos ficticios. No se realizará ningún cobro.</string>
+    <string name="payment_time_left">Tiempo para pagar: %1$d:%2$02d</string>
+    <string name="payment_pay">Simular pago · %1$s</string>
+    <string name="payment_expired">Tu reserva ha caducado y los asientos se han liberado.</string>
+    <string name="payment_back_to_seats">Volver a los asientos</string>
+    <string name="payment_unavailable">Ya no tenemos los datos de tu reserva.</string>
+
+    <!-- Escaneo de entradas -->
+    <string name="scan_permission_title">Permiso de cámara</string>
+    <string name="scan_permission_explanation">Para validar entradas hay que leer su código QR con la cámara.</string>
+    <string name="scan_permission_denied">Has denegado el permiso de cámara. Actívalo en los ajustes del dispositivo para poder escanear.</string>
+    <string name="scan_permission_allow">Permitir cámara</string>
+    <string name="scan_open_settings">Abrir ajustes</string>
+    <string name="scan_instruction">Apunta al QR de la entrada</string>
+    <string name="scan_validating">Validando la entrada…</string>
+    <string name="scan_camera_unavailable">Este dispositivo no tiene cámara para leer el QR.</string>
+    <string name="scan_camera_preview">Vista de la cámara para leer el código QR de la entrada</string>
+
+    <!-- Resultado de validación -->
+    <string name="validation_title">Validación de entrada</string>
+    <string name="validation_valid_title">Entrada válida</string>
+    <string name="validation_validated_at">Validada el %1$s</string>
+    <string name="validation_rejected_used_title">Entrada ya usada</string>
+    <string name="validation_rejected_time_title">Fuera de horario</string>
+    <string name="validation_showtime_starts">La sesión empieza a las %1$s</string>
+    <string name="validation_rejected_invalid_title">QR no válido</string>
+    <string name="validation_rejected_invalid_detail">El código no corresponde a ninguna entrada o está alterado.</string>
+    <string name="validation_rejected_request_title">No se pudo validar la entrada</string>
+    <string name="validation_scan_another">Escanear otra</string>
+    <string name="validation_view_occupancy">Ver aforo</string>
+    <string name="validation_movie_meta">%1$s · %2$s</string>
+    <string name="validation_hall">Sala: %1$s</string>
+    <string name="validation_session">Sesión: %1$s</string>
+    <string name="occupancy_sessions_title">Aforo</string>
+    <string name="occupancy_previous_day">Día anterior</string>
+    <string name="occupancy_next_day">Día siguiente</string>
+    <string name="occupancy_empty">No hay sesiones este día</string>
+    <string name="occupancy_cinema_unavailable">Cine no disponible. Elige otro cine para consultar el aforo.</string>
+    <string name="occupancy_loading">Cargando sesiones…</string>
+    <string name="occupancy_session_meta">%1$s · %2$s</string>
+    <string name="occupancy_select_cinema">Cine: %1$s</string>
+    <string name="occupancy_title">Aforo</string>
+    <string name="occupancy_refresh">Actualizar aforo</string>
+    <string name="occupancy_capacity">Capacidad</string>
+    <string name="occupancy_sold">Vendidas</string>
+    <string name="occupancy_validated">Validadas</string>
+    <string name="occupancy_remaining">Por llegar</string>
+    <string name="occupancy_updated_at">Actualizado a las %1$s</string>
+    <string name="occupancy_refresh_warning">No se pudo actualizar. Se reintentará en unos segundos.</string>
+    <string name="occupancy_not_found">Sesión no encontrada. Vuelve atrás y elige otra sesión.</string>
+    <string name="occupancy_loading_detail">Cargando el aforo…</string>
+    <string name="occupancy_offline">Se necesita conexión para consultar el aforo.</string>
+    <string name="reminder_channel_name">Recordatorios de sesión</string>
+    <string name="reminder_channel_description">Avisos una hora antes de la sesión de una entrada</string>
+    <string name="reminder_title">Tu sesión empieza en una hora</string>
+    <string name="loading">Cargando…</string>
+    <string name="ticket_reminder_label">Avisarme antes de la sesión</string>
+    <string name="ticket_reminder_unavailable">La sesión ya ha empezado o la entrada ya se usó.</string>
+    <string name="ticket_reminder_permission">No recibirás avisos: faltan los permisos de notificaciones.</string>
+    <string name="ticket_reminder_open_settings">Abrir ajustes</string>
+    <string name="ticket_share">Compartir</string>
+    <string name="ticket_share_chooser">Compartir entrada</string>
+    <string name="ticket_share_unavailable">Esta entrada ya se usó: su QR ya no sirve para entrar.</string>
+    <string name="ticket_share_preparing">Preparando la imagen…</string>
+    <string name="ticket_share_error">No se pudo compartir la entrada.</string>
 </resources>

@@ -14,5 +14,6 @@ agent: coordinador
    - Estados de interfaz (carga, éxito, vacío, error) y tipado estricto en Kotlin y TypeScript.
    - Acceso a PostgreSQL solo desde el backend.
    - Seguridad (sin secretos en el repositorio).
+   - Propiedad de las specs: cada persona escribe en su carpeta (`specs/<capa>/<persona>/`) y no edita las specs de la otra.
    - Sin fijar tecnologías que el equipo no haya acordado.
 3. Presenta al usuario la propuesta íntegra de cambios y espera aprobación explícita antes de escribir en disco. Cualquier cambio de la constitución debe estar acordado por los dos miembros del equipo.

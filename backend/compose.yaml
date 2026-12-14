@@ -1,0 +1,24 @@
+# Base de datos local para desarrollo (INF-03, ADR-019).
+# Levantar: docker compose up -d   ·   Borrarla con sus datos: docker compose down -v
+# Usuario y contraseña se leen de .env, con los mismos valores por defecto que application.yaml.
+name: cartelera
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: cartelera
+      POSTGRES_USER: ${DB_USER:-cartelera}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-cartelera}
+    ports:
+      - "5432:5432"
+    volumes:
+      - datos-postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  datos-postgres:

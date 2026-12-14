@@ -1,0 +1,35 @@
+/* Estilos globales del panel; el tema de Material está en material-theme.scss. */
+
+/* Campos como en los prototipos: etiqueta encima y caja rellena y redondeada. */
+.field-label {
+  margin-bottom: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.field-filled {
+  --mat-form-field-outlined-container-shape: 12px;
+  --mat-form-field-outlined-outline-color: var(--mat-sys-outline-variant);
+  --mat-form-field-outlined-hover-outline-color: var(--mat-sys-outline);
+  --mat-form-field-leading-icon-color: var(--mat-sys-on-surface-variant);
+  --mat-form-field-trailing-icon-color: var(--mat-sys-on-surface-variant);
+  width: 100%;
+}
+
+.field-filled .mat-mdc-text-field-wrapper {
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container-high);
+}
+
+/* Texto solo para el lector de pantalla (RNF-09). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
