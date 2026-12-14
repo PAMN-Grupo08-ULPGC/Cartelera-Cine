@@ -100,7 +100,15 @@ fun AppNavigation(
     }
     // Pestañas principales: cambiar de pestaña no apila pantallas y recupera su estado
     val openTab: (MainTab) -> Unit = { tab ->
-        if (canAccessRoute(tab.route, role)) {
+        if (tab == MainTab.CATALOG) {
+            // La cartelera es la base de la pila: se vuelve a ella. Restaurar su estado guardado
+            // devolvería la pila que tenía encima (la pestaña de entradas) y no se movería.
+            if (!navController.popBackStack(AppRoute.CATALOG, inclusive = false)) {
+                navController.navigate(AppRoute.CATALOG) {
+                    popUpTo(navController.graph.id) { inclusive = true }
+                }
+            }
+        } else if (canAccessRoute(tab.route, role)) {
             navController.navigate(tab.route) {
                 popUpTo(AppRoute.CATALOG) { saveState = true }
                 launchSingleTop = true
