@@ -29,7 +29,7 @@
 - **RF-14 (Aforo de una sesión)**: `GET /api/v1/showtimes/{showtimeId}/occupancy` devuelve `{ showtimeId, capacity, soldCount, validatedCount }`:
   - `capacity`: asientos de la sala de esa sesión.
   - `soldCount`: entradas vendidas, es decir, entradas emitidas por reservas **pagadas**. Las reservas sin pagar no cuentan como vendidas.
-  - `validatedCount`: entradas ya validadas (con hora de uso), siempre menor o igual que las vendidas.
+  - `validatedCount`: entradas con hora de uso **dentro de la ventana de validación** (desde 30 minutos antes del inicio hasta el fin de la película, la misma ventana que acepta la spec 003). Una validación posterior a la ventana no cuenta. Como la API no permite validar fuera de la ventana, en condiciones normales coincide con todas las entradas usadas.
 - **Acceso**: solo trabajadores. Sin sesión → `401`; con rol de cliente o administrador → `403`.
 - **Validaciones y feedback**:
   - `date` con un formato que no es una fecha válida (`2026-13-45`, `mañana`, etc.) → `400` `/problems/validation-failed`.
@@ -127,9 +127,11 @@ Rutas ya definidas en `docs/spec/openapi.yaml` (1.4.0); no se modifican:
 
 ---
 
-## 7. Dudas Abiertas para Clarificación (`/sdd-clarify`)
+## 7. Decisiones de clarificación
 
-1. **Vendidas**: ¿`soldCount` cuenta entradas (una por asiento pagado) o reservas pagadas?
-2. **Validadas**: ¿`validatedCount` cuenta entradas con hora de uso, aunque luego la sesión haya terminado?
-3. **Aforo de sesiones pasadas**: ¿se permite consultarlas o solo las futuras?
-4. **Fecha por defecto**: ¿hoy en la zona del cine (contrato) o la fecha del dispositivo?
+Respondidas por Alejandro el 2026-12-14.
+
+1. **Vendidas**: entradas emitidas, una por asiento pagado (opción A).
+2. **Validadas**: entradas con hora de uso, contando solo las validadas dentro de la ventana (30 minutos antes del inicio hasta el fin de la película); una validación posterior no cuenta (respuesta propia, matizando la opción A).
+3. **Aforo de sesiones pasadas**: se puede consultar cualquiera, pasada o futura (opción A).
+4. **Fecha por defecto**: hoy en la zona del cine (opción A).
