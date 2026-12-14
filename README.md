@@ -4,13 +4,7 @@ Aplicación móvil nativa en Android (Kotlin), con backend propio en Kotlin con 
 
 **Equipo**: Joel Morera Apaza y Alejandro Celis Hernández Delgado.
 
-> **Estado**: fase de implementación. El contrato de la API está acordado en [`docs/spec/openapi.yaml`](docs/spec/openapi.yaml). Los requisitos y casos de uso están en la [memoria](docs/memoria/memoria.tex); el stack y la arquitectura están en [MEMORY.md](MEMORY.md).
->
-> | Parte | Hecho | Siguiente |
-> | :--- | :--- | :--- |
-> | Backend | Infraestructura base (spec [`backend/Joel/001`](specs/backend/Joel/001-infraestructura-base/)): configuración, PostgreSQL con migraciones y datos de prueba, errores `problem+json`, validación, contraseñas, sesiones por token, autorización por rol, administrador inicial, `/health` con comprobación de la base de datos y registro de peticiones sin datos sensibles. Registro, inicio y cierre de sesión y perfil (spec [`backend/Joel/002`](specs/backend/Joel/002-registro-e-inicio-de-sesion/)). Mapa de asientos, reserva de 8 minutos sin ventas dobles, cancelación y liberación de reservas caducadas (spec [`backend/Joel/003`](specs/backend/Joel/003-reserva-de-asientos/)). Pago simulado con una entrada por asiento y su QR firmado, sin entradas duplicadas al reintentar (spec [`backend/Joel/004`](specs/backend/Joel/004-pago-de-la-reserva/)). Recuperación de contraseña por correo con un código de 30 minutos y un solo uso (spec [`backend/Joel/005`](specs/backend/Joel/005-recuperacion-de-contrasena/)). Cuentas de trabajador para el panel: alta con correo de bienvenida, lista, modificación, baja y reactivación (spec [`backend/Joel/006`](specs/backend/Joel/006-cuentas-de-trabajador/)) | «Mis entradas», validación por QR y aforo (HU-08, HU-09, HU-11) |
-> | App Android | Estructura base: tema, navegación por rol con pantallas provisionales, cliente de red y sesión en memoria | Pantallas de cada historia de usuario |
-> | Panel de administración | — | Crear el proyecto (HU-02) |
+> **Estado**: versión **1.0.1** publicada (etiqueta [`v1.0.1`](https://github.com/PAMN-Grupo08-ULPGC/Cartelera-Cine/releases/tag/v1.0.1)). Todas las historias de usuario están implementadas en la app, el backend y el panel, y el sistema está desplegado para la demostración (ver [Despliegue](#despliegue)). Los requisitos, el diseño, las pruebas y el proceso están en la [memoria](docs/memoria/memoria.tex); el contrato de la API, en [`docs/spec/openapi.yaml`](docs/spec/openapi.yaml), y las decisiones de arquitectura, en [MEMORY.md](MEMORY.md).
 
 ---
 
@@ -20,7 +14,7 @@ Ofrecer un recorrido completo desde la consulta de la cartelera hasta el acceso 
 
 ## Funcionalidades
 
-Previstas según los requisitos de la memoria (RF-01 a RF-17):
+Implementadas según los requisitos de la memoria (RF-01 a RF-17):
 
 - Cartelera visible sin iniciar sesión; para el resto de funciones hay que iniciar sesión.
 - Cartelera del cine más cercano según la ubicación, con selector para cambiar de cine.
@@ -38,17 +32,19 @@ Previstas según los requisitos de la memoria (RF-01 a RF-17):
 
 ## Capturas de pantalla
 
-Prototipos diseñados en Figma (todavía no son capturas de la app implementada):
+Capturas de la versión 1.0.1 (más en el apartado 3 de la memoria, junto con los prototipos de Figma y los cambios respecto a ellos):
 
-| Inicio de sesión | Cartelera | Detalle de película |
+| Cartelera | Detalle y sesiones | Selección de asientos |
 | :---: | :---: | :---: |
-| <img src="docs/memoria/figuras/mockups/03-iniciar-sesion.png" width="220" alt="Pantalla de inicio de sesión"> | <img src="docs/memoria/figuras/mockups/02-cartelera-registrado.png" width="220" alt="Cartelera de películas"> | <img src="docs/memoria/figuras/mockups/08-detalle-pelicula.png" width="220" alt="Detalle de película con sus sesiones"> |
+| <img src="docs/memoria/figuras/capturas/cartelera.png" width="220" alt="Cartelera con la película destacada y filtros por género"> | <img src="docs/memoria/figuras/capturas/detalle.png" width="220" alt="Detalle de película con sus sesiones"> | <img src="docs/memoria/figuras/capturas/asientos.png" width="220" alt="Mapa de la sala con dos asientos seleccionados"> |
 | **Pago simulado** | **Mis entradas** | **Entrada con QR** |
-| <img src="docs/memoria/figuras/mockups/07-pago-simulado.png" width="220" alt="Formulario de pago simulado"> | <img src="docs/memoria/figuras/mockups/05-mis-entradas.png" width="220" alt="Listado de mis entradas"> | <img src="docs/memoria/figuras/mockups/09-detalle-entrada.png" width="220" alt="Entrada con código QR"> |
-| **Registro** | **Cartelera sin sesión** | **Escáner del trabajador** |
-| <img src="docs/memoria/figuras/mockups/04-registro.png" width="220" alt="Formulario de registro"> | <img src="docs/memoria/figuras/mockups/01-cartelera-sin-registrar.png" width="220" alt="Cartelera sin iniciar sesión"> | <img src="docs/memoria/figuras/mockups/11-pantalla-camara.png" width="220" alt="Escáner de códigos QR"> |
-| **Selección de asientos** | **Resultado de validación** | **Menú de cuenta** |
-| <img src="docs/memoria/figuras/mockups/06-escoger-asiento.png" width="220" alt="Mapa de la sala para elegir butacas"> | <img src="docs/memoria/figuras/mockups/10-detalle-entrada-trabajador.png" width="220" alt="Resultado de validar una entrada"> | <img src="docs/memoria/figuras/mockups/12-menu-cuenta.png" width="220" alt="Menú de cuenta con cierre de sesión"> |
+| <img src="docs/memoria/figuras/capturas/pago.png" width="220" alt="Formulario de pago simulado"> | <img src="docs/memoria/figuras/capturas/mis-entradas.png" width="220" alt="Listado de entradas próximas"> | <img src="docs/memoria/figuras/capturas/entrada-qr.png" width="220" alt="Entrada con su código QR y el aviso previo"> |
+| **Sin conexión** | **Escáner del trabajador** | **Aforo de una sesión** |
+| <img src="docs/memoria/figuras/capturas/sin-conexion.png" width="220" alt="Cartelera guardada mostrada sin conexión"> | <img src="docs/memoria/figuras/capturas/escaneo.png" width="220" alt="Pantalla de escaneo de entradas"> | <img src="docs/memoria/figuras/capturas/aforo.png" width="220" alt="Capacidad, vendidas y validadas de una sesión"> |
+
+Panel de administración:
+
+<img src="docs/memoria/figuras/capturas/panel.png" width="660" alt="Lista de trabajadores en el panel de administración">
 
 ## Tecnologías
 
@@ -57,8 +53,9 @@ Prototipos diseñados en Figma (todavía no son capturas de la app implementada)
 | App | Android nativo con Kotlin y Jetpack Compose; Navigation Compose y Retrofit | Kotlin 2.2.10, Compose BOM 2026.02.01, Retrofit 3.0.0; SDK mínimo 28, objetivo 37 |
 | Backend | Kotlin con Ktor | Ktor 3.6.2, Kotlin 2.4.21, JDK 25 |
 | Base de datos | PostgreSQL | 18 |
-| Panel de administración | Angular (CRUD de trabajadores) | *Pendiente* |
-| Envío de correo | SMTP de una cuenta de Gmail con contraseña de aplicación | Recuperación de contraseña |
+| Panel de administración | Angular y Angular Material (CRUD de trabajadores) | Angular 21.2, TypeScript 5.9, Node.js 24 |
+| Envío de correo | SMTP de una cuenta de Gmail con contraseña de aplicación | Recuperación de contraseña y alta de trabajadores |
+| Despliegue | Render (backend en Docker), Neon (PostgreSQL) y Netlify (panel) | Capa gratuita |
 
 ## Arquitectura
 
@@ -108,7 +105,16 @@ Mientras una ruta no esté en el backend de `develop`, la app puede usar un serv
 
 ### Panel de administración
 
-*Pendiente.* Incluirá los requisitos, la configuración necesaria y los pasos para arrancarlo.
+Necesitas Node.js 24 y el backend arrancado. Desde la carpeta `admin/`:
+
+1. Instala las dependencias: `npm ci`.
+2. Arranca el panel: `npm start`. Se abre en `http://localhost:4200` y reenvía las peticiones `/api` al backend de `http://localhost:8080` (`proxy.conf.json`), así que no hace falta configurar CORS.
+3. Inicia sesión con el administrador de `ADMIN_EMAIL` y `ADMIN_PASSWORD` del `.env` del backend.
+
+| Acción | Comando (desde `admin/`) |
+| :--- | :--- |
+| Tests (Vitest) | `npm test` |
+| Compilación de producción | `npx ng build` (en `dist/cartelera-admin/browser`) |
 
 ### Integración continua
 
@@ -118,16 +124,64 @@ GitHub Actions comprueba cada pull request y cada push a `main` y `develop`, sol
 | :--- | :--- | :--- | :--- |
 | [Backend](.github/workflows/backend.yml) | `backend/` | Tests y JAR ejecutable | `backend-jar` |
 | [App Android](.github/workflows/android.yml) | `app/` y el build de Gradle | Tests unitarios y APK de debug | `app-debug-apk` |
+| [Panel de administración](.github/workflows/admin.yml) | `admin/` | Tests y compilación | — |
 
 Los artefactos se descargan durante 7 días desde la página de cada ejecución en la pestaña *Actions*.
 
+### Despliegue
+
+El sistema está desplegado en servicios con capa gratuita para la demostración:
+
+| Parte | Servicio | Dirección |
+| :--- | :--- | :--- |
+| Backend | Render, imagen Docker de [`backend/Dockerfile`](backend/Dockerfile), configurado en [`render.yaml`](render.yaml) | `https://cartelera-cine-api.onrender.com/api/v1/health` |
+| Base de datos | Neon (PostgreSQL gestionado) | Solo accesible desde el backend |
+| Panel | Netlify, configurado en [`netlify.toml`](netlify.toml) | `https://cartelera-cine-admin.netlify.app` |
+
+Render vuelve a desplegar el backend con cada versión publicada en `main`. Las credenciales se configuran como variables de entorno en cada servicio y no están en el repositorio. El backend gratuito se suspende tras unos 15 minutos sin peticiones (la primera tarda alrededor de un minuto) y no puede enviar correo por SMTP, así que los correos se escriben en su registro. Los pasos están en [`docs/despliegue.md`](docs/despliegue.md).
+
+Para usar la app contra el despliegue, añade a `local.properties` la línea `api.baseUrl=https://cartelera-cine-api.onrender.com/api/v1/` y genera la APK con `./gradlew assembleDebug`.
+
 ## Librerías, recursos y licencias
 
-*Pendiente.* Se listarán las librerías, recursos gráficos y fragmentos reutilizados con su fuente y licencia.
+Todas las dependencias se descargan con Gradle o npm; no se ha copiado código de terceros en el repositorio.
+
+| Parte | Librería | Versión | Licencia |
+| :--- | :--- | :--- | :--- |
+| App | AndroidX (Core, Activity, Lifecycle, Navigation Compose), Jetpack Compose y Material 3 | BOM 2026.02.01, Navigation 2.10.2 | Apache 2.0 |
+| App | Retrofit y OkHttp | 3.0.0 | Apache 2.0 |
+| App | kotlinx.serialization y kotlinx.coroutines | 1.9.0 y 1.10.2 | Apache 2.0 |
+| App | Coil (carga de carteles) | 3.3.0 | Apache 2.0 |
+| App | ZXing Core (dibujar el QR) | 3.5.3 | Apache 2.0 |
+| App | CameraX | 1.7.0 | Apache 2.0 |
+| App | ML Kit Barcode Scanning (leer el QR) | 17.3.0 | Términos de servicio de ML Kit (Google) |
+| Backend | Ktor | 3.6.2 | Apache 2.0 |
+| Backend | Exposed | 1.6.1 | Apache 2.0 |
+| Backend | HikariCP | 7.1.0 | Apache 2.0 |
+| Backend | Flyway | 13.13.0 | Apache 2.0 |
+| Backend | Driver JDBC de PostgreSQL | 42.7.15 | BSD-2-Clause |
+| Backend | Password4j (Argon2id) | 1.8.4 | Apache 2.0 |
+| Backend | Angus Mail | 2.0.5 | EPL 2.0 / GPL 2.0 con excepción de Classpath |
+| Backend | Logback | 1.6.8 | EPL 1.0 / LGPL 2.1 |
+| Backend (tests) | Testcontainers | 2.0.5 | MIT |
+| Panel | Angular, Angular CDK y Angular Material | 21.2 | MIT |
+| Panel | RxJS | 7.8 | Apache 2.0 |
+| Panel (tests) | Vitest y jsdom | 4.0 y 28 | MIT |
+
+**Recursos gráficos:**
+
+- Carteles de las películas: se cargan desde el servicio de imágenes de [The Movie Database (TMDB)](https://www.themoviedb.org). *This product uses the TMDB API but is not endorsed or certified by TMDB.* Los datos de las películas y los cines son de prueba.
+- Iconos de la app y del panel: Material Icons / Material Symbols de Google (Apache 2.0).
+- Tipografías del panel: Inter y Space Grotesk, de Google Fonts (SIL Open Font License 1.1). La app usa la tipografía del sistema.
+- Prototipos: diseñados por el equipo en Figma ([`docs/memoria/figuras/mockups/`](docs/memoria/figuras/mockups/)).
 
 ## Versión entregada
 
-*Pendiente.* Se identificará mediante una etiqueta o *release* de GitHub y su commit.
+| Versión | Etiqueta | Commit |
+| :--- | :--- | :--- |
+| 1.0.1 | [`v1.0.1`](https://github.com/PAMN-Grupo08-ULPGC/Cartelera-Cine/releases/tag/v1.0.1) | `e1c3df5fd74def1fa53524d932bd4d60a49c7c03` |
+
+Las versiones se publican en `main` con una etiqueta `vX.Y.Z` (SemVer) siguiendo Gitflow; el historial está en la [lista de etiquetas](https://github.com/PAMN-Grupo08-ULPGC/Cartelera-Cine/tags).
 
 ---
 
@@ -137,7 +191,7 @@ Los artefactos se descargan durante 7 días desde la página de cada ejecución 
 .agents/         → agentes, comandos y skills del flujo SDD asistido por IA
 app/             → proyecto Android (Kotlin)
 backend/         → servidor Ktor (proyecto Gradle independiente)
-admin/           → panel de administración web (Angular; proyecto pendiente de crear)
+admin/           → panel de administración web (Angular)
 docs/            → enunciado, memoria, diagramas, datos de prueba, constitución y contratos (ver docs/README.md)
 specs/           → especificaciones por capa y persona (specs/backend/<persona>/, specs/app/<persona>/, specs/admin/<persona>/), cada una con su <numero>-<nombre>/ y sus spec.md, plan.md y tasks.md
 AGENTS.md        → reglas siempre activas para los asistentes de IA
