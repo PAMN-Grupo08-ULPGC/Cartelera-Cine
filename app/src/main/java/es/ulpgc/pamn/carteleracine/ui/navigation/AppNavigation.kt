@@ -1,7 +1,11 @@
 package es.ulpgc.pamn.carteleracine.ui.navigation
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -17,9 +21,11 @@ import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import es.ulpgc.pamn.carteleracine.CarteleraApplication
 import es.ulpgc.pamn.carteleracine.data.booking.Checkout
+import es.ulpgc.pamn.carteleracine.data.remote.dto.Role
 import es.ulpgc.pamn.carteleracine.data.session.SessionStore
 import es.ulpgc.pamn.carteleracine.ui.catalog.CatalogScreen
 import es.ulpgc.pamn.carteleracine.ui.detail.MovieDetailScreen
@@ -28,6 +34,7 @@ import es.ulpgc.pamn.carteleracine.ui.login.LoginScreen
 import es.ulpgc.pamn.carteleracine.ui.passwordreset.NewPasswordScreen
 import es.ulpgc.pamn.carteleracine.ui.passwordreset.RequestResetScreen
 import es.ulpgc.pamn.carteleracine.ui.payment.PaymentScreen
+import es.ulpgc.pamn.carteleracine.ui.profile.ProfileScreen
 import es.ulpgc.pamn.carteleracine.ui.register.RegisterScreen
 import es.ulpgc.pamn.carteleracine.ui.seats.SeatSelectionScreen
 import es.ulpgc.pamn.carteleracine.ui.tickets.MyTicketsScreen
@@ -91,14 +98,36 @@ fun AppNavigation(
             popUpTo(AppRoute.ROOT_GRAPH) { inclusive = false }
         }
     }
+    // Pestañas principales: cambiar de pestaña no apila pantallas y recupera su estado
+    val openTab: (MainTab) -> Unit = { tab ->
+        if (canAccessRoute(tab.route, role)) {
+            navController.navigate(tab.route) {
+                popUpTo(AppRoute.CATALOG) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        } else {
+            navigateTo(tab.route)  // sin sesión lleva al inicio de sesión
+        }
+    }
+    val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
+    val selectedTab = mainTabFor(currentRoute)?.takeIf { role != Role.WORKER }
+    // Sin insets propios: cada pantalla aplica los suyos y la barra inferior, los de la navegación del sistema
+    Scaffold(
+        contentWindowInsets = WindowInsets(0),
+        bottomBar = { if (selectedTab != null) MainBottomBar(selectedTab, openTab) },
+    ) { innerPadding ->
     NavHost(
         navController = navController,
         startDestination = startDestination,
         route = AppRoute.ROOT_GRAPH,
+        modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
     ) {
         composable(AppRoute.CATALOG) {
             CatalogScreen(
                 onMovieSelected = { movieId -> navigateTo(AppRoute.movieDetail(movieId)) },
+                isLoggedIn = role != null,
+                onAccount = { navigateTo(if (role == null) AppRoute.LOGIN else AppRoute.PROFILE) },
             )
         }
         composable(AppRoute.LOGIN) {
@@ -206,7 +235,7 @@ fun AppNavigation(
         }
         composable(AppRoute.UPCOMING_TICKETS) {
             MyTicketsScreen(
-                onBack = { navController.popBackStack() },
+                onBack = null,  // es una pestaña principal
                 onTicketSelected = { id -> navigateTo(AppRoute.ticketDetail(id)) },
                 onLoginRequired = { navigateTo(AppRoute.LOGIN) },
                 onRoleHome = { navigateTo(initialRouteFor(role)) },
@@ -216,7 +245,7 @@ fun AppNavigation(
         composable(AppRoute.PURCHASE_HISTORY) {
             MyTicketsScreen(
                 initialTab = TicketsTab.HISTORY,
-                onBack = { navController.popBackStack() },
+                onBack = null,
                 onTicketSelected = { id -> navigateTo(AppRoute.ticketDetail(id)) },
                 onLoginRequired = { navigateTo(AppRoute.LOGIN) },
                 onRoleHome = { navigateTo(initialRouteFor(role)) },
@@ -234,7 +263,14 @@ fun AppNavigation(
             )
         }
         composable(AppRoute.PROFILE) {
-            PlaceholderDestination("Perfil")
+            ProfileScreen(
+                onUpcomingTickets = { openTab(MainTab.TICKETS) },
+                onPurchaseHistory = { navigateTo(AppRoute.PURCHASE_HISTORY) },
+                onScan = { navController.popBackStack(AppRoute.WORKER_SCAN, inclusive = false) },
+                onOccupancy = { navigateTo(AppRoute.WORKER_OCCUPANCY) },
+                // El cliente llega por la barra inferior; el trabajador, desde el escáner
+                onBack = if (role == Role.WORKER) ({ navController.popBackStack() }) else null,
+            )
         }
         composable(AppRoute.WORKER_SCAN) {
             WorkerScanScreen(
@@ -243,6 +279,7 @@ fun AppNavigation(
                 onRoleHome = { navigateTo(initialRouteFor(role)) },
                 onResult = { navController.navigate(AppRoute.VALIDATION_RESULT) },
                 onAforo = { navigateTo(AppRoute.WORKER_OCCUPANCY) },
+                onAccount = { navigateTo(AppRoute.PROFILE) },
             )
         }
         composable(AppRoute.WORKER_OCCUPANCY) { entry ->
@@ -291,6 +328,7 @@ fun AppNavigation(
                 onRoleHome = { navigateTo(initialRouteFor(role)) },
             )
         }
+    }
     }
     // Después del NavHost, para que el grafo ya exista cuando la app arranca desde el enlace
     LaunchedEffect(resetCode) {
