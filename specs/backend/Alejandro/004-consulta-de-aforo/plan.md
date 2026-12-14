@@ -1,6 +1,6 @@
 # Plan técnico backend/Alejandro/004: Consulta de aforo
 
-> **Estado**: Borrador (Gate 2 pendiente)
+> **Estado**: Gate 2 aprobado (2026-12-14)
 > **Spec**: [`spec.md`](spec.md) (Gate 1 aprobado el 2026-12-14)
 > **Issue**: #50 (cerrada con la app)
 > **Arquitectura**: Ktor + Exposed + PostgreSQL, DI a mano (ADR-020) y `dbQuery` en todo acceso (RNF-02). Sin cambios en `docs/spec/openapi.yaml` (1.4.0) ni migraciones.
@@ -87,14 +87,10 @@ Se registra en `configureApplication`.
 - `.\gradlew.bat test` (Docker Desktop abierto) y `.\gradlew.bat build`.
 - Prueba de humo con el servidor real y el trabajador del seed.
 
-## 6. Decisiones que necesitan aprobación (Gate 2)
+## 6. Decisiones aprobadas (Gate 2)
 
-1. **Dónde va el código**:
-   - **Opción A (recomendada)**: un paquete nuevo `occupancy/` con las dos rutas, sus DTO, su repositorio y su servicio: es la sección «staff» del contrato y no se mezcla con el catálogo público.
-   - **Opción B**: repartirlo entre `catalog/` (sesiones) y `tickets/` (aforo).
-2. **Cálculo del aforo**:
-   - **Opción A (recomendada)**: tres consultas simples (capacidad, vendidas, validadas) dentro de una transacción.
-   - **Opción B**: una consulta agregada con subconsultas.
-3. **Id mal formado**:
-   - **Opción A (recomendada)**: `400`, como en la spec 001 de este backend.
-   - **Opción B**: `404` genérico, como documenta `parseUuid`.
+Aprobadas el 2026-12-14 (todas las opciones recomendadas).
+
+1. **Código**: paquete nuevo `occupancy/` con las dos rutas, DTO, repositorio y servicio.
+2. **Aforo**: tres consultas simples dentro de una transacción.
+3. **Id mal formado**: `400`.
