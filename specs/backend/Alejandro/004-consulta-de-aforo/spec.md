@@ -1,6 +1,6 @@
 # Spec 004: Consulta de aforo (backend)
 
-> **Estado**: Borrador (Gate 1 pendiente)
+> **Estado**: Gate 1 aprobado (2026-12-14)
 > **Fecha**: 2026-12-14
 > **Trazabilidad**: HU-11 · RF-14 · RNF-02 · RNF-07 · CU-02 (según `docs/memoria/memoria.tex`)
 > **Capa**: backend · **Persona**: Alejandro
