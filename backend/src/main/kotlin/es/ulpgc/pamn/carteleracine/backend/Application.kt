@@ -31,6 +31,9 @@ import es.ulpgc.pamn.carteleracine.backend.errors.AppJson
 import es.ulpgc.pamn.carteleracine.backend.errors.configureErrorHandling
 import es.ulpgc.pamn.carteleracine.backend.health.healthRoutes
 import es.ulpgc.pamn.carteleracine.backend.tickets.QrCodeSigner
+import es.ulpgc.pamn.carteleracine.backend.tickets.TicketRepository
+import es.ulpgc.pamn.carteleracine.backend.tickets.TicketService
+import es.ulpgc.pamn.carteleracine.backend.tickets.ticketRoutes
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationStopping
@@ -69,8 +72,10 @@ fun Application.configureApplication(clock: Clock, emailSender: EmailSender? = n
     val sessions = SessionRepository(database, clock)
     val users = UserRepository(database)
     val auth = AuthService(database, users, sessions)
-    val bookings = BookingService(database, BookingRepository(), clock, QrCodeSigner(config.qrSecret))
+    val qrSigner = QrCodeSigner(config.qrSecret)
+    val bookings = BookingService(database, BookingRepository(), clock, qrSigner)
     val catalog = CatalogService(CatalogRepository(database, clock), clock)
+    val tickets = TicketService(TicketRepository(database), qrSigner, clock)
     val expiredBookingsJob = launchExpiredBookingsJob(RELEASE_INTERVAL) { bookings.releaseExpired() }   // RF-11
     val sender = emailSender ?: config.email?.let(::SmtpEmailSender) ?: LogEmailSender
     val resetCodes = PasswordResetRepository()   // la comparten la recuperación y el alta de trabajadores
@@ -97,6 +102,7 @@ fun Application.configureApplication(clock: Clock, emailSender: EmailSender? = n
         route(API_PREFIX) {
             healthRoutes(database)
             catalogRoutes(catalog)
+            ticketRoutes(tickets)
             authRoutes(auth)
             passwordResetRoutes(resetRequests, passwordResets)
             workerRoutes(workers)
