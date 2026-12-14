@@ -131,8 +131,10 @@ Ruta ya definida en `docs/spec/openapi.yaml` (1.4.0); no se modifica:
 
 ---
 
-## 7. Dudas Abiertas para Clarificación (`/sdd-clarify`)
+## 7. Decisiones de clarificación
 
-1. **QR auténtico de una entrada inexistente**: ¿`422` inválido (mismo mensaje que un QR falso) o `404`?
-2. **Entrada usada y fuera de horario a la vez**: ¿qué error se devuelve primero?
-3. **Trabajador inactivo**: un trabajador dado de baja no puede iniciar sesión (ya lo cubre la autenticación); ¿hay que volver a comprobarlo al validar?
+Respondidas por Alejandro el 2026-12-14 (todas las opciones recomendadas).
+
+1. **QR auténtico de una entrada inexistente**: `422 /problems/ticket-invalid`, el mismo mensaje que un QR falso.
+2. **Entrada usada y fuera de horario**: prevalece el error de ya usada.
+3. **Trabajador inactivo**: no se comprueba de nuevo al validar; su sesión ya se cierra al darlo de baja.
