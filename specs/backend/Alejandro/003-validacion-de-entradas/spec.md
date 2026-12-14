@@ -1,6 +1,6 @@
 # Spec 003: Validación de entradas por QR (backend)
 
-> **Estado**: Borrador (Gate 1 pendiente)
+> **Estado**: Gate 1 aprobado (2026-12-14)
 > **Fecha**: 2026-12-14
 > **Trazabilidad**: HU-09 · RF-10 · RNF-05 · RNF-08 · CU-02 (según `docs/memoria/memoria.tex`) · ADR-017
 > **Capa**: backend · **Persona**: Alejandro
