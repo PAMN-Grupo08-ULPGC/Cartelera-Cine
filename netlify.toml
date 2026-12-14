@@ -1,0 +1,24 @@
+# Despliegue del panel de administración en Netlify (ADR-027). Guía: docs/despliegue.md
+
+[build]
+  base = "admin"
+  command = "npm ci && npx ng build"
+  publish = "dist/cartelera-admin/browser"   # relativo a base
+
+[build.environment]
+  NODE_VERSION = "24"   # ADR-026
+
+# El panel llama a la API con la ruta relativa /api/v1: Netlify la reenvía al backend de Render.
+# Así el navegador ve un solo dominio y el backend no necesita CORS.
+# Si Render da otra dirección al servicio, cámbiala aquí.
+[[redirects]]
+  from = "/api/*"
+  to = "https://cartelera-cine-api.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+# Rutas de Angular: al recargar una página del panel se sirve index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

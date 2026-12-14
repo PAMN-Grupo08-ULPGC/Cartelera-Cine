@@ -1,0 +1,33 @@
+# Blueprint de Render para el backend (ADR-027). Guía: docs/despliegue.md
+# La base de datos está en Neon, así que aquí solo hay un servicio web.
+services:
+  - type: web
+    name: cartelera-cine-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: frankfurt                # misma región que la base de datos de Neon
+    healthCheckPath: /api/v1/health
+    autoDeploy: true                 # se vuelve a desplegar con cada push a la rama elegida
+    envVars:
+      # Conexión a Neon: jdbc:postgresql://<host>/<base>?sslmode=require
+      - key: DB_URL
+        sync: false                  # sync: false → Render la pide al crear el servicio
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_POOL_SIZE
+        value: "5"
+      # Datos de prueba (cines, películas, sesiones y cuentas de prueba) para la demo
+      - key: SEED_DATA_ENABLED
+        value: "true"
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: QR_SECRET
+        generateValue: true          # Render genera una clave aleatoria
+      - key: PASSWORD_RESET_URL
+        value: cartelera://restablecer-contrasena
