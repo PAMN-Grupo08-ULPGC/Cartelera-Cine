@@ -1,6 +1,14 @@
 package es.ulpgc.pamn.carteleracine.ui.seats
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,13 +42,20 @@ private val CELL_SIZE = 48.dp       // área táctil mínima (RNF-09); la sala s
 @Composable
 fun SeatMapView(seatMap: SeatMap, selectedIds: Set<String>, onSeatClick: (Seat) -> Unit, modifier: Modifier = Modifier) {
     val seatsByPosition = seatMap.seats.associateBy { it.gridRow to it.gridColumn }
-    Column(modifier = modifier.horizontalScroll(rememberScrollState())) {
-        Text(stringResource(R.string.seats_screen), style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(start = CELL_SIZE, bottom = 8.dp))
+    val scrollState = rememberScrollState()  // si la sala no cabe, se abre por la izquierda: con las letras de fila
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(stringResource(R.string.seats_screen), style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Column(Modifier.horizontalScroll(scrollState)) {
+        // La pantalla ocupa el ancho de los asientos (sin la columna de letras)
+        ScreenBar(Modifier.padding(start = CELL_SIZE, top = 6.dp, bottom = 12.dp).width(CELL_SIZE * seatMap.gridColumns))
         for (gridRow in 1..seatMap.gridRows) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val rowName = seatMap.seats.firstOrNull { it.gridRow == gridRow }?.row.orEmpty()
-                Box(Modifier.size(CELL_SIZE), contentAlignment = Alignment.Center) { Text(rowName) }
+                Box(Modifier.size(CELL_SIZE), contentAlignment = Alignment.Center) {
+                    Text(rowName, style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 for (gridColumn in 1..seatMap.gridColumns) {
                     val seat = seatsByPosition[gridRow to gridColumn]
                     if (seat == null) Box(Modifier.size(CELL_SIZE))
@@ -48,6 +63,7 @@ fun SeatMapView(seatMap: SeatMap, selectedIds: Set<String>, onSeatClick: (Seat) 
                 }
             }
         }
+    }
     }
 }
 
@@ -70,11 +86,17 @@ private fun SeatCell(seat: Seat, isSelected: Boolean, onClick: (Seat) -> Unit) {
             .padding(4.dp)
             .toggleable(isSelected, enabled = isAvailable, role = Role.Checkbox) { onClick(seat) }
             .semantics { contentDescription = description },
-        shape = MaterialTheme.shapes.small,
+        // Esquinas de arriba más redondeadas: recuerda al respaldo de una butaca
+        shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp, bottomStart = 6.dp, bottomEnd = 6.dp),
         color = when {
             isSelected -> colors.primary
-            isAvailable -> colors.surfaceVariant
-            else -> colors.surface
+            isAvailable -> colors.surfaceContainerHighest
+            else -> colors.surfaceContainerLow
+        },
+        contentColor = when {
+            isSelected -> colors.onPrimary
+            isAvailable -> colors.onSurface
+            else -> colors.onSurfaceVariant.copy(alpha = 0.6f)
         },
         border = if (isAvailable) null else BorderStroke(1.dp, colors.outline),
     ) {
@@ -85,9 +107,21 @@ private fun SeatCell(seat: Seat, isSelected: Boolean, onClick: (Seat) -> Unit) {
                     isAvailable -> seat.number.toString()
                     else -> "✕"
                 },
+                style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.clearAndSetSemantics {},     // TalkBack ya lee la descripción
             )
         }
+    }
+}
+
+/** Pantalla de la sala: una barra luminosa que se desvanece hacia la sala. */
+@Composable
+private fun ScreenBar(modifier: Modifier = Modifier) {
+    val accent = MaterialTheme.colorScheme.primary
+    Column(modifier) {
+        Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(accent))
+        Box(Modifier.fillMaxWidth().height(18.dp)
+            .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.25f), Color.Transparent))))
     }
 }
 

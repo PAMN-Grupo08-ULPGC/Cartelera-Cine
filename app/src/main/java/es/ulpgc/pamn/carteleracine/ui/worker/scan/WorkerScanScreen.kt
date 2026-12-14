@@ -38,6 +38,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import es.ulpgc.pamn.carteleracine.R
 import es.ulpgc.pamn.carteleracine.ui.components.PrimaryButton
 
@@ -48,6 +55,7 @@ fun WorkerScanScreen(
     onRoleHome: () -> Unit,
     onResult: () -> Unit,
     onAforo: () -> Unit,
+    onAccount: () -> Unit = {},
     scanner: @Composable (Boolean, (String) -> Unit) -> Unit = { enabled, onQrCode ->
         QrScannerView(enabled = enabled, onQrCode = onQrCode)
     },
@@ -108,6 +116,7 @@ fun WorkerScanScreen(
         scanner = scanner,
         onQrCode = viewModel::onQrDetected,
         onAforo = onAforo,
+        onAccount = onAccount,
     )
 }
 
@@ -121,6 +130,7 @@ internal fun WorkerScanContent(
     scanner: @Composable (Boolean, (String) -> Unit) -> Unit,
     onQrCode: (String) -> Unit,
     onAforo: () -> Unit,
+    onAccount: () -> Unit = {},
 ) {
     when {
         !hasCamera -> ScanMessage(stringResource(R.string.scan_camera_unavailable))
@@ -135,6 +145,7 @@ internal fun WorkerScanContent(
             scanner = scanner,
             onQrCode = onQrCode,
             onAforo = onAforo,
+            onAccount = onAccount,
         )
     }
 }
@@ -146,11 +157,16 @@ private fun ScanContent(
     scanner: @Composable (Boolean, (String) -> Unit) -> Unit,
     onQrCode: (String) -> Unit,
     onAforo: () -> Unit,
+    onAccount: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
         scanner(scanning, onQrCode)
+        // Franja oscura para leer la cabecera sobre la imagen de la cámara
         Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth()
+                .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.75f), Color.Transparent)))
+                .statusBarsPadding()
+                .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -165,6 +181,9 @@ private fun ScanContent(
                     text = stringResource(R.string.occupancy_sessions_title),
                     modifier = Modifier.padding(start = 8.dp),
                 )
+            }
+            FilledTonalIconButton(onClick = onAccount, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Outlined.Person, contentDescription = stringResource(R.string.account_open))
             }
         }
         if (validating) {

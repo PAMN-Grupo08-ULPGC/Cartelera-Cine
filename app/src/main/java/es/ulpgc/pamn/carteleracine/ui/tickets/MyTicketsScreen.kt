@@ -30,6 +30,9 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import es.ulpgc.pamn.carteleracine.ui.components.PosterImage
+import es.ulpgc.pamn.carteleracine.ui.components.Pill
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -61,7 +64,7 @@ fun purchaseCardTag(id: String) = "purchase-$id"
 
 @Composable
 fun MyTicketsScreen(
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     onTicketSelected: (String) -> Unit,
     onLoginRequired: () -> Unit,
     onRoleHome: () -> Unit,
@@ -98,7 +101,7 @@ fun MyTicketsScreen(
 @Composable
 fun MyTicketsContent(
     uiState: MyTicketsUiState,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     onTabSelected: (TicketsTab) -> Unit,
     onRetryUpcoming: () -> Unit,
     onRetryHistory: () -> Unit,
@@ -112,7 +115,7 @@ fun MyTicketsContent(
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            PrimaryTabRow(selectedTabIndex = uiState.tab.ordinal) {
+            PrimaryTabRow(selectedTabIndex = uiState.tab.ordinal, containerColor = MaterialTheme.colorScheme.background) {
                 TicketsTab.entries.forEach { tab ->
                     Tab(
                         selected = uiState.tab == tab,
@@ -255,22 +258,27 @@ private fun TicketCard(ticket: Ticket, onClick: () -> Unit) {
             .testTag(ticketCardTag(ticket.id))
             .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        shape = MaterialTheme.shapes.medium,
+        shape = MaterialTheme.shapes.large,
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            AsyncImage(
-                model = ticket.posterUrl,
-                contentDescription = stringResource(
-                    R.string.ticket_poster_description,
-                    ticket.movieTitle,
-                ),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.size(56.dp).clip(MaterialTheme.shapes.small),
+            PosterImage(
+                url = ticket.posterUrl,
+                title = ticket.movieTitle,
+                contentDescription = stringResource(R.string.ticket_poster_description, ticket.movieTitle),
+                showTitleOnFallback = false,
+                modifier = Modifier.size(width = 72.dp, height = 108.dp).clip(MaterialTheme.shapes.medium),
             )
             Column(
-                Modifier.padding(start = 12.dp).weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                Modifier.padding(start = 14.dp).weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
+                val isUsed = ticket.status == TicketStatus.USED
+                Pill(
+                    text = statusLabel(ticket.status),
+                    contentColor = if (isUsed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.tertiary,
+                    containerColor = if (isUsed) MaterialTheme.colorScheme.surfaceContainerHighest
+                    else MaterialTheme.colorScheme.tertiaryContainer,
+                )
                 Text(
                     ticket.movieTitle,
                     style = MaterialTheme.typography.titleMedium,
@@ -280,25 +288,22 @@ private fun TicketCard(ticket: Ticket, onClick: () -> Unit) {
                 Text(
                     "${ticket.cinemaName} · ${ticket.hallName}",
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(formatSession(ticket.startsAt), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary)
-                Text(
-                    stringResource(R.string.ticket_seat, ticket.seat.row, ticket.seat.number),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                Text(
-                    text = statusLabel(ticket.status),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (ticket.status == TicketStatus.USED) {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    } else {
-                        MaterialTheme.colorScheme.primary
-                    },
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(formatSession(ticket.startsAt), style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary)
+                    Pill(
+                        stringResource(R.string.ticket_seat, ticket.seat.row, ticket.seat.number),
+                        contentColor = MaterialTheme.colorScheme.primary,
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    )
+                }
             }
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

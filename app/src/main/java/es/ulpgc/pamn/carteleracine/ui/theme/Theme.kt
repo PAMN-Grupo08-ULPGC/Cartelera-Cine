@@ -1,6 +1,5 @@
 package es.ulpgc.pamn.carteleracine.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -11,19 +10,30 @@ import androidx.compose.ui.graphics.Color
 private val DarkColorScheme = darkColorScheme(
     primary = Sky,
     onPrimary = Ink,
-    primaryContainer = Color(0xFF20313E),
+    primaryContainer = SkyDeep,
     onPrimaryContainer = Sky,
-    secondary = Mist,
+    secondary = Amber,
     onSecondary = Ink,
+    secondaryContainer = SkyDeep,       // chips y pestañas seleccionadas
+    onSecondaryContainer = Sky,
     tertiary = Success,
     onTertiary = Ink,
+    tertiaryContainer = SuccessDeep,
+    onTertiaryContainer = Success,
     background = Ink,
-    onBackground = Color.White,
-    surface = InkSurface,
-    onSurface = Color.White,
+    onBackground = Cloud,
+    surface = Ink,
+    onSurface = Cloud,
     surfaceVariant = Field,
     onSurfaceVariant = Mist,
-    surfaceContainer = InkSurfaceHigh,
+    surfaceTint = Sky,
+    surfaceDim = Ink,
+    surfaceBright = InkSurfaceHighest,
+    surfaceContainerLowest = Ink,
+    surfaceContainerLow = InkLow,
+    surfaceContainer = InkSurface,
+    surfaceContainerHigh = InkSurfaceHigh,
+    surfaceContainerHighest = InkSurfaceHighest,
     outline = Steel,
     outlineVariant = Color(0xFF414850),
     error = SoftError,
@@ -58,10 +68,13 @@ private val LightColorScheme = lightColorScheme(
     onErrorContainer = Color(0xFF410002),
 )
 
-/** Tema de la app; sigue el ajuste oscuro del sistema (decisión 1 del Gate 2). */
+/**
+ * Tema de la app. Es oscuro siempre, como los prototipos: con el ajuste claro del sistema la app
+ * se veía casi blanca y perdía su identidad. La paleta clara queda para pruebas y vistas previas.
+ */
 @Composable
 fun CarteleraCineTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(
