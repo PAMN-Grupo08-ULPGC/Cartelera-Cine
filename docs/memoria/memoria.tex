@@ -19,8 +19,6 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage[hidelinks]{hyperref}
-% Enlaces a GitHub sin imprimir la dirección del repositorio (se entrega aparte, en un .txt)
-\newcommand{\gh}[2]{\href{https://github.com/PAMN-Grupo08-ULPGC/Cartelera-Cine/#1}{#2}}
 
 \graphicspath{{figuras/}}
 \emergencystretch=3em
@@ -238,11 +236,11 @@ Los requisitos no funcionales aseguran el cumplimiento de los criterios de calid
 \midrule
 \textbf{RNF-09} & Usabilidad y accesibilidad & Interfaz consistente y legible, con contraste adecuado, áreas táctiles de al menos 48\,dp, descripciones de contenido y soporte del tamaño de fuente del sistema. & Revisión con Accessibility Scanner y con el tamaño de fuente del sistema al máximo sin texto cortado. \\
 \midrule
-\textbf{RNF-10} & Seguridad del repositorio & Las claves, secretos y ficheros de configuración sensibles no se suben al control de versiones. & Revisión del historial de GitHub: el repositorio solo contiene ficheros de ejemplo sin credenciales reales. \\
+\textbf{RNF-10} & Seguridad del repositorio & Las claves, secretos y ficheros de configuración sensibles no se suben al control de versiones. & Revisión del historial del control de versiones: el repositorio solo contiene ficheros de ejemplo sin credenciales reales. \\
 \end{longtable}
 
 \subsection{Historias de Usuario (HU)}
-Las historias de usuario sirven como base para el registro de \textit{issues} y la planificación del tablero en GitHub.
+Las historias de usuario sirven como base para el registro de \textit{issues} y la planificación del tablero del proyecto.
 
 \begin{longtable}{L{2.4cm} L{6.4cm} L{4.9cm}}
 \caption{Historias de usuario representativas.}\\
@@ -791,23 +789,10 @@ En el despliegue, el servidor no arrancaba porque la cadena de conexión incluí
 \end{longtable}
 
 \section{Proceso de desarrollo y gestión del proyecto}
-El proyecto se desarrolló entre octubre y diciembre de 2026 en cuatro etapas, cada una con su hito en GitHub: análisis y diseño (M1), implementación (M2), pruebas (M3) y preparación de la entrega (M4).
+El proyecto se desarrolló entre octubre y diciembre de 2026 en cuatro etapas, cada una con su hito: análisis y diseño (M1), implementación (M2), pruebas (M3) y preparación de la entrega (M4).
 
 \subsection{Organización del equipo y reparto de tareas}
-El equipo lo forman dos personas, identificadas aquí por su usuario de GitHub (\texttt{YoelRuso} y \texttt{alejandrohdelgado}). Las decisiones de arquitectura y el contrato de la API se acordaron entre ambos. El 3 de diciembre se repartieron las historias de usuario de principio a fin (servidor, aplicación o panel y tests):
-
-\begin{table}[h!]
-\centering
-\begin{tabularx}{\textwidth}{L{3.6cm} Y}
-\toprule
-\textbf{Integrante} & \textbf{Aportaciones} \\
-\midrule
-\texttt{YoelRuso} & Infraestructura del servidor; registro, sesión, reserva, pago, recuperación de contraseña y cuentas de trabajador en el servidor; sus pantallas en la aplicación (HU-01, 03, 06, 07 y 12) y el panel de administración (HU-02); al final, el estilo oscuro de la aplicación, los carteles, el despliegue y las versiones 1.0.0 y 1.0.1. \\
-\texttt{alejandrohdelgado} & Estructura y navegación de la aplicación; cartelera, cine más cercano, detalle, mis entradas, validación por QR, aforo, aviso previo y compartir en la aplicación (HU-04, 05, 08 a 11 y 13); diseño visual, y la cartelera y el detalle en el servidor. \\
-\bottomrule
-\end{tabularx}
-\caption{Aportaciones individuales.}
-\end{table}
+El equipo lo forman dos personas. Las decisiones de arquitectura y el contrato de la API se acordaron entre ambos. El 3 de diciembre se repartieron las historias de usuario completas, de modo que cada integrante llevó las suyas de principio a fin: servidor, aplicación o panel y tests. Así los dos trabajaron en todas las capas y cada historia tuvo un único responsable.
 
 \textbf{Cambios de planificación:}
 \begin{itemize}
@@ -818,22 +803,19 @@ El equipo lo forman dos personas, identificadas aquí por su usuario de GitHub (
     \item El despliegue, que al principio quedaba fuera del alcance, se hizo al final con servicios gratuitos para poder hacer la demostración desde un móvil real.
 \end{itemize}
 
-\subsection{Flujo de trabajo en GitHub (Ramas, Issues, Hitos y Pull Requests)}
+\subsection{Flujo de trabajo (ramas, \textit{issues}, hitos y \textit{pull requests})}
 \sloppy Cada tarea parte de \texttt{develop} en una rama \texttt{tipo/descripcion} (por ejemplo, \texttt{feature/21-aviso-previo}), usa \textit{commits} en formato Conventional Commits y vuelve con un \textit{pull request} y un \textit{merge commit}. Las historias y tareas se registran como \textit{issues} agrupadas en hitos. La integración continua compila y prueba cada parte que cambia.\par\fussy
 
-Ejemplos representativos:
-\begin{itemize}
-    \item \textit{Issues}: \gh{issues/17}{\#17} (reserva de asientos), \gh{issues/20}{\#20} (validación por QR).
-    \item \textit{Pull requests}: \gh{pull/68}{\#68} (reserva en el servidor), \gh{pull/77}{\#77} (reserva en la aplicación), \gh{pull/83}{\#83} (validación por QR), \gh{pull/84}{\#84} (panel).
-    \item Hitos: \gh{milestones}{M1 a M4}.
-    \item Versiones: cada versión se prepara en una rama \texttt{release/X.Y.Z} o \texttt{hotfix/X.Y.Z}, se fusiona en \texttt{main} y se etiqueta. La versión entregada es la última etiqueta publicada en \gh{releases}{\texttt{main}}.
-\end{itemize}
-La mayoría de los \textit{pull requests} de código los revisó el otro miembro, aunque algunos, sobre todo al final (\#82 y \#85 a \#89) y varios de documentación al principio, se fusionaron sin revisión registrada.
+Por ejemplo, la reserva de asientos tuvo una \textit{issue} para su historia de usuario, una especificación y dos \textit{pull requests}: uno para el servidor y otro para la aplicación. El trabajo se agrupó en cuatro hitos (M1 a M4), uno por etapa.
+
+Cada versión se prepara en una rama \texttt{release/X.Y.Z} o \texttt{hotfix/X.Y.Z}, se fusiona en \texttt{main} y se etiqueta con su número (por ejemplo, \texttt{v1.0.2}). La etiqueta y el commit de la versión entregada se indican aparte, junto con la dirección del repositorio.
+
+La mayoría de los \textit{pull requests} de código los revisó el otro miembro, aunque algunos, sobre todo al final y varios de documentación al principio, se fusionaron sin revisión registrada.
 
 \subsection{Metodología de especificación (Spec-Driven Development)}
 Cada funcionalidad se especifica antes de implementarla. A partir de las historias de usuario y los requisitos de este documento se redacta una especificación en la carpeta \texttt{specs/} del repositorio, con criterios de aceptación en formato \textit{Dado / Cuando / Entonces}. El trabajo avanza por tres puntos de aprobación explícita del equipo: aprobación de la especificación, aprobación del diseño técnico y del contrato de la API, y aprobación de la lista de tareas antes de programar. Las reglas comunes del proceso se recogen en \texttt{docs/constitution.md}.
 
-{\sloppy Cada especificación vive en una carpeta \texttt{specs/capa/persona/número-nombre/} con tres ficheros: \texttt{spec.md} (qué se quiere y criterios de aceptación), \texttt{plan.md} (diseño técnico) y \texttt{tasks.md} (tareas). Un ejemplo representativo es la reserva de asientos (\gh{tree/develop/specs/backend/Joel/003-reserva-de-asientos}{\texttt{specs/backend/Joel/003-reserva-de-asientos}}).\par}
+{\sloppy Cada especificación vive en una carpeta \texttt{specs/capa/persona/número-nombre/} con tres ficheros: \texttt{spec.md} (qué se quiere y criterios de aceptación), \texttt{plan.md} (diseño técnico) y \texttt{tasks.md} (tareas). Un ejemplo representativo es la especificación de la reserva de asientos en el servidor (\texttt{003-reserva-de-asientos}).\par}
 
 \section{Uso de herramientas de IA generativa}
 \subsection{Herramientas y finalidad}
@@ -859,7 +841,7 @@ El uso de la IA se rige por las reglas del fichero \texttt{AGENTS.md} y por los 
 \endlastfoot
 Comando \texttt{/sdd-spec} sobre la historia de reserva de asientos. & Especificación con criterios de aceptación y, después, plan y tareas. & Dudas resueltas y aprobación del equipo antes de programar. \\
 Implementar las tareas aprobadas de los datos de prueba. & Los tests fallaban: las migraciones agotaban el pool de conexiones. Se descartó ampliar el pool, porque ocultaba el fallo. & Migraciones con conexiones propias, comprobado con los tests. \\
-«Como vamos, dime que queda por hacer». & Inventario de lo pendiente a partir del repositorio y de GitHub, que detectó rutas del servidor sin implementar. & Contrastado con las \textit{issues} y el código. \\
+«Como vamos, dime que queda por hacer». & Inventario de lo pendiente a partir del código, las \textit{issues} y los \textit{pull requests}, que detectó rutas del servidor sin implementar. & Contrastado con las \textit{issues} y el código. \\
 «Mejor la memoria». & Borrador de los apartados 3 a 10 y ejecución de las pruebas en el emulador. & Revisión del equipo antes de la entrega. \\
 Subir el servidor, la base de datos y el panel a servicios gratuitos. & Comparación de opciones, \texttt{Dockerfile}, \texttt{render.yaml}, \texttt{netlify.toml} y guía de despliegue. & El equipo eligió Render, Neon y Netlify; un primer despliegue falló por la cadena de conexión y se corrigió revisando el registro. \\
 Corregir fallos de la aplicación y aplicar el estilo oscuro. & Correcciones de navegación y de diseño, con tests. & Probado en el emulador y en un móvil real antes de fusionar. \\
